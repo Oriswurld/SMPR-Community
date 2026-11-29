@@ -1,0 +1,249 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}{{ member.username }} · Member Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_member_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="mdp">
+
+    <header class="admin-topbar mdp-topbar">
+        <div>
+            <span class="admin-kicker">MEMBER PROFILE</span>
+            <h1>{{ member.get_full_name|default:member.username }}<span>.</span></h1>
+        </div>
+        <div class="admin-topbar-actions">
+            <a href="{% url 'dashboard:member_list' %}" class="ah-btn">← All members</a>
+            <a href="{% url 'dashboard:member_edit' member.pk %}" class="ah-btn primary">Edit membership</a>
+        </div>
+    </header>
+
+    {% if not member.is_active %}
+    <div class="mdp-alert" role="status">
+        <span class="mdp-alert-ico" aria-hidden="true">!</span>
+        <div>
+            <strong>This account is suspended.</strong>
+            <p>
+                {{ profile.suspension_reason|default:"No reason was given." }}
+                {% if profile.suspended_at %}<small>Since {{ profile.suspended_at|date:"M d, Y · g:i A" }}</small>{% endif %}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- HERO -->
+    <section class="mdp-hero">
+        <div class="mdp-identity">
+            <div class="mdp-avatar">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="{{ member.username }}">
+                {% else %}
+                    {{ member.first_name|default:member.username|first|upper }}
+                {% endif %}
+            </div>
+            <div class="mdp-who">
+                <h2>{{ member.get_full_name|default:member.username }}</h2>
+                <p>@{{ member.username }}{% if member == request.user %} <span class="mdp-you">You</span>{% endif %}</p>
+                <div class="mdp-badges">
+                    {% if not member.is_active %}<span class="ah-badge bad">Suspended</span>
+                    {% elif member.is_superuser %}<span class="ah-badge dark">Superuser</span>
+                    {% elif member.is_staff %}<span class="ah-badge dark">Admin</span>
+                    {% else %}<span class="ah-badge ok">Active account</span>{% endif %}
+                    <span class="mdp-status is-{{ profile.membership_status }}">{{ profile.get_membership_status_display }} membership</span>
+                </div>
+            </div>
+        </div>
+
+        {% if member.email %}
+        <div class="mdp-contact">
+            <a class="mdp-mail" href="mailto:{{ member.email }}">Email member</a>
+            <button type="button" class="mdp-copy" data-email="{{ member.email }}" title="Copy email address">
+                <span>{{ member.email }}</span> <i aria-hidden="true">⧉</i>
+            </button>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- QUICK NUMBERS -->
+    <section class="mdp-stats" aria-label="Member summary">
+        <div class="mdp-stat">
+            <span class="mdp-stat-ico purple" aria-hidden="true">✦</span>
+            <div>
+                <span class="mdp-stat-label">Member since</span>
+                <strong>{{ member.date_joined|date:"M d, Y" }}</strong>
+            </div>
+        </div>
+        <div class="mdp-stat">
+            <span class="mdp-stat-ico lime" aria-hidden="true">◷</span>
+            <div>
+                <span class="mdp-stat-label">Last seen</span>
+                <strong>{% if member.last_login %}{{ member.last_login|timesince }} ago{% else %}Never{% endif %}</strong>
+            </div>
+        </div>
+        <div class="mdp-stat">
+            <span class="mdp-stat-ico coral" aria-hidden="true">◉</span>
+            <div>
+                <span class="mdp-stat-label">Community posts</span>
+                <strong data-count="{{ post_count }}">{{ post_count }}</strong>
+            </div>
+        </div>
+        <div class="mdp-stat">
+            <span class="mdp-stat-ico ink" aria-hidden="true">▤</span>
+            <div>
+                <span class="mdp-stat-label">Comments</span>
+                <strong data-count="{{ comment_count }}">{{ comment_count }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <div class="mdp-grid">
+
+        <!-- DETAILS -->
+        <section class="mdp-card">
+            <div class="mdp-card-head"><h3>Details</h3></div>
+            <dl class="mdp-list">
+                <div>
+                    <dt>Email</dt>
+                    <dd>{% if member.email %}<a href="mailto:{{ member.email }}">{{ member.email }}</a>{% else %}<span class="mdp-none">Not added</span>{% endif %}</dd>
+                </div>
+                <div>
+                    <dt>Membership</dt>
+                    <dd>
+                        <span class="mdp-status is-{{ profile.membership_status }}">{{ profile.get_membership_status_display }}</span>
+                        {% if profile.membership_expires %}<small>Expires {{ profile.membership_expires|date:"M d, Y" }}</small>{% endif %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Instagram</dt>
+                    <dd>
+                        {% for h in profile.instagram_list %}
+                            <a href="https://instagram.com/{{ h }}" target="_blank" rel="noopener" class="mdp-ig">@{{ h }} ↗</a>
+                        {% empty %}<span class="mdp-none">Not added</span>{% endfor %}
+                    </dd>
+                </div>
+                <div>
+                    <dt>Joined</dt>
+                    <dd>{{ member.date_joined|date:"M d, Y · g:i A" }}</dd>
+                </div>
+                <div>
+                    <dt>Last login</dt>
+                    <dd>{% if member.last_login %}{{ member.last_login|date:"M d, Y · g:i A" }}{% else %}<span class="mdp-none">Has never logged in</span>{% endif %}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <!-- RECENT POSTS -->
+        <section class="mdp-card">
+            <div class="mdp-card-head">
+                <h3>Recent posts</h3>
+                <span class="mdp-chip">{{ post_count }} total</span>
+            </div>
+
+            {% for p in recent_posts %}
+                <a class="mdp-post" href="{% url 'dashboard:post_detail' p.pk %}" style="--i: {{ forloop.counter0 }}">
+                    <span class="mdp-post-text">{{ p.content|truncatechars:120 }}</span>
+                    <span class="mdp-post-meta">{{ p.created_at|timesince }} ago <i aria-hidden="true">→</i></span>
+                </a>
+            {% empty %}
+                <div class="mdp-empty">
+                    <i aria-hidden="true">◉</i>
+                    <p>No posts from this member yet.</p>
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+
+    <!-- MANAGE -->
+    <section class="mdp-card mdp-manage">
+        <div class="mdp-card-head"><h3>Manage account</h3></div>
+
+        {% if member == request.user %}
+            <p class="mdp-note">This is your own account, so it can&rsquo;t be suspended or changed from here.</p>
+        {% elif member.is_superuser %}
+            <p class="mdp-note">Superuser accounts can&rsquo;t be suspended or changed from here.</p>
+        {% else %}
+        <div class="mdp-actions">
+            <form method="post" action="{% url 'dashboard:member_suspend' member.pk %}" class="mdp-action">
+                {% csrf_token %}
+                {% if member.is_active %}
+                    <div>
+                        <strong>Suspend account</strong>
+                        <p>They lose access straight away and can&rsquo;t log in until you reactivate them.</p>
+                    </div>
+                    <div class="mdp-action-row">
+                        <input name="reason" class="mdp-input" placeholder="Reason (optional)" aria-label="Suspension reason">
+                        <button type="submit" class="ah-btn danger" data-confirm="Suspend {{ member.username }}'s account? They will immediately lose access.">Suspend</button>
+                    </div>
+                {% else %}
+                    <div>
+                        <strong>Reactivate account</strong>
+                        <p>Gives {{ member.username }} their access back.</p>
+                    </div>
+                    <div class="mdp-action-row">
+                        <button type="submit" class="ah-btn lime">Reactivate</button>
+                    </div>
+                {% endif %}
+            </form>
+
+            {% if request.user.is_superuser %}
+            <form method="post" action="{% url 'dashboard:member_admin' member.pk %}" class="mdp-action">
+                {% csrf_token %}
+                <div>
+                    <strong>{% if member.is_staff %}Admin access{% else %}Make admin{% endif %}</strong>
+                    <p>{% if member.is_staff %}They can manage events, members, polls and the gallery.{% else %}Lets them manage events, members, polls and the gallery.{% endif %}</p>
+                </div>
+                <div class="mdp-action-row">
+                    <button type="submit" class="ah-btn" data-confirm="Change admin staff permissions for {{ member.username }}?">
+                        {% if member.is_staff %}Remove admin access{% else %}Promote to admin{% endif %}
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Copy email
+    document.querySelectorAll('.mdp-copy').forEach(function (btn) {
+        var label = btn.querySelector('span');
+        btn.addEventListener('click', function () {
+            var original = label.textContent;
+            var done = function () {
+                btn.classList.add('is-copied');
+                label.textContent = 'Copied ✓';
+                setTimeout(function () { btn.classList.remove('is-copied'); label.textContent = original; }, 1600);
+            };
+            if (navigator.clipboard) { navigator.clipboard.writeText(btn.dataset.email).then(done); }
+        });
+    });
+
+    // Numbers count up once
+    if (!calm) {
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            var end = parseInt(el.dataset.count, 10);
+            if (!end || end < 2) return;
+            var start = null;
+            var tick = function (t) {
+                if (start === null) start = t;
+                var p = Math.min((t - start) / 900, 1);
+                el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            el.textContent = '0';
+            requestAnimationFrame(tick);
+        });
+    }
+})();
+</script>
+{% endblock %}

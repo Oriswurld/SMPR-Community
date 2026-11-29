@@ -1,0 +1,134 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_edit_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="edit-profile-page">
+
+    <div class="edit-page-header">
+        <a href="{% url 'profile' %}" class="edit-back-link">&larr; Back to profile</a>
+        <span class="dashboard-eyebrow">PROFILE SETTINGS</span>
+        <h1>Edit Profile<span>.</span></h1>
+        <p>Update your details, keep your account secure and connect your socials.</p>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="edit-message edit-message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- =====================================================
+         DETAILS
+         ===================================================== -->
+    <form method="post" class="edit-card" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="details">
+
+        <div class="edit-card-top">
+            <div class="edit-avatar" id="editAvatar">
+                {{ request.user.username|first|upper }}
+            </div>
+            <div>
+                <span class="edit-card-label">YOUR DETAILS</span>
+                <h2 id="editPreviewName" data-fallback="{{ request.user.username }}">{{ request.user.get_full_name|default:request.user.username }}</h2>
+            </div>
+        </div>
+
+        {% if details_form.non_field_errors %}
+            <div class="edit-message edit-message-error">{{ details_form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div class="edit-grid">
+            {% for field in details_form %}
+
+                {% if field.name == 'email' %}
+                    <div class="edit-field full">
+                        <label for="editUsername">Username</label>
+                        <input type="text" id="editUsername" value="@{{ request.user.username }}" disabled>
+                        <span class="edit-hint">Your username can't be changed for now.</span>
+                    </div>
+                {% endif %}
+
+                <div class="edit-field{% if field.name == 'email' or field.name == 'instagram_handles' %} full{% endif %}{% if field.errors %} has-error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class="edit-error">{{ field.errors.0 }}</span>
+                    {% elif field.help_text %}
+                        <span class="edit-hint">{{ field.help_text }}</span>
+                    {% endif %}
+                </div>
+
+            {% endfor %}
+        </div>
+
+        <div class="edit-actions">
+            <a href="{% url 'profile' %}" class="edit-btn edit-btn-ghost">Cancel</a>
+            <button type="submit" class="edit-btn edit-btn-primary">Save changes</button>
+        </div>
+    </form>
+
+    <!-- =====================================================
+         CHANGE PASSWORD
+         ===================================================== -->
+    <form method="post" class="edit-card" id="passwordForm" novalidate{% if password_form.errors %} data-has-errors="true"{% endif %}>
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="password">
+
+        <div class="edit-section-head">
+            <span class="edit-card-label">SECURITY</span>
+            <h2>Change password</h2>
+            <p>Choose a strong password you don't use anywhere else.</p>
+        </div>
+
+        {% if password_form.non_field_errors %}
+            <div class="edit-message edit-message-error">{{ password_form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <div class="edit-grid">
+            {% for field in password_form %}
+                <div class="edit-field full{% if field.errors %} has-error{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class="edit-error">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <label class="edit-toggle">
+            <input type="checkbox" id="togglePasswords">
+            <span>Show passwords</span>
+        </label>
+
+        <div class="edit-actions">
+            <button type="submit" class="edit-btn edit-btn-primary">Update password</button>
+        </div>
+    </form>
+
+    <!-- =====================================================
+         PROFILE PHOTO (coming soon)
+         ===================================================== -->
+    <div class="edit-card edit-card-soon">
+        <div class="edit-soon-avatar">{{ request.user.username|first|upper }}</div>
+        <div class="edit-soon-text">
+            <span class="edit-card-label">PROFILE PHOTO</span>
+            <h2>Upload a photo</h2>
+            <p>Profile photos are on the way. Until then, your initial is your avatar.</p>
+        </div>
+        <span class="edit-soon-badge">Coming soon</span>
+    </div>
+
+</section>
+
+<script src="{% static 'js/dashboard_edit_profile.js' %}" defer></script>
+
+{% endblock %}

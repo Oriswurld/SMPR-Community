@@ -1,0 +1,259 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Upload Media{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery_forms.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="gf-page">
+
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">MEMORIES &amp; MEDIA</span>
+        <h1>Upload media<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:media_list' %}">← Back to Gallery</a>
+    </div>
+</header>
+
+<form method="post" enctype="multipart/form-data" id="uploadForm" data-max-mb="50" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}<div class="gf-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="gf-layout">
+
+        <!-- Drop zone and the files you picked -->
+        <section class="gf-card">
+            <label class="gf-drop" id="dropZone" for="{{ form.files.id_for_label }}">
+                <span class="gf-drop-icon" aria-hidden="true">▧</span>
+                <strong>Drag photos and videos here</strong>
+                <span>or <u>browse your files</u></span>
+                <small>Photos and videos, up to 50 MB each</small>
+            </label>
+            <div class="gf-file-input">{{ form.files }}</div>
+            {% if form.files.errors %}<div class="gf-field-error">{{ form.files.errors|join:" " }}</div>{% endif %}
+
+            <div class="gf-summary" id="fileSummary" hidden>
+                <span id="fileCount"></span>
+                <button type="button" class="gf-link" id="clearFiles">Clear all</button>
+            </div>
+
+            <div class="gf-files" id="fileList" aria-live="polite"></div>
+        </section>
+
+        <!-- Where it goes -->
+        <aside class="gf-card gf-side">
+            <h2 class="gf-side-title">Where should these go?</h2>
+
+            <div class="gf-field">
+                <label class="gf-label" for="{{ form.album.id_for_label }}">Album <span class="gf-optional">(optional)</span></label>
+                {{ form.album }}
+                {% if form.album.errors %}<div class="gf-field-error">{{ form.album.errors|join:" " }}</div>{% endif %}
+            </div>
+
+            <div class="gf-field">
+                <label class="gf-label" for="{{ form.category.id_for_label }}">Category <span class="gf-optional">(optional)</span></label>
+                {{ form.category }}
+                {% if form.category.errors %}<div class="gf-field-error">{{ form.category.errors|join:" " }}</div>{% endif %}
+            </div>
+
+            <div class="gf-field">
+                <label class="gf-label" for="{{ form.caption.id_for_label }}">Caption <span class="gf-optional">(optional)</span></label>
+                {{ form.caption }}
+                <p class="gf-help">{{ form.caption.help_text }}</p>
+                {% if form.caption.errors %}<div class="gf-field-error">{{ form.caption.errors|join:" " }}</div>{% endif %}
+            </div>
+
+            <div class="gf-progress" id="uploadProgress" hidden>
+                <div class="gf-progress-top"><span id="progressLabel">Uploading…</span><b id="progressPct">0%</b></div>
+                <div class="gf-track"><i id="progressBar"></i></div>
+            </div>
+
+            <p class="gf-hint" id="uploadHint" role="alert" hidden></p>
+
+            <div class="gf-actions">
+                <button type="submit" class="gf-save" id="uploadBtn">Upload</button>
+                <a href="{% url 'dashboard:media_list' %}" class="ah-btn">Cancel</a>
+            </div>
+        </aside>
+    </div>
+</form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const form = document.getElementById('uploadForm');
+    if (!form) return;
+
+    const input = form.querySelector('input[type="file"]');
+    const zone = document.getElementById('dropZone');
+    const list = document.getElementById('fileList');
+    const summary = document.getElementById('fileSummary');
+    const countEl = document.getElementById('fileCount');
+    const clearBtn = document.getElementById('clearFiles');
+    const btn = document.getElementById('uploadBtn');
+    const hint = document.getElementById('uploadHint');
+    const prog = document.getElementById('uploadProgress');
+    const bar = document.getElementById('progressBar');
+    const pct = document.getElementById('progressPct');
+    const plabel = document.getElementById('progressLabel');
+    if (!input || !window.DataTransfer) return;
+
+    const IMG = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    const VID = ['mp4', 'webm', 'mov'];
+    const kind = (f) => {
+        const ext = (f.name.split('.').pop() || '').toLowerCase();
+        return IMG.includes(ext) ? 'image' : VID.includes(ext) ? 'video' : '';
+    };
+    const MAX = (parseInt(form.dataset.maxMb, 10) || 50) * 1024 * 1024;
+    let items = [];   // { file, url, problem }
+
+    const size = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    const good = () => items.filter((i) => !i.problem);
+
+    const sync = () => {
+        const dt = new DataTransfer();
+        good().forEach((i) => dt.items.add(i.file));
+        input.files = dt.files;
+    };
+
+    const render = () => {
+        list.textContent = '';
+        items.forEach((it, idx) => {
+            const card = document.createElement('div');
+            card.className = 'gf-file' + (it.problem ? ' has-problem' : '');
+            card.style.setProperty('--i', Math.min(idx, 10));
+
+            const thumb = document.createElement('div');
+            thumb.className = 'gf-thumb';
+            if (kind(it.file) === 'image') {
+                const img = document.createElement('img');
+                img.src = it.url; img.alt = '';
+                thumb.appendChild(img);
+            } else if (kind(it.file) === 'video') {
+                const v = document.createElement('video');
+                v.src = it.url + '#t=0.5'; v.muted = true; v.preload = 'metadata';
+                thumb.appendChild(v);
+                const tag = document.createElement('span');
+                tag.className = 'gf-vtag'; tag.textContent = 'Video';
+                thumb.appendChild(tag);
+            }
+
+            const rm = document.createElement('button');
+            rm.type = 'button'; rm.className = 'gf-remove';
+            rm.setAttribute('aria-label', 'Remove ' + it.file.name); rm.textContent = '×';
+            rm.addEventListener('click', () => {
+                URL.revokeObjectURL(it.url);
+                items = items.filter((x) => x !== it);
+                sync(); render();
+            });
+            thumb.appendChild(rm);
+
+            const name = document.createElement('p');
+            name.className = 'gf-name'; name.textContent = it.file.name; name.title = it.file.name;
+
+            const meta = document.createElement('p');
+            meta.className = 'gf-meta';
+            meta.textContent = it.problem || size(it.file.size);
+
+            card.append(thumb, name, meta);
+            list.appendChild(card);
+        });
+
+        const n = good().length;
+        const total = good().reduce((s, i) => s + i.file.size, 0);
+        summary.hidden = items.length === 0;
+        countEl.textContent = n + ' file' + (n === 1 ? '' : 's') + ' ready' + (n ? ' · ' + size(total) : '');
+        btn.textContent = n ? 'Upload ' + n + ' file' + (n === 1 ? '' : 's') : 'Upload';
+        hint.hidden = true;
+    };
+
+    const add = (fileList) => {
+        Array.from(fileList).forEach((file) => {
+            if (items.some((i) => i.file.name === file.name && i.file.size === file.size && i.file.lastModified === file.lastModified)) return;
+            let problem = '';
+            if (!kind(file)) problem = 'Use jpg, png, gif, webp, mp4, webm or mov';
+            else if (file.size > MAX) problem = 'Over ' + (MAX / 1048576) + ' MB, skipped';
+            items.push({ file, url: URL.createObjectURL(file), problem });
+        });
+        sync(); render();
+    };
+
+    input.addEventListener('change', () => {
+        // Picking more files in the browser dialog replaces the input's list,
+        // so merge the new picks into what we already have.
+        add(Array.from(input.files));
+    });
+
+    clearBtn.addEventListener('click', () => {
+        items.forEach((i) => URL.revokeObjectURL(i.url));
+        items = []; sync(); render();
+    });
+
+    ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => {
+        e.preventDefault(); zone.classList.add('is-over');
+    }));
+    ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => {
+        e.preventDefault(); zone.classList.remove('is-over');
+    }));
+    zone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files.length) add(e.dataTransfer.files);
+    });
+
+    // Upload with a progress bar. If anything goes wrong we fall back to a normal submit.
+    form.addEventListener('submit', (e) => {
+        if (!good().length) {
+            e.preventDefault();
+            hint.textContent = 'Choose at least one photo or video first.';
+            hint.hidden = false;
+            return;
+        }
+        if (!window.XMLHttpRequest || !window.FormData) return;
+
+        e.preventDefault();
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', form.getAttribute('action') || window.location.href);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+        btn.disabled = true;
+        prog.hidden = false;
+        hint.hidden = true;
+
+        xhr.upload.addEventListener('progress', (ev) => {
+            if (!ev.lengthComputable) return;
+            const p = Math.round((ev.loaded / ev.total) * 100);
+            bar.style.width = p + '%';
+            pct.textContent = p + '%';
+            if (p >= 100) plabel.textContent = 'Processing…';
+        });
+
+        xhr.addEventListener('load', () => {
+            // Show whatever page the server sent back (gallery with a success message,
+            // or this form again with errors) and keep the address bar correct.
+            if (xhr.responseURL) history.replaceState(null, '', xhr.responseURL);
+            document.open();
+            document.write(xhr.responseText);
+            document.close();
+        });
+
+        xhr.addEventListener('error', () => {
+            btn.disabled = false;
+            prog.hidden = true;
+            hint.textContent = 'The upload was interrupted. Check your connection and try again.';
+            hint.hidden = false;
+        });
+
+        xhr.send(new FormData(form));
+    });
+
+    render();
+})();
+</script>
+{% endblock %}

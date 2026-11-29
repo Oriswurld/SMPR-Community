@@ -1,0 +1,295 @@
+/* =========================================================
+   SMPR - Dashboard > Polls list (templates/dashboard/polls/list.html)
+   File: static/css/dashboard_polls_list.css
+
+   Everything is scoped to .ah-polls, so the shared .ah-* styles used
+   by your other dashboard pages are not touched.
+   ========================================================= */
+
+   .ah-polls {
+    --pl-ink: #1E1F2B;
+    --pl-lime: #D4FF4F;
+    --pl-purple: #7C69F5;
+    --pl-wash: #F4F2FB;
+    --pl-muted: #6B6D7C;
+    --pl-line: rgba(30, 31, 43, 0.09);
+    --pl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Top bar ---------- */
+
+.ah-polls .admin-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px 24px;
+    margin-bottom: 26px;
+}
+
+.ah-polls .admin-kicker {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--pl-muted);
+}
+
+.ah-polls .admin-topbar h1 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(32px, 5vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--pl-ink);
+}
+.ah-polls .admin-topbar h1 span { color: var(--pl-purple); }
+
+.ah-polls .admin-topbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Buttons ---------- */
+
+.ah-polls .ah-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border: 1.5px solid rgba(30, 31, 43, 0.16);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    background: #fff;
+    color: var(--pl-ink);
+    transition: transform 0.25s var(--pl-ease), background 0.2s ease, color 0.2s ease,
+                border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.ah-polls .ah-btn:hover { transform: translateY(-2px); border-color: var(--pl-ink); }
+.ah-polls .ah-btn:active { transform: scale(0.97); }
+.ah-polls .ah-btn:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+
+.ah-polls .ah-btn.primary {
+    background: var(--pl-ink);
+    border-color: var(--pl-ink);
+    color: var(--pl-lime);
+}
+.ah-polls .ah-btn.primary:hover { box-shadow: 0 14px 28px -10px rgba(30, 31, 43, 0.55); }
+
+.ah-polls .ah-btn.lime {
+    background: var(--pl-lime);
+    border-color: var(--pl-lime);
+    color: var(--pl-ink);
+}
+.ah-polls .ah-btn.lime:hover { box-shadow: 0 12px 24px -10px rgba(150, 190, 20, 0.8); border-color: var(--pl-lime); }
+
+.ah-polls .ah-btn.danger { color: #B42318; border-color: rgba(180, 35, 24, 0.25); }
+.ah-polls .ah-btn.danger:hover { background: #B42318; border-color: #B42318; color: #fff; }
+
+.ah-polls .ah-btn.sm { padding: 8px 14px; font-size: 13px; }
+
+/* ---------- Table card ---------- */
+
+.ah-polls .ah-card {
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid var(--pl-line);
+    box-shadow: 0 24px 48px -32px rgba(30, 31, 43, 0.3);
+}
+
+.ah-polls .ah-table-wrap { overflow-x: auto; }
+
+.ah-polls .ah-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+
+.ah-polls .ah-table thead th {
+    padding: 18px 20px 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--pl-muted);
+    border-bottom: 1px solid var(--pl-line);
+}
+
+.ah-polls .ah-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.ah-polls .ah-table tbody td {
+    padding: 18px 20px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--pl-line);
+    transition: background 0.2s ease;
+}
+.ah-polls .ah-table tbody tr:last-child td { border-bottom: 0; }
+
+/* one calm entrance: rows settle in, one after another */
+.ah-polls .ah-table tbody tr:not(.ah-empty-row) {
+    animation: plRow 0.6s var(--pl-ease) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
+
+@keyframes plRow {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* hovered row: wash and a lime edge */
+.ah-polls .ah-table tbody tr:not(.ah-empty-row):hover td { background: var(--pl-wash); }
+.ah-polls .ah-table tbody tr:not(.ah-empty-row):hover td:first-child { box-shadow: inset 4px 0 0 var(--pl-lime); }
+
+/* ---------- Cells ---------- */
+
+.ah-polls .ah-q { min-width: 220px; max-width: 380px; }
+
+.ah-polls .ah-q a {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    color: var(--pl-ink);
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--pl-purple), var(--pl-purple)) 0 100% / 0 2px no-repeat;
+    transition: background-size 0.35s var(--pl-ease), color 0.2s ease;
+}
+.ah-polls .ah-q a:hover { background-size: 100% 2px; color: var(--pl-purple); }
+
+.ah-polls .ah-count {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--pl-ink);
+}
+
+/* ---------- Badges ---------- */
+
+.ah-polls .ah-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: rgba(30, 31, 43, 0.07);
+    color: #4B4D5B;
+}
+.ah-polls .ah-badge.dark { background: var(--pl-ink); color: #fff; }
+.ah-polls .ah-badge.ok { background: #DDF8E8; color: #0B6B3A; animation: plOpen 2.4s ease-in-out infinite; }
+
+@keyframes plOpen {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(11, 107, 58, 0); }
+    50%      { box-shadow: 0 0 0 5px rgba(11, 107, 58, 0.1); }
+}
+
+/* ---------- Row actions ---------- */
+
+.ah-polls .ah-actions {
+    min-width: 260px;
+    text-align: right;
+}
+.ah-polls .ah-actions form { display: inline; margin: 0; }
+.ah-polls .ah-actions .ah-btn { margin: 3px 0 3px 6px; }
+
+/* ---------- Empty state ---------- */
+
+.ah-polls .ah-empty { padding: 56px 20px; text-align: center; }
+
+.ah-polls .ah-empty-icon {
+    display: grid;
+    place-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 20px;
+    font-size: 28px;
+    color: var(--pl-ink);
+    background: var(--pl-lime);
+    animation: plFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes plFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-6px) rotate(4deg); }
+}
+
+.ah-polls .ah-empty h3 {
+    margin: 0 0 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--pl-ink);
+}
+.ah-polls .ah-empty p { margin: 0 0 22px; color: var(--pl-muted); }
+
+/* ---------- Tablets: let the actions wrap under the row ---------- */
+
+@media (max-width: 1100px) {
+    .ah-polls .ah-actions { min-width: 0; }
+}
+
+/* ---------- Phones: each poll becomes its own card ---------- */
+
+@media (max-width: 760px) {
+    .ah-polls .admin-topbar-actions .ah-btn { flex: 1 1 auto; }
+
+    .ah-polls .ah-card { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+    .ah-polls .ah-table, .ah-polls .ah-table tbody { display: block; }
+    .ah-polls .ah-table thead { display: none; }
+
+    .ah-polls .ah-table tbody tr:not(.ah-empty-row) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px 16px;
+        margin-bottom: 14px;
+        padding: 20px;
+        border-radius: 22px;
+        background: #fff;
+        border: 1px solid var(--pl-line);
+        box-shadow: 0 18px 36px -28px rgba(30, 31, 43, 0.35);
+    }
+
+    .ah-polls .ah-table tbody td { display: block; padding: 0; border: 0; }
+    .ah-polls .ah-table tbody tr:hover td,
+    .ah-polls .ah-table tbody tr:hover td:first-child { background: transparent; box-shadow: none; }
+
+    .ah-polls .ah-q { grid-column: 1 / -1; max-width: none; min-width: 0; }
+
+    .ah-polls td[data-label]:not(.ah-q)::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pl-muted);
+    }
+
+    .ah-polls .ah-table tbody td.ah-actions { display: flex; grid-column: 1 / -1; justify-content: flex-start; padding-top: 4px; }
+    .ah-polls .ah-actions .ah-btn { margin: 0; }
+    .ah-polls .ah-empty-row, .ah-polls .ah-empty-row td { display: block; }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .ah-polls *, .ah-polls *::before, .ah-polls *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

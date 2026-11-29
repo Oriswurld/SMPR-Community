@@ -1,0 +1,261 @@
+{% extends 'core/dashboard_base.html' %}
+
+{% load static %}
+
+{% block title %}Events | SMPR Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_events.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- TOPBAR -->
+<header class="dashboard-topbar">
+    <div>
+        <span class="dashboard-date">MAKE SOME MEMORIES</span>
+        <h1>Events<span>.</span></h1>
+    </div>
+
+    <div class="dashboard-topbar-right">
+        <a href="{% url 'dashboard' %}" class="back-to-site">
+            ← Back to Overview
+        </a>
+
+        <div class="topbar-avatar">
+            {{ user.first_name|default:user.username|first|upper }}
+        </div>
+    </div>
+</header>
+
+{% if messages %}
+<div class="dashboard-messages" style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px;">
+    {% for message in messages %}
+        <div class="dashboard-message {{ message.tags }}" style="padding:14px 20px; border-radius:16px; background:#1E1F2B; color:#D4FF4F; font-size:13.5px; font-weight:600; box-shadow:0 8px 20px rgba(30,31,43,0.12);">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+<!-- HERO BANNER -->
+<section class="dashboard-events-intro">
+    <div>
+        <span class="events-kicker">YOUR NEXT ADVENTURE</span>
+        <h2>Good times are<br><span>on the calendar.</span></h2>
+        <p>
+            Find your next SMPR experience, meet your people,
+            and make memories worth keeping.
+        </p>
+    </div>
+
+    <div class="events-intro-decoration">✳</div>
+</section>
+
+
+<!-- KINETIC MARQUEE TICKER -->
+<div class="events-marquee" aria-hidden="true">
+    <div class="events-marquee-track">
+        {% for _ in "12" %}
+            {% for event in upcoming_events %}
+                <span>✳ {{ event.title|upper }} · {{ event.start_at|date:"M d"|upper }}</span>
+            {% empty %}
+                <span>✳ CINEMA NIGHTS</span>
+                <span>✳ GAME SESSIONS</span>
+                <span>✳ SMPR HANGOUTS</span>
+                <span>✳ GOOD PEOPLE · GREAT MEMORIES</span>
+            {% endfor %}
+            <span>✳ MEET YOUR PEOPLE</span>
+            <span>✳ SMPR EXPERIENCES</span>
+        {% endfor %}
+    </div>
+</div>
+
+
+<!-- UPCOMING EVENTS -->
+<section class="dashboard-events-section">
+
+    <div class="dashboard-page-heading">
+        <div>
+            <span class="section-kicker">EXPLORE SMPR</span>
+            <h2>Upcoming Events</h2>
+        </div>
+
+        <div class="ev-heading-controls">
+            <span class="events-count">{{ upcoming_events|length }} EVENT{{ upcoming_events|length|pluralize|upper }}</span>
+            {% if upcoming_events|length > 1 %}
+                <div class="ev-carousel-btns">
+                    <button type="button" class="ev-nav-btn" id="evPrev" aria-label="Scroll left">←</button>
+                    <button type="button" class="ev-nav-btn" id="evNext" aria-label="Scroll right">→</button>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="dashboard-events-filters">
+        <button class="event-filter active" type="button" data-filter="all">All Events</button>
+        <button class="event-filter" type="button" data-filter="cinema">Cinema</button>
+        <button class="event-filter" type="button" data-filter="hangout">Hangouts</button>
+        <button class="event-filter" type="button" data-filter="games">Games</button>
+    </div>
+
+    {% if upcoming_events %}
+        <div class="ev-showcase-track" id="upcomingEventsGrid">
+            {% for event in upcoming_events %}
+                <article class="ev-poster-card" data-search="{{ event.title|lower }} {{ event.description|lower }}">
+                    
+                    <!-- COVER IMAGE / POSTER HEADER -->
+                    <div class="ev-poster-media">
+                        {% if event.cover_image %}
+                            <img src="{{ event.cover_image.url }}" alt="{{ event.title }}" loading="lazy">
+                        {% else %}
+                            <div class="ev-poster-fallback">
+                                <span>✳</span>
+                            </div>
+                        {% endif %}
+
+                        <!-- Floating Date Badge -->
+                        <div class="ev-floating-date">
+                            <strong>{{ event.start_at|date:"d" }}</strong>
+                            <span>{{ event.start_at|date:"M" }}</span>
+                        </div>
+
+                        <!-- Countdown Pill -->
+                        <span class="ev-countdown-pill">
+                            In {{ event.start_at|timeuntil }}
+                        </span>
+                    </div>
+
+                    <!-- BODY -->
+                    <div class="ev-poster-body">
+                        <div class="ev-poster-tags">
+                            <span class="event-card-tag">SMPR EXPERIENCE</span>
+                            <span class="ev-time-chip">{{ event.start_at|date:"D · h:i A" }}</span>
+                        </div>
+
+                        <h3>{{ event.title }}</h3>
+
+                        <p class="ev-location">
+                            📍 {{ event.location|default:"Location TBA" }}
+                        </p>
+
+                        <p class="ev-location">{{ event.price_display }}{% if event.capacity %} · {{ event.registered_count }}/{{ event.capacity }} spots{% endif %}</p>
+
+                        {% if event.description %}
+                            <p class="ev-desc">{{ event.description|truncatechars:140 }}</p>
+                        {% endif %}
+
+                        {% include 'core/_register_box.html' with event=event %}
+                    </div>
+
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="dashboard-events-empty">
+            <div class="events-empty-icon">▦</div>
+            <h3>Nothing on the calendar just yet.</h3>
+            <p>New SMPR experiences will appear here. Keep an eye out for the next announcement.</p>
+            <a href="{% url 'community' %}" class="dashboard-events-link">Explore the Community →</a>
+        </div>
+    {% endif %}
+
+</section>
+
+
+<!-- PAST EVENTS (FILMSTRIP) -->
+<section class="dashboard-events-section">
+
+    <div class="dashboard-page-heading">
+        <div>
+            <span class="section-kicker">THE GOOD OLD DAYS</span>
+            <h2>Past Events</h2>
+        </div>
+
+        <a href="{% url 'gallery' %}" class="dashboard-events-link">
+            See the memories →
+        </a>
+    </div>
+
+    {% if past_events %}
+        <div class="ev-past-grid">
+            {% for event in past_events %}
+                <article class="ev-past-card">
+                    <div class="ev-past-thumb">
+                        {% if event.cover_image %}
+                            <img src="{{ event.cover_image.url }}" alt="{{ event.title }}" loading="lazy">
+                        {% else %}
+                            <div class="ev-past-date-box">
+                                <strong>{{ event.start_at|date:"d" }}</strong>
+                                <span>{{ event.start_at|date:"M" }}</span>
+                            </div>
+                        {% endif %}
+                        <span class="ev-past-badge">ARCHIVE</span>
+                    </div>
+
+                    <div class="ev-past-body">
+                        <small>{{ event.start_at|date:"M d, Y" }} · {{ event.location|default:"SMPR" }}</small>
+                        <h3>{{ event.title }}</h3>
+                        {% if event.description %}
+                            <p>{{ event.description|truncatechars:95 }}</p>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="dashboard-events-past-empty">
+            <span>YOUR PAST SMPR EXPERIENCES WILL APPEAR HERE</span>
+        </div>
+    {% endif %}
+
+</section>
+
+
+<!-- CTA -->
+<section class="dashboard-events-cta">
+    <div>
+        <span>GOOD PEOPLE. GREAT EXPERIENCES.</span>
+        <h2>The best moments<br>are shared.</h2>
+    </div>
+
+    <a href="{% url 'community' %}">
+        Meet your people →
+    </a>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    // 1. Category Filter
+    const buttons = document.querySelectorAll('.event-filter');
+    const cards = document.querySelectorAll('#upcomingEventsGrid .ev-poster-card');
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            buttons.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+
+            cards.forEach((card) => {
+                const text = card.dataset.search || '';
+                card.hidden = filter !== 'all' && !text.includes(filter);
+            });
+        });
+    });
+
+    // 2. Smooth Horizontal Track Controls
+    const track = document.getElementById('upcomingEventsGrid');
+    const prev = document.getElementById('evPrev');
+    const next = document.getElementById('evNext');
+
+    if (track && prev && next) {
+        prev.addEventListener('click', () => track.scrollBy({ left: -380, behavior: 'smooth' }));
+        next.addEventListener('click', () => track.scrollBy({ left: 380, behavior: 'smooth' }));
+    }
+})();
+</script>
+{% endblock %}

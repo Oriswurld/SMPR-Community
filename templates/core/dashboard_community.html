@@ -1,0 +1,353 @@
+
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Community Hub | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_community.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="community-dashboard">
+
+    <!-- TOP BAR -->
+    <div class="community-topbar">
+        <div>
+            <span class="dashboard-eyebrow">YOUR COMMUNITY</span>
+            <h1>Community Hub<span>.</span></h1>
+        </div>
+
+        <div class="community-topbar-right">
+            <span class="community-status">
+                <span class="status-dot"></span>
+                You're part of SMPR
+            </span>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="community-hub-hero">
+        <div class="hub-hero-content">
+            <span class="hub-label">GOOD PEOPLE. GREAT ENERGY.</span>
+
+            <h2>Your people.<br>
+                Your <span>community.</span>
+            </h2>
+
+            <p>
+                Stay in the loop, join conversations, vote in polls
+                and catch up on everything happening around SMPR.
+            </p>
+
+            <a href="{% url 'events' %}" class="hub-hero-btn">
+                Explore activities <span>↗</span>
+            </a>
+        </div>
+
+        <div class="hub-hero-decoration">
+            <div class="hub-circle circle-one"></div>
+            <div class="hub-circle circle-two"></div>
+            <div class="hub-circle circle-three"></div>
+            <span class="hub-floating-text">SMPR<br>FAMILY</span>
+        </div>
+    </section>
+
+    <!-- COMMUNITY FEED -->
+    <section class="community-section">
+        
+        <!-- CREATE A POST -->
+
+        <div class="community-create-post">
+
+            <div class="create-post-heading">
+                <div class="create-post-avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+
+                <div>
+                    <h3>What's on your mind?</h3>
+                    <p>Share something with the SMPR community.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'create_community_post' %}">
+                {% csrf_token %}
+
+                <textarea
+                    name="content"
+                    placeholder="Start a conversation, share an experience or ask a question..."
+                    maxlength="2000"
+                    required
+                ></textarea>
+
+                <div class="create-post-footer">
+                    <span>Keep it respectful. Keep it SMPR.</span>
+
+                    <button type="submit">
+                        Share post <span>↗</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+        
+    <div class="community-section-heading">
+        <div>
+            <span class="dashboard-eyebrow">WHAT'S HAPPENING</span>
+            <h2>Community feed</h2>
+        </div>
+
+        <a href="{% url 'discussions' %}" class="community-view-link">
+            View all discussions ↗
+        </a>
+    </div>
+
+
+        
+        <!-- COMMUNITY ANNOUNCEMENTS -->
+
+        {% if announcements %}
+
+        {% for announcement in announcements %}
+
+            <article class="community-announcement">
+
+                <div class="announcement-top">
+
+                    {% if announcement.is_pinned %}
+                        <span class="announcement-tag">
+                            📌 PINNED ANNOUNCEMENT
+                        </span>
+                    {% else %}
+                        <span class="announcement-tag">
+                            ✳ COMMUNITY UPDATE
+                        </span>
+                    {% endif %}
+
+                    <span class="announcement-date">
+                        {{ announcement.created_at|date:"M d, Y" }}
+                    </span>
+
+                </div>
+
+                <h3>{{ announcement.title }}</h3>
+
+                <p>{{ announcement.message|linebreaksbr }}</p>
+
+                <div class="announcement-footer">
+                    <span>SMPR TEAM</span>
+                    <span class="announcement-symbol">✳</span>
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="community-feed-empty">
+            <div class="empty-feed-icon">✳</div>
+
+            <h3>No announcements yet.</h3>
+
+            <p>
+                When the SMPR team shares updates, you'll find
+                them here. Stay connected!
+            </p>
+        </div>
+
+        {% endif %}
+
+
+        <!-- FEED EMPTY STATE -->
+        
+        <!-- MEMBER POSTS -->
+
+        {% if posts %}
+
+        <div class="community-post-list">
+
+            {% for post in posts %}
+
+                <article class="community-member-post">
+
+                    <div class="member-post-header">
+
+                        <div class="member-post-avatar">
+                            {{ post.author.username|first|upper }}
+                        </div>
+
+                        <div class="member-post-author">
+                            <h4>{{ post.author.username }}</h4>
+                            <span>{{ post.created_at|timesince }} ago</span>
+                        </div>
+
+                        <span class="member-post-menu">✳</span>
+
+                    </div>
+
+                    <div class="member-post-content">
+                        {{ post.content|linebreaksbr }}
+                    </div>
+
+                    <div class="member-post-footer">
+                        <span>SMPR COMMUNITY</span>
+                        <span>✳</span>
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="community-feed-empty">
+            <div class="empty-feed-icon">✳</div>
+
+            <h3>The conversation starts with you.</h3>
+
+            <p>
+                Be the first to share something with the SMPR community.
+            </p>
+        </div>
+
+        {% endif %}
+
+
+    </section>
+
+    <!-- COMMUNITY INTERACTIONS -->
+    <section class="community-section">
+
+        <div class="community-section-heading">
+            <div>
+                <span class="dashboard-eyebrow">GET INVOLVED</span>
+                <h2>Make your voice heard.</h2>
+            </div>
+        </div>
+
+        <div class="community-interaction-grid">
+
+            <!-- POLLS -->
+            <a href="{% url 'polls' %}" class="community-interaction-link">
+                <article class="community-interaction-card poll-card">
+                    <div class="interaction-icon">✳</div>
+                    <span class="interaction-label">COMMUNITY POLLS</span>
+
+                    <h3>Every opinion counts.</h3>
+
+                    <p>
+                        Vote in community polls, support your favourites
+                        and have a say in what happens around SMPR.
+                    </p>
+
+                    <div class="interaction-bottom">
+                        <span>Voting &amp; nominations</span>
+                        <span>↗</span>
+                    </div>
+                </article>
+            </a>
+
+            <!-- DISCUSSIONS -->
+            <a href="{% url 'discussions' %}" class="community-interaction-link">
+                <article class="community-interaction-card discussion-card">
+                    <div class="interaction-icon">↗</div>
+                    <span class="interaction-label">DISCUSSIONS</span>
+
+                    <h3>Let's talk about it.</h3>
+
+                    <p>
+                        Share opinions, join conversations and connect
+                        with people who get your vibe.
+                    </p>
+
+                    <div class="interaction-bottom">
+                        <span>Member conversations</span>
+                        <span>↗</span>
+                    </div>
+                </article>
+            </a>
+        </div>
+
+    </section>
+
+    <!-- COMMUNITY ACTIVITIES -->
+    <section class="community-section">
+
+        <div class="community-section-heading">
+            <div>
+                <span class="dashboard-eyebrow">OFFLINE &amp; ONLINE</span>
+                <h2>Life happens together.</h2>
+            </div>
+
+            <a href="{% url 'events' %}" class="community-view-link">
+                Explore events ↗
+            </a>
+        </div>
+
+        <div class="community-activities-grid">
+
+            <article class="community-activity-card">
+                <div class="activity-card-icon cinema-icon">▶</div>
+                <h3>Cinema outings</h3>
+                <p>Big screens. Bigger memories.</p>
+            </article>
+
+            <article class="community-activity-card">
+                <div class="activity-card-icon hangout-icon">✳</div>
+                <h3>Hangouts</h3>
+                <p>Good conversations, better company.</p>
+            </article>
+
+            <article class="community-activity-card">
+                <div class="activity-card-icon games-icon">♟</div>
+                <h3>Games &amp; fun</h3>
+                <p>Friendly competition, endless laughter.</p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- MEMBER SPOTLIGHT -->
+    <section class="member-spotlight">
+
+        <div class="spotlight-content">
+            <span class="dashboard-eyebrow">COMMUNITY LOVE</span>
+
+            <h2>Everybody deserves<br>
+                their <span>moment.</span>
+            </h2>
+
+            <p>
+                Birthdays, achievements, new faces and unforgettable
+                members. We celebrate the people who make SMPR special.
+            </p>
+        </div>
+
+        <div class="spotlight-decoration">
+            <span>YOU<br>MATTER.</span>
+        </div>
+
+    </section>
+
+    <!-- BOTTOM CTA -->
+    <section class="community-bottom-cta">
+        <div>
+            <span class="dashboard-eyebrow">MORE THAN JUST MEMBERS</span>
+            <h2>We're building<br>something special.</h2>
+        </div>
+
+        <a href="{% url 'gallery' %}" class="community-cta-button">
+            Explore our memories <span>↗</span>
+        </a>
+    </section>
+
+</div>
+
+{% endblock %}

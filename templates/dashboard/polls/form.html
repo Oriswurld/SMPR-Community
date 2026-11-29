@@ -1,0 +1,147 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}{% if object %}Edit Poll{% else %}Create Poll{% endif %} · SMPR Admin Hub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_polls_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pf-page">
+<header class="admin-topbar poll-form-topbar">
+    <div>
+        <span class="admin-kicker">COMMUNITY VOTING</span>
+        <h1>{% if object %}Edit poll{% else %}Create poll{% endif %}<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a href="{% url 'dashboard:poll_list' %}" class="ah-btn">← Back to Polls</a>
+    </div>
+</header>
+
+<div class="poll-form-card">
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors or formset.non_form_errors %}
+            <div class="pf-errors">
+                {{ form.non_field_errors }}
+                {{ formset.non_form_errors }}
+            </div>
+        {% endif %}
+
+        <p class="pf-section-title"><span class="pf-step">1</span> Poll details</p>
+
+        <div class="pf-field">
+            <label class="pf-label" for="{{ form.question.id_for_label }}">Question</label>
+            {{ form.question }}
+            {% if form.question.errors %}<div class="pf-field-error">{{ form.question.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="pf-field">
+            <label class="pf-label" for="{{ form.description.id_for_label }}">Description <span class="pf-optional">(optional)</span></label>
+            {{ form.description }}
+            {% if form.description.errors %}<div class="pf-field-error">{{ form.description.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="pf-field" data-narrow>
+            <label class="pf-label" for="{{ form.closes_at.id_for_label }}">Closes at <span class="pf-optional">(optional)</span></label>
+            {{ form.closes_at }}
+            {% if form.closes_at.errors %}<div class="pf-field-error">{{ form.closes_at.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <p class="pf-section-title"><span class="pf-step">2</span> Stage and rules</p>
+
+        <div class="pf-toggles-grid">
+            <label class="pf-toggle-card" for="{{ form.accepts_nominations.id_for_label }}">
+                {{ form.accepts_nominations }}
+                <div>
+                    <strong>Accepts nominations</strong>
+                    <small>Stage 1: Members submit nominees first. 3+ nominations auto-advance to the ballot.</small>
+                </div>
+            </label>
+
+            <label class="pf-toggle-card" for="{{ form.allow_multiple.id_for_label }}">
+                {{ form.allow_multiple }}
+                <div>
+                    <strong>Allow multiple choices</strong>
+                    <small>Let members select more than one option when voting opens.</small>
+                </div>
+            </label>
+
+            <label class="pf-toggle-card" for="{{ form.is_active.id_for_label }}">
+                {{ form.is_active }}
+                <div>
+                    <strong>Is active</strong>
+                    <small>Visible to members on the Community Polls page.</small>
+                </div>
+            </label>
+        </div>
+        {% if form.accepts_nominations.errors %}
+            <div class="pf-field-error">{{ form.accepts_nominations.errors|join:", " }}</div>
+        {% endif %}
+
+        <!-- Ballot Options Formset -->
+        <div class="pf-options-box">
+            <div class="pf-options-head">
+                <h3><span class="pf-step">3</span> Ballot options</h3>
+                <button type="button" id="addOptionRowBtn" class="ah-btn sm">+ Add Option</button>
+            </div>
+            <p class="pf-options-hint" id="optionsHintText">
+                Leave blank if <b>Accepts nominations</b> is checked (members will populate the ballot), or pre-fill at least 2 options for direct voting.
+            </p>
+
+            {{ formset.management_form }}
+            <div id="pollOptionsList">
+                {% for subform in formset %}
+                <div class="pf-option-row">
+                    {{ subform.id }}
+                    <span class="pf-option-num">{{ forloop.counter }}</span>
+                    {{ subform.text }}
+                    {% if subform.instance.pk and formset.can_delete %}
+                        <label class="pf-delete-label">{{ subform.DELETE }} Remove</label>
+                    {% endif %}
+                    {% if subform.text.errors %}<div class="pf-field-error">{{ subform.text.errors|join:", " }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="pf-actions">
+            <button type="submit" class="pf-save-btn">Save poll</button>
+            <a href="{% url 'dashboard:poll_list' %}" class="ah-btn">Cancel</a>
+        </div>
+    </form>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const list = document.getElementById('pollOptionsList');
+    const addBtn = document.getElementById('addOptionRowBtn');
+    const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    if (!list || !addBtn || !totalForms) return;
+
+    const prefix = totalForms.name.replace('-TOTAL_FORMS', '');
+
+    // Add placeholders to existing inputs
+    list.querySelectorAll('input[type="text"]').forEach((inp, idx) => {
+        if (!inp.placeholder) inp.placeholder = `Option ${idx + 1}…`;
+    });
+
+    addBtn.addEventListener('click', () => {
+        const idx = parseInt(totalForms.value, 10);
+        const row = document.createElement('div');
+        row.className = 'pf-option-row';
+        row.innerHTML = `
+            <span class="pf-option-num">${idx + 1}</span>
+            <input type="text" name="${prefix}-${idx}-text" id="id_${prefix}-${idx}-text" placeholder="Option ${idx + 1}…">
+        `;
+        list.appendChild(row);
+        totalForms.value = idx + 1;
+        row.querySelector('input').focus();
+    });
+})();
+</script>
+{% endblock %}

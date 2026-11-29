@@ -1,0 +1,765 @@
+/* =========================================================
+   SMPR - Admin Hub Unified Design System
+   Matches dashboard.css, dashboard_events.css & dashboard_discussion.css
+   ========================================================= */
+
+   .admin-hub {
+    --ah-bg: #F5F3EE;
+    --ah-card: #FFFFFF;
+    --ah-dark: #1E1F2B;
+    --ah-ink: #1c0f3f;
+    --ah-text: #2A2C3A;
+    --ah-text-light: #F5F3EE;
+    --ah-muted: #8A8A9A;
+    --ah-muted-light: #A0A0B0;
+    --ah-purple: #8B7CF6;
+    --ah-purple-deep: #7C69F5;
+    --ah-lime: #D4FF4F;
+    --ah-lavender: #ECEAF2;
+    --ah-line: rgba(30, 31, 43, 0.08);
+    --ah-danger: #E5484D;
+
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 48px;
+}
+
+/* ---------- TOP BAR ---------- */
+.admin-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    animation: ahFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.admin-kicker {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ah-purple-deep);
+}
+
+.admin-topbar h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--ah-dark);
+}
+
+.admin-topbar h1 span {
+    display: inline-block;
+    color: var(--ah-purple);
+    animation: ahDotBounce 2s ease-in-out infinite;
+}
+
+.admin-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* ---------- DARK INTRO BANNER (matches dashboard_events.css) ---------- */
+.admin-hero-banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px 36px;
+    margin-bottom: 30px;
+    background: var(--ah-dark);
+    border-radius: 26px;
+    animation: ahFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards;
+}
+
+.admin-hero-banner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: skewX(-20deg);
+    animation: ahSweep 7s ease-in-out 1.5s infinite;
+    pointer-events: none;
+}
+
+.admin-hero-banner .hero-eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ah-lime);
+}
+
+.admin-hero-banner h2 {
+    margin: 0 0 10px;
+    font-family: var(--display);
+    font-size: clamp(24px, 3.2vw, 34px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--ah-text-light);
+}
+
+.admin-hero-banner h2 span {
+    color: #A598FF;
+}
+
+.admin-hero-banner p {
+    max-width: 480px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ah-muted-light);
+}
+
+.admin-hero-orb {
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+    font-size: 48px;
+    color: var(--ah-lime);
+    text-shadow: 0 0 32px rgba(212, 255, 79, 0.4);
+}
+
+.admin-hero-orb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(212, 255, 79, 0.45);
+    border-radius: 50%;
+    animation: ahSpin 22s linear infinite;
+}
+
+/* ---------- FILTER PILLS & SEARCH BAR ---------- */
+.admin-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.admin-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-pill-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ah-dark);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+}
+
+.admin-pill-link:hover {
+    background: rgba(30, 31, 43, 0.06);
+    transform: translateY(-1px);
+}
+
+.admin-pill-link.active {
+    background: var(--ah-dark);
+    border-color: var(--ah-dark);
+    color: var(--ah-lime);
+    font-weight: 600;
+}
+
+.admin-search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-search-form input,
+.admin-search-form select {
+    padding: 9px 16px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    background: var(--ah-card);
+    color: var(--ah-dark);
+    font-family: inherit;
+    font-size: 13px;
+    min-width: 210px;
+}
+
+.admin-search-form input:focus,
+.admin-search-form select:focus {
+    outline: none;
+    border-color: var(--ah-purple);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.18);
+}
+
+/* ---------- BUTTONS ---------- */
+.ah-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    background: var(--ah-card);
+    color: var(--ah-dark);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.ah-btn:hover {
+    background: var(--ah-dark);
+    border-color: var(--ah-dark);
+    color: var(--ah-lime);
+    transform: translateY(-2px);
+}
+
+.ah-btn.primary {
+    background: var(--ah-dark);
+    border-color: var(--ah-dark);
+    color: var(--ah-lime);
+}
+
+.ah-btn.primary:hover {
+    box-shadow: 0 8px 20px rgba(30, 31, 43, 0.24);
+}
+
+.ah-btn.lime {
+    background: var(--ah-lime);
+    border-color: var(--ah-lime);
+    color: var(--ah-dark);
+}
+
+.ah-btn.lime:hover {
+    box-shadow: 0 8px 20px rgba(212, 255, 79, 0.35);
+}
+
+.ah-btn.danger {
+    background: #fde7e3;
+    border-color: #f8b4a8;
+    color: #a22714;
+}
+
+.ah-btn.danger:hover {
+    background: var(--ah-danger);
+    border-color: var(--ah-danger);
+    color: #FFFFFF;
+}
+
+.ah-btn.sm {
+    padding: 5px 13px;
+    font-size: 12px;
+}
+
+/* ---------- CARDS & TABLES ---------- */
+.ah-card {
+    background: var(--ah-card);
+    border: 1px solid var(--ah-line);
+    border-radius: 22px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.ah-card:hover {
+    border-color: rgba(139, 124, 246, 0.35);
+    box-shadow: 0 14px 34px rgba(30, 31, 43, 0.07);
+}
+
+.ah-card h3 {
+    margin: 0 0 14px;
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ah-dark);
+}
+
+.ah-table-wrap {
+    overflow-x: auto;
+}
+
+.ah-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ah-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ah-muted);
+    border-bottom: 1px solid var(--ah-line);
+}
+
+.ah-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--ah-line);
+    vertical-align: middle;
+    font-size: 14px;
+    color: var(--ah-text);
+}
+
+.ah-table tr:last-child td {
+    border-bottom: none;
+}
+
+.ah-table tr:hover td {
+    background: rgba(139, 124, 246, 0.03);
+}
+
+.ah-table td a {
+    color: var(--ah-purple-deep);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ah-table td a:hover {
+    text-decoration: underline;
+}
+
+.ah-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.ah-actions form {
+    display: inline;
+    margin: 0;
+}
+
+/* ---------- USER AVATAR CELL ---------- */
+.ah-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ah-avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--ah-purple);
+    color: #FFFFFF;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 15px;
+    overflow: hidden;
+}
+
+.ah-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- STATUS PILLS ---------- */
+.ah-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--ah-lavender);
+    color: var(--ah-text);
+}
+
+.ah-badge.ok {
+    background: #dff5e7;
+    color: #14633a;
+}
+
+.ah-badge.bad {
+    background: #fde7e3;
+    color: #a22714;
+}
+
+.ah-badge.warn {
+    background: #fff1d6;
+    color: #8a5600;
+}
+
+.ah-badge.dark {
+    background: var(--ah-dark);
+    color: var(--ah-lime);
+}
+
+/* ---------- EVENT CARDS (matches dashboard_events.css) ---------- */
+.ah-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.ah-event-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px;
+    background: var(--ah-card);
+    border: 1px solid var(--ah-line);
+    border-radius: 22px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.ah-event-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(139, 124, 246, 0.4);
+    box-shadow: 0 16px 36px rgba(30, 31, 43, 0.09);
+}
+
+.ah-event-top {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.ah-event-date {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 68px;
+    border-radius: 16px;
+    background: var(--ah-dark);
+    color: var(--ah-lime);
+}
+
+.ah-event-date strong {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ah-event-date span {
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ah-text-light);
+}
+
+.ah-event-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--ah-line);
+    flex-wrap: wrap;
+}
+
+/* ---------- ANNOUNCEMENT CARDS (matches dashboard_community.css) ---------- */
+.ah-announcement {
+    padding: 22px 26px 18px;
+    margin-bottom: 14px;
+    background: var(--ah-lavender);
+    border-left: 4px solid var(--ah-purple);
+    border-radius: 6px 22px 22px 6px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.ah-announcement:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(30, 31, 43, 0.09);
+}
+
+.ah-announcement-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ah-announcement h3 {
+    margin: 0 0 8px;
+    font-family: var(--display);
+    font-size: 19px;
+    color: var(--ah-dark);
+}
+
+.ah-announcement p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #4A4C5C;
+}
+
+/* ---------- FORMS ---------- */
+.ah-form-card {
+    background: var(--ah-card);
+    border: 1px solid var(--ah-line);
+    border-radius: 24px;
+    padding: 28px 30px;
+    max-width: 720px;
+}
+
+.ah-form-card p {
+    margin: 0 0 18px;
+}
+
+.ah-form-card label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ah-dark);
+}
+
+.ah-form-card input[type="text"],
+.ah-form-card input[type="email"],
+.ah-form-card input[type="date"],
+.ah-form-card input[type="datetime-local"],
+.ah-form-card select,
+.ah-form-card textarea {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--ah-bg);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--ah-text);
+    font-family: inherit;
+    font-size: 14px;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ah-form-card input:focus,
+.ah-form-card select:focus,
+.ah-form-card textarea:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--ah-purple);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.2);
+}
+
+.ah-form-card input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ah-purple-deep);
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+/* ---------- GALLERY GRID ---------- */
+.ah-media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.ah-media-item {
+    background: var(--ah-card);
+    border: 1px solid var(--ah-line);
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.ah-media-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139, 124, 246, 0.4);
+    box-shadow: 0 14px 30px rgba(30, 31, 43, 0.08);
+}
+
+.ah-media-item img,
+.ah-media-item video {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: var(--ah-dark);
+}
+
+/* ---------- POLL BARS ---------- */
+.ah-poll-row {
+    margin-bottom: 16px;
+}
+
+.ah-poll-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.ah-bar {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--ah-lavender);
+    overflow: hidden;
+}
+
+.ah-bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ah-purple-deep), var(--ah-purple));
+    border-radius: 999px;
+}
+
+/* ---------- EMPTY STATE ---------- */
+.ah-empty {
+    padding: 48px 24px;
+    border: 1px dashed rgba(30, 31, 43, 0.2);
+    border-radius: 22px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.ah-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: var(--ah-lavender);
+    color: var(--ah-purple-deep);
+    font-size: 24px;
+}
+
+.ah-empty h3 {
+    margin: 0 0 6px;
+    font-family: var(--display);
+    font-size: 18px;
+    color: var(--ah-dark);
+}
+
+.ah-empty p {
+    margin: 0 auto 18px;
+    max-width: 380px;
+    font-size: 14px;
+    color: var(--ah-muted);
+}
+
+/* ---------- CUSTOM CONFIRM MODAL (matches dashboard_discussion.css) ---------- */
+.ah-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(14, 15, 22, 0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.ah-modal-overlay.open {
+    display: block;
+    animation: ahFadeIn 0.2s ease;
+}
+
+.ah-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(410px, calc(100vw - 40px));
+    padding: 26px;
+    background: #FFFFFF;
+    border-radius: 24px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -50%);
+}
+
+.ah-modal h3 {
+    margin: 0 0 10px;
+    font-family: var(--display);
+    font-size: 19px;
+    color: var(--ah-dark);
+}
+
+.ah-modal p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ah-muted);
+}
+
+.ah-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ---------- ANIMATIONS ---------- */
+@keyframes ahFadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ahFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes ahSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes ahDotBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+
+@keyframes ahSweep {
+    0%          { left: -60%; }
+    35%, 100%   { left: 130%; }
+}
+
+@media (max-width: 700px) {
+    .admin-hero-banner { padding: 24px; }
+    .admin-hero-orb { display: none; }
+}

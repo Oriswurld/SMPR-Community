@@ -1,0 +1,140 @@
+/* =========================================================
+   SMPR - Admin Hub (dashboard/home.html)
+   File: static/css/dashboard_home_admin.css   (all classes start with ahm-)
+   Uses the tokens from dashboard.css (--ink, --purple, --lime, --line ...)
+   ========================================================= */
+
+/* ---------- welcome banner buttons ---------- */
+.ahm-welcome-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.welcome-button.ahm-light { background: var(--card, #fff); color: var(--ink, #1c0f3f); }
+
+/* ---------- stat cards that are links ---------- */
+.dashboard-stats > .ahm-statlink { display: block; color: inherit; text-decoration: none; }
+.ahm-statlink .dashboard-stat-card { height: 100%; box-sizing: border-box; }
+.ahm-statlink:focus-visible { outline: 3px solid var(--coral, #ff6a55); outline-offset: 4px; border-radius: var(--radius, 20px); }
+
+/* ---------- quick actions ---------- */
+.ahm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.ahm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 2px solid var(--ink, #1c0f3f);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink, #1c0f3f);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform .25s var(--ease, ease), box-shadow .25s ease, background .25s ease, color .25s ease;
+}
+.ahm-btn i { font-style: normal; font-size: .95rem; transition: transform .3s var(--ease, ease); }
+.ahm-btn:hover { transform: translateY(-3px); background: var(--ink, #1c0f3f); color: var(--lime, #c6f24e); box-shadow: 0 5px 0 var(--purple, #7c3aed); }
+.ahm-btn:hover i { transform: rotate(-12deg) scale(1.2); }
+.ahm-btn:focus-visible { outline: 3px solid var(--coral, #ff6a55); outline-offset: 3px; }
+
+.ahm-btn-primary { background: var(--ink, #1c0f3f); color: var(--lime, #c6f24e); }
+.ahm-btn-primary:hover { background: var(--purple, #7c3aed); color: #fff; box-shadow: 0 5px 0 var(--ink, #1c0f3f); }
+
+.ahm-chip {
+    margin-left: auto;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: #fff1d6;
+    color: #8a5600;
+    font-size: .85rem;
+    font-weight: 600;
+}
+.ahm-chip b { font-family: var(--display, inherit); font-size: 1rem; margin-right: 2px; }
+
+/* ---------- tables ---------- */
+.ahm-card {
+    overflow-x: auto;
+    border: 1px solid var(--line, #e4daf8);
+    border-radius: var(--radius, 20px);
+    background: var(--card, #fff);
+}
+
+.ahm-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+
+.ahm-table thead th {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line, #e4daf8);
+    background: #faf7ff;
+    text-align: left;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text-soft, #5a4a86);
+}
+
+.ahm-table td {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line, #e4daf8);
+    vertical-align: middle;
+    color: var(--ink, #1c0f3f);
+}
+.ahm-table tbody tr:last-child td { border-bottom: 0; }
+.ahm-table tbody tr { transition: background .2s ease; }
+.ahm-table tbody tr:hover { background: #faf7ff; }
+.ahm-table small { color: var(--text-soft, #5a4a86); }
+.ahm-empty td { padding: 28px 20px; text-align: center; color: var(--text-soft, #5a4a86); }
+
+.ahm-person { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.ahm-person strong { display: block; font-weight: 600; transition: color .2s ease; }
+.ahm-person small { display: block; }
+.ahm-person:hover strong { color: var(--purple, #7c3aed); }
+
+.ahm-avatar {
+    flex: 0 0 38px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--purple, #7c3aed);
+    color: var(--paper, #f7f2ff);
+    font-family: var(--display, inherit);
+    font-weight: 600;
+}
+
+/* ---------- badges ---------- */
+.ahm-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.ahm-badge.is-ok    { background: #dff5e7; color: #14633a; }
+.ahm-badge.is-admin { background: #e6d9ff; color: var(--purple, #7c3aed); }
+.ahm-badge.is-owner { background: var(--ink, #1c0f3f); color: var(--lime, #c6f24e); }
+.ahm-badge.is-bad   { background: #fde7e3; color: #a22714; }
+
+/* ---------- phones: rows become small cards ---------- */
+@media (max-width: 700px) {
+    .ahm-chip { margin-left: 0; }
+
+    .ahm-table thead { display: none; }
+    .ahm-table, .ahm-table tbody, .ahm-table tr, .ahm-table td { display: block; width: 100%; box-sizing: border-box; }
+    .ahm-table tr { padding: 8px 0; border-bottom: 1px solid var(--line, #e4daf8); }
+    .ahm-table tbody tr:last-child { border-bottom: 0; }
+    .ahm-table td { display: flex; justify-content: space-between; gap: 16px; padding: 8px 18px; border: 0; text-align: right; }
+    .ahm-table td::before {
+        content: attr(data-label);
+        flex: none;
+        font-size: .7rem;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--text-soft, #5a4a86);
+    }
+    .ahm-empty td { justify-content: center; }
+    .ahm-empty td::before { content: none; }
+}

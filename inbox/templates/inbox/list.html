@@ -1,0 +1,56 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Messages | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inbox.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="ib is-member">
+
+    <div class="ib-head">
+        <div>
+            <span class="ib-eyebrow">PRIVATE LINE</span>
+            <h1>Messages<span>.</span></h1>
+            <p>Write to the SMPR admins privately. Only the admin team can see what you send here.</p>
+        </div>
+        <a href="{% url 'inbox:new' %}" class="ib-btn is-primary">New message <i aria-hidden="true">+</i></a>
+    </div>
+
+    {% if messages %}
+        {% for m in messages %}<div class="ib-flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    {% endif %}
+
+    {% if conversations %}
+    <div class="ib-list">
+        {% for c in conversations %}
+        <a href="{% url 'inbox:thread' c.pk %}" class="ib-row{% if c.unread %} is-unread{% endif %}" style="--i: {{ forloop.counter0 }}">
+            <span class="ib-ico" aria-hidden="true">{{ c.glyph }}</span>
+            <span class="ib-row-main">
+                <span class="ib-row-top">
+                    <strong>{{ c.subject }}</strong>
+                    <span class="ib-tag">{{ c.get_category_display }}</span>
+                    {% if not c.is_open %}<span class="ib-tag is-closed">Closed</span>{% endif %}
+                </span>
+                <span class="ib-preview">{{ c.last_body|truncatechars:110 }}</span>
+            </span>
+            <span class="ib-row-side">
+                <time datetime="{{ c.updated_at|date:'c' }}">{{ c.updated_at|timesince }} ago</time>
+                {% if c.unread %}<b class="ib-dot" title="{{ c.unread }} new repl{{ c.unread|pluralize:'y,ies' }}">{{ c.unread }}</b>{% endif %}
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ib-empty">
+        <i aria-hidden="true">✉</i>
+        <h3>No messages yet</h3>
+        <p>Have a question, a concern, or something you would rather not say in the discussion page? Send the admins a private message.</p>
+        <a href="{% url 'inbox:new' %}" class="ib-btn is-primary">Write a message</a>
+    </div>
+    {% endif %}
+
+</section>
+{% endblock %}

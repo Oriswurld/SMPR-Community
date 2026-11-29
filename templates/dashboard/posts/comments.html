@@ -1,0 +1,37 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Comments{% endblock %}
+
+{% block content %}
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">MODERATION</span>
+        <h1>All Comments<span>.</span></h1>
+    </div>
+    <form class="admin-search-form" method="get">
+        <input name="q" value="{{ request.GET.q }}" placeholder="Search comment or @author…">
+        <button class="ah-btn primary" type="submit">Search</button>
+    </form>
+</header>
+
+<div class="ah-card ah-table-wrap">
+    <table class="ah-table">
+        <thead>
+            <tr><th>Author</th><th>Comment</th><th>Post</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for c in comments %}
+            <tr>
+                <td><a href="{% url 'dashboard:member_detail' c.author.pk %}">@{{ c.author.username }}</a></td>
+                <td>{{ c.content|truncatechars:120 }}</td>
+                <td><a href="{% url 'dashboard:post_detail' c.post.pk %}">#{{ c.post.pk }}</a></td>
+                <td><small>{{ c.created_at|date:"M d, H:i" }}</small></td>
+                <td class="ah-actions"><a class="ah-btn sm danger" href="{% url 'dashboard:comment_delete' c.pk %}">Delete</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5"><div class="ah-empty"><div class="ah-empty-icon">💬</div><h3>No comments found.</h3></div></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include 'dashboard/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,249 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Post by @{{ post.author.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_post_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pd">
+
+    <header class="admin-topbar pd-topbar">
+        <div>
+            <span class="admin-kicker">POST MODERATION</span>
+            <h1>Post by @{{ post.author.username }}<span>.</span></h1>
+        </div>
+        <div class="admin-topbar-actions">
+            <a class="ah-btn" href="{% url 'dashboard:post_list' %}">← All posts</a>
+            <a class="ah-btn" href="{% url 'dashboard:member_detail' post.author.pk %}">Member profile</a>
+        </div>
+    </header>
+
+    <div class="pd-layout">
+
+        <!-- MAIN COLUMN -->
+        <div class="pd-main">
+
+            <article class="pd-post">
+                <header class="pd-post-head">
+                    <a class="pd-author" href="{% url 'dashboard:member_detail' post.author.pk %}">
+                        <span class="pd-avatar{% if post.author.is_superuser %} is-owner{% elif post.author.is_staff %} is-admin{% endif %}">{{ post.author.first_name|default:post.author.username|first|upper }}</span>
+                        <span>
+                            <strong>{{ post.author.get_full_name|default:post.author.username }}</strong>
+                            <small>@{{ post.author.username }}</small>
+                        </span>
+                    </a>
+                    {% if post.author.is_superuser %}<span class="pd-role is-owner">Superuser</span>
+                    {% elif post.author.is_staff %}<span class="pd-role is-admin">Admin</span>{% endif %}
+                    {% if not post.author.is_active %}<span class="pd-role is-bad">Suspended</span>{% endif %}
+                </header>
+
+                <p class="pd-content">{{ post.content }}</p>
+
+                <footer class="pd-meta">
+                    <time datetime="{{ post.created_at|date:'c' }}" title="{{ post.created_at|date:'M d, Y · g:i A' }}">
+                        Posted {{ post.created_at|date:"M d, Y · g:i A" }} <span>({{ post.created_at|timesince }} ago)</span>
+                    </time>
+                    <span class="pd-pill is-likes"><i aria-hidden="true">♥</i> {{ post.likes.count }} like{{ post.likes.count|pluralize }}</span>
+                    <span class="pd-pill is-comments"><i aria-hidden="true">◉</i> <span id="pdMetaCommentCount">{{ comments|length }} comment{{ comments|length|pluralize }}</span></span>
+                </footer>
+            </article>
+
+            <!-- COMMENTS -->
+            <section class="pd-card" aria-labelledby="pdComments">
+                <div class="pd-card-head">
+                    <h2 id="pdComments">Comments</h2>
+                    <span class="pd-chip" id="pdCommentChip">{{ comments|length }}</span>
+                </div>
+
+                <div id="pdCommentsList">
+                    {% for c in comments %}
+                    <div class="pd-comment" style="--i: {{ forloop.counter0 }}">
+                        <a class="pd-avatar sm{% if c.author.is_superuser %} is-owner{% elif c.author.is_staff %} is-admin{% endif %}"
+                           href="{% url 'dashboard:member_detail' c.author.pk %}" aria-label="{{ c.author.username }}">{{ c.author.first_name|default:c.author.username|first|upper }}</a>
+
+                        <div class="pd-comment-body">
+                            <div class="pd-comment-top">
+                                <a href="{% url 'dashboard:member_detail' c.author.pk %}" class="pd-comment-name">@{{ c.author.username }}</a>
+                                {% if c.author.is_superuser %}<span class="pd-role is-owner">Superuser</span>
+                                {% elif c.author.is_staff %}<span class="pd-role is-admin">Admin</span>{% endif %}
+                                {% if not c.author.is_active %}<span class="pd-role is-bad">Suspended</span>{% endif %}
+                                {% if c.author == post.author %}<span class="pd-role is-op">Author</span>{% endif %}
+                                <time datetime="{{ c.created_at|date:'c' }}" title="{{ c.created_at|date:'M d, Y · g:i A' }}">{{ c.created_at|timesince }} ago</time>
+                                {% if c.is_edited %}<span class="pd-edited">edited</span>{% endif %}
+                            </div>
+                            <p>{{ c.content }}</p>
+                        </div>
+
+                        <a class="pd-delete js-delete-comment" href="{% url 'dashboard:comment_delete' c.pk %}" aria-label="Delete comment by {{ c.author.username }}">Delete</a>
+                    </div>
+                    {% empty %}
+                    <div class="pd-empty">
+                        <i aria-hidden="true">◉</i>
+                        <p>No comments on this post yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+
+        <!-- SIDE COLUMN -->
+        <aside class="pd-side">
+
+            <section class="pd-card">
+                <div class="pd-card-head"><h2>Liked by</h2><span class="pd-chip">{{ post.likes.count }}</span></div>
+                {% for like in post.likes.all|slice:":8" %}
+                    <a class="pd-liker" href="{% url 'dashboard:member_detail' like.user.pk %}">
+                        <span class="pd-avatar xs">{{ like.user.first_name|default:like.user.username|first|upper }}</span>
+                        @{{ like.user.username }}
+                    </a>
+                {% empty %}
+                    <p class="pd-quiet">Nobody has liked this post yet.</p>
+                {% endfor %}
+                {% if post.likes.count > 8 %}<p class="pd-quiet">and {{ post.likes.count|add:"-8" }} more</p>{% endif %}
+            </section>
+
+            <section class="pd-card pd-danger">
+                <div class="pd-card-head"><h2>Remove this post</h2></div>
+                <p>
+                    This removes the post together with its {{ comments|length }} comment{{ comments|length|pluralize }}
+                    and {{ post.likes.count }} like{{ post.likes.count|pluralize }}. It can&rsquo;t be undone.
+                </p>
+                <a class="pd-remove js-remove-post" href="{% url 'dashboard:post_delete' post.pk %}">Remove post</a>
+            </section>
+
+        </aside>
+    </div>
+
+    <!-- Hidden CSRF + fallback POST form -->
+    <form method="post" id="pdPostActionForm" style="display:none;">
+        {% csrf_token %}
+    </form>
+
+    <!-- Custom SMPR Confirmation Modal -->
+    <dialog class="pd-confirm-modal" id="pdConfirmModal" aria-labelledby="pdConfirmTitle">
+        <h3 id="pdConfirmTitle">Confirm removal</h3>
+        <p id="pdConfirmMsg">Are you sure you want to continue?</p>
+        <div class="pd-confirm-actions">
+            <button type="button" class="pd-modal-btn" id="pdConfirmCancel">Cancel</button>
+            <button type="button" class="pd-modal-btn danger" id="pdConfirmOk">Remove</button>
+        </div>
+    </dialog>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const actionForm = document.getElementById('pdPostActionForm');
+    if (!actionForm) return;
+
+    const csrfToken = actionForm.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+    const confirmDlg = document.getElementById('pdConfirmModal');
+    const confirmTitle = document.getElementById('pdConfirmTitle');
+    const confirmMsg = document.getElementById('pdConfirmMsg');
+    const confirmOk = document.getElementById('pdConfirmOk');
+    const confirmCancel = document.getElementById('pdConfirmCancel');
+
+    const askConfirm = (title, message, okLabel = 'Delete') => new Promise((resolve) => {
+        if (!confirmDlg || typeof confirmDlg.showModal !== 'function') {
+            resolve(true);
+            return;
+        }
+        confirmTitle.textContent = title;
+        confirmMsg.textContent = message;
+        confirmOk.textContent = okLabel;
+
+        const cleanup = (result) => {
+            confirmOk.removeEventListener('click', onOk);
+            confirmCancel.removeEventListener('click', onCancel);
+            confirmDlg.removeEventListener('cancel', onCancel);
+            if (confirmDlg.open) confirmDlg.close();
+            resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        confirmOk.addEventListener('click', onOk);
+        confirmCancel.addEventListener('click', onCancel);
+        confirmDlg.addEventListener('cancel', onCancel);
+        confirmDlg.showModal();
+    });
+
+    // Capture-phase click handler blocks any global GET/window.confirm listener
+    document.addEventListener('click', async (e) => {
+        const delCommentBtn = e.target.closest('.js-delete-comment');
+        const removePostBtn = e.target.closest('.js-remove-post');
+        if (!delCommentBtn && !removePostBtn) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        // 1. Delete individual comment in place
+        if (delCommentBtn) {
+            const url = delCommentBtn.getAttribute('href');
+            const row = delCommentBtn.closest('.pd-comment');
+
+            const ok = await askConfirm(
+                'Delete this comment?',
+                'This comment will be permanently removed from the discussion.',
+                'Delete'
+            );
+            if (!ok) return;
+
+            const body = new FormData();
+            body.append('csrfmiddlewaretoken', csrfToken);
+
+            const res = await fetch(url, {
+                method: 'POST',
+                body,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            });
+
+            if (res.ok && row) {
+                row.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+                row.style.opacity = '0';
+                row.style.transform = 'translateX(8px)';
+                setTimeout(() => {
+                    row.remove();
+                    const list = document.getElementById('pdCommentsList');
+                    const remaining = list ? list.querySelectorAll('.pd-comment').length : 0;
+
+                    const chip = document.getElementById('pdCommentChip');
+                    if (chip) chip.textContent = remaining;
+
+                    const metaCount = document.getElementById('pdMetaCommentCount');
+                    if (metaCount) metaCount.textContent = `${remaining} comment${remaining === 1 ? '' : 's'}`;
+
+                    if (list && remaining === 0) {
+                        list.innerHTML = `
+                            <div class="pd-empty">
+                                <i aria-hidden="true">◉</i>
+                                <p>No comments on this post yet.</p>
+                            </div>
+                        `;
+                    }
+                }, 240);
+            }
+            return;
+        }
+
+        // 2. Remove the entire post via POST (redirects to post_list)
+        if (removePostBtn) {
+            const ok = await askConfirm(
+                'Remove this post?',
+                'This permanently deletes the post along with all its comments and likes.',
+                'Remove post'
+            );
+            if (!ok) return;
+
+            actionForm.action = removePostBtn.getAttribute('href');
+            actionForm.submit();
+        }
+    }, true);
+})();
+</script>
+{% endblock %}

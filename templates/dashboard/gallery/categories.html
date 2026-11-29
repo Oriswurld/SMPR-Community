@@ -1,0 +1,64 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Categories{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_list_pages.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ah-list">
+
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">GALLERY TAGS</span>
+        <h1>Categories<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:media_list' %}">← Gallery</a>
+        <a class="ah-btn primary" href="{% url 'dashboard:category_create' %}">+ New Category</a>
+    </div>
+</header>
+
+<div class="ah-card ah-table-wrap">
+    <table class="ah-table">
+        <thead>
+            <tr>
+                <th>Category Name</th>
+                <th>Slug</th>
+                <th>Items</th>
+                <th><span class="ah-sr">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in categories %}
+            <tr style="--i: {{ forloop.counter0 }}">
+                <td data-label="Category" class="ah-q"><span class="ah-swatch" style="--c: {{ c.color }}"></span><strong>{{ c.name }}</strong></td>
+                <td data-label="Slug"><span class="ah-badge">{{ c.slug }}</span></td>
+                <td data-label="Items" class="ah-num">{{ c.item_count }}</td>
+                <td class="ah-actions">
+                    <a class="ah-btn sm" href="{% url 'dashboard:media_list' %}?category={{ c.pk }}">View Media</a>
+                    <a class="ah-btn sm" href="{% url 'dashboard:category_update' c.pk %}">Edit</a>
+                    <a class="ah-btn sm danger" href="{% url 'dashboard:category_delete' c.pk %}">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr class="ah-empty-row">
+                <td colspan="4">
+                    <div class="ah-empty">
+                        <div class="ah-empty-icon">❖</div>
+                        <h3>No categories yet.</h3>
+                        <p>Create tags like Cinema, Hangouts, or Games.</p>
+                        <a class="ah-btn primary" href="{% url 'dashboard:category_create' %}">+ New Category</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include 'dashboard/pagination.html' %}
+
+</div>
+{% endblock %}

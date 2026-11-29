@@ -1,0 +1,118 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_announcement_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="an">
+
+    <header class="an-head">
+        <div>
+            <span class="an-kicker">Community broadcasts</span>
+            <h1 class="an-h1">Announcements<span>.</span></h1>
+        </div>
+        <a class="an-new" href="{% url 'dashboard:announcement_create' %}"><b aria-hidden="true">+</b> New announcement</a>
+    </header>
+
+    <div class="an-list">
+    {% for a in announcements %}
+        <article class="an-card{% if a.is_pinned %} is-pinned{% endif %}{% if not a.is_published %} is-hidden{% endif %}" style="--i: {{ forloop.counter0 }}">
+            <div class="an-top">
+                <div class="an-meta">
+                    {% if a.is_pinned %}<span class="an-chip pin">📌 Pinned</span>{% endif %}
+                    {% if a.is_published %}<span class="an-chip live">Live</span>{% else %}<span class="an-chip off">Hidden</span>{% endif %}
+                    <time class="an-date" datetime="{{ a.created_at|date:'Y-m-d' }}">{{ a.created_at|date:"M d, Y" }}</time>
+                </div>
+
+                <div class="an-actions">
+                    <form method="post" action="{% url 'dashboard:announcement_pin' a.pk %}">
+                        {% csrf_token %}
+                        <button class="an-btn">{% if a.is_pinned %}Unpin{% else %}Pin to top{% endif %}</button>
+                    </form>
+                    <form method="post" action="{% url 'dashboard:announcement_publish' a.pk %}">
+                        {% csrf_token %}
+                        <button class="an-btn">{% if a.is_published %}Hide{% else %}Publish{% endif %}</button>
+                    </form>
+                    <a class="an-btn" href="{% url 'dashboard:announcement_update' a.pk %}">Edit</a>
+                    <a class="an-btn danger js-delete-announcement" href="{% url 'dashboard:announcement_delete' a.pk %}" data-title="{{ a.title }}">Delete</a>
+                </div>
+            </div>
+
+            <h3 class="an-title">{{ a.title }}</h3>
+            <p class="an-body">{{ a.message|linebreaksbr }}</p>
+            <button type="button" class="an-more" hidden aria-expanded="false">Read more</button>
+        </article>
+    {% empty %}
+        <div class="an-empty">
+            <div class="an-empty-icon" aria-hidden="true">◉</div>
+            <h3>No announcements yet.</h3>
+            <p>Post an announcement to notify members on the Community Hub.</p>
+            <a class="an-new" href="{% url 'dashboard:announcement_create' %}"><b aria-hidden="true">+</b> New announcement</a>
+        </div>
+    {% endfor %}
+    </div>
+
+    {% include 'dashboard/pagination.html' %}
+</div>
+
+<form method="post" id="annDeleteForm" hidden>{% csrf_token %}</form>
+
+<dialog id="annConfirmModal" class="an-dialog">
+    <h3>Delete announcement?</h3>
+    <p id="annConfirmMsg">This announcement will be permanently removed.</p>
+    <div class="an-dialog-actions">
+        <button type="button" class="an-btn" id="annConfirmCancel">Cancel</button>
+        <button type="button" class="an-btn danger" id="annConfirmOk">Delete</button>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    /* ---- delete confirmation ---- */
+    const form = document.getElementById('annDeleteForm');
+    const dlg = document.getElementById('annConfirmModal');
+    const msg = document.getElementById('annConfirmMsg');
+    const okBtn = document.getElementById('annConfirmOk');
+    const cancelBtn = document.getElementById('annConfirmCancel');
+
+    if (form && dlg) {
+        let pendingUrl = '';
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('.js-delete-announcement');
+            if (!link) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            pendingUrl = link.getAttribute('href');
+            msg.textContent = `Permanently delete "${link.dataset.title || 'this announcement'}"?`;
+            dlg.showModal();
+        }, true);
+        cancelBtn.addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });   // click on the dim backdrop
+        okBtn.addEventListener('click', () => {
+            if (!pendingUrl) return;
+            form.action = pendingUrl;
+            form.submit();
+        });
+    }
+
+    /* ---- "Read more" only on messages that are actually cut off ---- */
+    document.querySelectorAll('.an-card').forEach((card) => {
+        const body = card.querySelector('.an-body');
+        const btn = card.querySelector('.an-more');
+        if (!body || !btn) return;
+        if (body.scrollHeight > body.clientHeight + 2) btn.hidden = false;
+        btn.addEventListener('click', () => {
+            const open = card.classList.toggle('is-open');
+            btn.textContent = open ? 'Show less' : 'Read more';
+            btn.setAttribute('aria-expanded', open);
+        });
+    });
+})();
+</script>
+{% endblock %}

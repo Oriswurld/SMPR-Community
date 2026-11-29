@@ -1,0 +1,1165 @@
+/* =========================================================
+   SMPR - Dashboard Discussions
+   File: static/css/dashboard_discussion.css
+   (matches the <link> in dashboard_discussions.html)
+   Scoped under .discussions-page
+   ========================================================= */
+
+.discussions-page {
+    --dp-bg: #F5F3EE;
+    --dp-card: #FFFFFF;
+    --dp-dark: #1E1F2B;
+    --dp-text: #2A2C3A;
+    --dp-text-light: #F5F3EE;
+    --dp-muted: #8A8A9A;
+    --dp-muted-light: #A0A0B0;
+    --dp-purple: #8B7CF6;
+    --dp-purple-deep: #7C69F5;
+    --dp-lime: #D4FF4F;
+    --dp-lavender: #ECEAF2;
+    --dp-line: rgba(30, 31, 43, 0.08);
+    --dp-danger: #E5484D;
+
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 0 56px;
+}
+
+.discussions-page button {
+    font-family: inherit;
+}
+
+.discussions-page button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.discussions-page .discussions-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.discussions-page .dashboard-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dp-purple-deep);
+}
+
+.discussions-page .discussions-header h1 {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--dp-dark);
+}
+
+.discussions-page .discussions-header h1 span {
+    display: inline-block;
+    color: var(--dp-purple);
+}
+
+.discussions-page .discussions-header p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--dp-muted);
+}
+
+.discussions-page .back-community-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    color: var(--dp-dark);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.discussions-page .back-community-link:hover {
+    background: var(--dp-dark);
+    border-color: var(--dp-dark);
+    color: var(--dp-lime);
+    transform: translateX(-3px);
+}
+
+/* =========================================================
+   HERO (dark)
+   ========================================================= */
+
+.discussions-page .discussions-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 28px 32px;
+    margin-bottom: 18px;
+    background: var(--dp-dark);
+    border-radius: 24px;
+}
+
+.discussions-page .discussions-hero > div:first-child {
+    position: relative;
+    z-index: 1;
+}
+
+.discussions-page .discussions-hero > div:first-child > span {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dp-lime);
+}
+
+.discussions-page .discussions-hero h2 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--dp-text-light);
+}
+
+.discussions-page .discussions-hero p {
+    max-width: 460px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--dp-muted-light);
+}
+
+/* SMPR badge with a slowly rotating dashed ring */
+.discussions-page .discussions-hero-mark {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 92px;
+    height: 92px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.14em;
+    color: var(--dp-lime);
+}
+
+.discussions-page .discussions-hero-mark::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(212, 255, 79, 0.45);
+    border-radius: 50%;
+    animation: dpSpin 18s linear infinite;
+}
+
+/* =========================================================
+   COMPOSER
+   ========================================================= */
+
+.discussions-page .discussion-composer {
+    padding: 22px 24px 20px;
+    margin-bottom: 8px;
+    background: var(--dp-card);
+    border: 1px solid var(--dp-line);
+    border-radius: 22px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.discussions-page .discussion-composer:focus-within {
+    border-color: rgba(139, 124, 246, 0.5);
+    box-shadow: 0 10px 30px rgba(139, 124, 246, 0.12);
+}
+
+.discussions-page .composer-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.discussions-page .composer-avatar,
+.discussions-page .discussion-avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--dp-purple);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.discussions-page .composer-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+}
+
+.discussions-page .composer-heading h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dp-dark);
+}
+
+.discussions-page .composer-heading p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--dp-muted);
+}
+
+.discussions-page .discussion-composer textarea {
+    display: block;
+    width: 100%;
+    min-height: 96px;
+    box-sizing: border-box;
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--dp-bg);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--dp-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.discussions-page .discussion-composer textarea::placeholder {
+    color: var(--dp-muted);
+}
+
+.discussions-page .discussion-composer textarea:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--dp-purple);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.2);
+}
+
+.discussions-page .composer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.discussions-page .composer-footer span {
+    font-size: 12px;
+    color: var(--dp-muted);
+}
+
+.discussions-page .composer-footer button {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 999px;
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.discussions-page .composer-footer button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30, 31, 43, 0.25);
+}
+
+.discussions-page .composer-footer button:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   FEED HEADING
+   ========================================================= */
+
+.discussions-page .discussion-feed-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 30px 0 16px;
+}
+
+.discussions-page .discussion-feed-heading h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--dp-dark);
+}
+
+.discussions-page .discussion-count {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   POSTS
+   ========================================================= */
+
+.discussions-page .discussion-post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.discussions-page .discussion-post {
+    padding: 24px 26px 20px;
+    background: var(--dp-card);
+    border: 1px solid var(--dp-line);
+    border-radius: 22px;
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+}
+
+.discussions-page .discussion-post:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139, 124, 246, 0.35);
+    box-shadow: 0 14px 34px rgba(30, 31, 43, 0.09);
+}
+
+.discussions-page .discussion-post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.discussions-page .discussion-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.discussions-page .discussion-post:hover .discussion-avatar {
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.discussions-page .discussion-author h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--dp-dark);
+}
+
+.discussions-page .discussion-author span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--dp-muted);
+}
+
+.discussions-page .discussion-post-mark {
+    margin-left: auto;
+    font-size: 16px;
+    color: var(--dp-purple);
+    opacity: 0.55;
+    transition: opacity 0.3s ease;
+}
+
+.discussions-page .discussion-post:hover .discussion-post-mark {
+    opacity: 1;
+    animation: dpSpin 6s linear infinite;
+}
+
+.discussions-page .discussion-post-content {
+    margin: 16px 0 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dp-text);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Like button ---------- */
+
+.discussions-page .discussion-post-actions {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--dp-line);
+}
+
+.discussions-page .discussion-like-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.discussions-page .discussion-like-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--dp-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.2s ease;
+}
+
+.discussions-page .discussion-like-btn:hover {
+    background: rgba(139, 124, 246, 0.08);
+    border-color: var(--dp-purple);
+    color: var(--dp-purple-deep);
+    transform: translateY(-1px);
+}
+
+.discussions-page .discussion-like-btn:active {
+    transform: scale(0.95);
+}
+
+.discussions-page .discussion-like-btn .like-label {
+    display: inline-block;
+}
+
+.discussions-page .discussion-like-btn .like-count {
+    min-width: 20px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(30, 31, 43, 0.07);
+    color: var(--dp-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+.discussions-page .discussion-like-btn.liked {
+    background: rgba(139, 124, 246, 0.14);
+    border-color: rgba(139, 124, 246, 0.55);
+    color: var(--dp-purple-deep);
+}
+
+.discussions-page .discussion-like-btn.liked .like-label {
+    animation: dpHeartPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.discussions-page .discussion-like-btn.liked .like-count {
+    background: var(--dp-purple);
+    color: #FFFFFF;
+}
+
+/* =========================================================
+   COMMENTS
+   ========================================================= */
+
+.discussions-page .discussion-comments {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--dp-bg);
+    border-radius: 16px;
+}
+
+.discussions-page .comments-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dp-muted);
+}
+
+.discussions-page .comment-count {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+    font-size: 11px;
+    letter-spacing: 0;
+}
+
+.discussions-page .comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.discussions-page .discussion-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.discussions-page .comment-avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.discussions-page .comment-content {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 14px 10px;
+    background: #FFFFFF;
+    border-radius: 14px;
+    border-top-left-radius: 4px;
+    box-shadow: 0 1px 0 rgba(30, 31, 43, 0.04);
+}
+
+.discussions-page .comment-meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.discussions-page .comment-meta strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dp-dark);
+}
+
+.discussions-page .comment-meta small {
+    font-size: 11px;
+    color: var(--dp-muted);
+}
+
+.discussions-page .comment-text {
+    margin: 4px 0 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--dp-text);
+    overflow-wrap: anywhere;
+}
+
+/* Edit / Delete links (always visible, brighter on hover) */
+.discussions-page .comment-controls {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+    opacity: 0.55;
+    transition: opacity 0.25s ease;
+}
+
+.discussions-page .discussion-comment:hover .comment-controls,
+.discussions-page .discussion-comment:focus-within .comment-controls {
+    opacity: 1;
+}
+
+.discussions-page .comment-controls button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--dp-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.discussions-page .comment-controls button:hover {
+    transform: translateY(-1px);
+}
+
+.discussions-page .comment-edit-btn:hover {
+    color: var(--dp-purple-deep);
+}
+
+.discussions-page .comment-delete-btn:hover {
+    color: var(--dp-danger);
+}
+
+/* Inline edit mode (inputs created by the comments script) */
+.discussions-page .comment-content textarea,
+.discussions-page .comment-content input[type="text"] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: var(--dp-bg);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--dp-text);
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.discussions-page .comment-content textarea:focus,
+.discussions-page .comment-content input[type="text"]:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--dp-purple);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.2);
+}
+
+.discussions-page .comment-edit-actions,
+.discussions-page .comment-edit-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.discussions-page .comment-save-btn,
+.discussions-page .comment-cancel-btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.discussions-page .comment-save-btn {
+    border: 1px solid var(--dp-dark);
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+}
+
+.discussions-page .comment-cancel-btn {
+    border: 1px solid rgba(30, 31, 43, 0.18);
+    background: transparent;
+    color: var(--dp-muted);
+}
+
+.discussions-page .comment-save-btn:hover,
+.discussions-page .comment-cancel-btn:hover {
+    transform: translateY(-1px);
+}
+
+.discussions-page .no-comments {
+    margin: 0;
+    padding: 6px 0 2px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--dp-muted);
+}
+
+.discussions-page .load-more-comments {
+    display: block;
+    margin: 14px 0 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--dp-purple-deep);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.discussions-page .load-more-comments:hover {
+    color: var(--dp-dark);
+    transform: translateX(3px);
+}
+
+/* Comment box */
+.discussions-page .discussion-comment-form {
+    display: flex;
+    gap: 8px;
+    margin: 14px 0 0;
+}
+
+.discussions-page .discussion-comment-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 16px;
+    background: #FFFFFF;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--dp-text);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.discussions-page .discussion-comment-form input::placeholder {
+    color: var(--dp-muted);
+}
+
+.discussions-page .discussion-comment-form input:focus {
+    outline: none;
+    border-color: var(--dp-purple);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.2);
+}
+
+.discussions-page .discussion-comment-form button {
+    flex-shrink: 0;
+    padding: 0 20px;
+    border: none;
+    border-radius: 999px;
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.discussions-page .discussion-comment-form button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(30, 31, 43, 0.22);
+}
+
+.discussions-page .comment-error {
+    margin: 8px 0 0 4px;
+    font-size: 12px;
+    color: var(--dp-danger);
+}
+
+.discussions-page .comment-error:empty {
+    display: none;
+}
+
+.discussions-page .comment-error:not(:empty) {
+    animation: dpShake 0.4s ease;
+}
+
+/* Post footer */
+.discussions-page .discussion-post-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--dp-line);
+}
+
+.discussions-page .discussion-post-footer span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dp-muted);
+}
+
+/* =========================================================
+   PAGINATION
+   ========================================================= */
+
+.discussions-page .discussion-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.discussions-page .discussion-pagination a,
+.discussions-page .pagination-disabled {
+    padding: 9px 20px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.discussions-page .discussion-pagination a {
+    color: var(--dp-dark);
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.discussions-page .discussion-pagination a:hover {
+    background: var(--dp-dark);
+    border-color: var(--dp-dark);
+    color: var(--dp-lime);
+    transform: translateY(-2px);
+}
+
+.discussions-page .pagination-disabled {
+    color: var(--dp-muted);
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.discussions-page .pagination-current {
+    font-size: 13px;
+    color: var(--dp-muted);
+}
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.discussions-page .discussion-empty {
+    padding: 48px 24px;
+    border: 1px dashed rgba(30, 31, 43, 0.2);
+    border-radius: 22px;
+    text-align: center;
+}
+
+.discussions-page .discussion-empty > div {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-size: 30px;
+    color: var(--dp-purple);
+    animation: dpSpin 10s linear infinite;
+}
+
+.discussions-page .discussion-empty h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--dp-dark);
+}
+
+.discussions-page .discussion-empty p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--dp-muted);
+}
+
+/* =========================================================
+   DELETE COMMENT MODAL
+   Shown whenever the script adds an "active", "show", "open",
+   "is-open", "is-active" or "visible" class (or sets display).
+   ========================================================= */
+
+.discussions-page .delete-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(14, 15, 22, 0.6);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.discussions-page .delete-modal-overlay.active,
+.discussions-page .delete-modal-overlay.show,
+.discussions-page .delete-modal-overlay.open,
+.discussions-page .delete-modal-overlay.is-open,
+.discussions-page .delete-modal-overlay.is-active,
+.discussions-page .delete-modal-overlay.visible,
+.discussions-page .delete-modal-overlay.is-visible {
+    display: block;
+    animation: dpFadeIn 0.25s ease;
+}
+
+.discussions-page .delete-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(400px, calc(100vw - 40px));
+    box-sizing: border-box;
+    padding: 24px;
+    background: #FFFFFF;
+    border-radius: 22px;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    transform: translate(-50%, -50%);
+}
+
+.discussions-page .delete-modal-overlay.active .delete-modal,
+.discussions-page .delete-modal-overlay.show .delete-modal,
+.discussions-page .delete-modal-overlay.open .delete-modal,
+.discussions-page .delete-modal-overlay.is-open .delete-modal,
+.discussions-page .delete-modal-overlay.is-active .delete-modal,
+.discussions-page .delete-modal-overlay.visible .delete-modal,
+.discussions-page .delete-modal-overlay.is-visible .delete-modal {
+    animation: dpModalPop 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discussions-page .delete-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.discussions-page .delete-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--dp-dark);
+}
+
+.discussions-page .delete-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--dp-bg);
+    color: var(--dp-dark);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.discussions-page .delete-modal-close:hover {
+    background: var(--dp-dark);
+    color: var(--dp-lime);
+    transform: rotate(90deg);
+}
+
+.discussions-page .delete-modal > p {
+    margin: 12px 0 22px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--dp-muted);
+}
+
+.discussions-page .delete-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.discussions-page .delete-cancel-btn,
+.discussions-page .delete-confirm-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.discussions-page .delete-cancel-btn {
+    border: 1px solid rgba(30, 31, 43, 0.18);
+    background: transparent;
+    color: var(--dp-muted);
+}
+
+.discussions-page .delete-cancel-btn:hover {
+    color: var(--dp-dark);
+    border-color: rgba(30, 31, 43, 0.4);
+}
+
+.discussions-page .delete-confirm-btn {
+    border: 1px solid var(--dp-danger);
+    background: var(--dp-danger);
+    color: #FFFFFF;
+}
+
+.discussions-page .delete-confirm-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(229, 72, 77, 0.35);
+}
+
+/* =========================================================
+   FOCUS STYLES (keyboard users)
+   ========================================================= */
+
+.discussions-page a:focus-visible,
+.discussions-page button:focus-visible {
+    outline: 2px solid var(--dp-purple);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes dpFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dpFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes dpSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes dpDotBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+@keyframes dpSweep {
+    0%        { left: -60%; }
+    35%, 100% { left: 130%; }
+}
+
+@keyframes dpHeartPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+@keyframes dpCommentIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dpShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+}
+
+@keyframes dpModalPop {
+    from { opacity: 0; transform: translate(-50%, -46%) scale(0.94); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Page sections rise in one after another */
+.discussions-page .discussions-header,
+.discussions-page .discussions-hero,
+.discussions-page .discussion-composer,
+.discussions-page .discussion-feed-heading {
+    animation: dpFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.discussions-page .discussions-header      { animation-delay: 0.05s; }
+.discussions-page .discussions-hero        { animation-delay: 0.16s; }
+.discussions-page .discussion-composer     { animation-delay: 0.28s; }
+.discussions-page .discussion-feed-heading { animation-delay: 0.40s; }
+
+/* Posts cascade in (10 per page) */
+.discussions-page .discussion-post {
+    animation: dpFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.discussions-page .discussion-post:nth-child(1)  { animation-delay: 0.50s; }
+.discussions-page .discussion-post:nth-child(2)  { animation-delay: 0.58s; }
+.discussions-page .discussion-post:nth-child(3)  { animation-delay: 0.66s; }
+.discussions-page .discussion-post:nth-child(4)  { animation-delay: 0.74s; }
+.discussions-page .discussion-post:nth-child(5)  { animation-delay: 0.82s; }
+.discussions-page .discussion-post:nth-child(n+6) { animation-delay: 0.9s; }
+
+/* Title dot bounces */
+.discussions-page .discussions-header h1 span {
+    animation: dpDotBounce 2s ease-in-out infinite;
+}
+
+/* Hero: soft light sweep */
+.discussions-page .discussions-hero::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: skewX(-20deg);
+    animation: dpSweep 7s ease-in-out 1.5s infinite;
+    pointer-events: none;
+}
+
+/* Composer avatar: gentle pulsing glow */
+@keyframes dpAvatarGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 246, 0.45); }
+    50%      { box-shadow: 0 0 0 8px rgba(139, 124, 246, 0); }
+}
+
+.discussions-page .composer-avatar {
+    animation: dpAvatarGlow 2.8s ease-out infinite;
+}
+
+/* New and loaded comments slide in */
+.discussions-page .discussion-comment {
+    animation: dpCommentIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 700px) {
+    .discussions-page .discussions-hero {
+        padding: 24px;
+    }
+
+    .discussions-page .discussions-hero-mark {
+        display: none;
+    }
+
+    .discussions-page .discussion-post {
+        padding: 20px 18px 16px;
+    }
+
+    .discussions-page .discussion-composer {
+        padding: 18px;
+    }
+
+    .discussions-page .discussion-comments {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .discussions-page .composer-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .discussions-page .composer-footer button {
+        width: 100%;
+    }
+
+    .discussions-page .delete-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .discussions-page .delete-cancel-btn,
+    .discussions-page .delete-confirm-btn {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .discussions-page *,
+    .discussions-page *::before,
+    .discussions-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

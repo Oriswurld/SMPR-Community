@@ -1,0 +1,478 @@
+/* =========================================================
+   SMPR - My Profile page
+   File: static/css/dashboard_profile.css
+   Everything is scoped under .profile-page so other
+   dashboard styles can't override it.
+   ========================================================= */
+
+   .profile-page {
+    --pf-bg: #F5F3EE;
+    --pf-dark: #1E1F2B;
+    --pf-text-light: #F5F3EE;
+    --pf-muted: #8A8A9A;
+    --pf-muted-light: #A0A0B0;
+    --pf-purple: #8B7CF6;
+    --pf-purple-deep: #7C69F5;
+    --pf-lime: #D4FF4F;
+    --pf-lavender: #ECEAF2;
+
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 0 48px;
+}
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.profile-page .profile-page-header {
+    margin-bottom: 24px;
+}
+
+.profile-page .dashboard-eyebrow {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pf-purple-deep);
+}
+
+.profile-page .profile-page-header h1 {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--pf-dark);
+}
+
+.profile-page .profile-page-header h1 span {
+    display: inline-block;
+    color: var(--pf-purple);
+}
+
+.profile-page .profile-page-header p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--pf-muted);
+}
+
+/* =========================================================
+   MAIN BANNER (dark)
+   ========================================================= */
+
+.profile-page .profile-main-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 28px 32px;
+    margin-bottom: 18px;
+    background: var(--pf-dark);
+    border-radius: 24px;
+}
+
+.profile-page .profile-avatar-large {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--pf-purple);
+    color: #FFFFFF;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.profile-page .profile-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-page .profile-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pf-lime);
+}
+
+.profile-page .profile-main-card .profile-identity h2 {
+    margin: 0 0 2px;
+    font-size: clamp(20px, 2.4vw, 26px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: var(--pf-text-light);
+}
+
+.profile-page .profile-main-card .profile-identity p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--pf-muted-light);
+}
+
+.profile-page .profile-membership-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--pf-lime);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.profile-page .profile-membership-badge span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pf-lime);
+}
+
+/* =========================================================
+   DETAIL CARDS (dark)
+   ========================================================= */
+
+.profile-page .profile-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.profile-page .profile-detail-card {
+    position: relative;
+    overflow: hidden;
+    padding: 24px 28px 26px;
+    background: var(--pf-dark);
+    border-radius: 24px;
+}
+
+.profile-page .profile-detail-wide {
+    grid-column: 1 / -1;
+}
+
+.profile-page .profile-detail-label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pf-muted);
+}
+
+.profile-page .profile-detail-card h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.3;
+    word-break: break-word;
+    color: var(--pf-text-light);
+}
+
+/* Username value uses the lighter purple */
+.profile-page .profile-detail-card:nth-child(2) h3 {
+    color: var(--pf-purple);
+}
+
+/* ---------- Instagram chips ---------- */
+
+.profile-page .profile-ig-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.profile-page .profile-ig-chip {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(139, 124, 246, 0.16);
+    color: var(--pf-purple);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.profile-page .profile-ig-chip:hover {
+    transform: translateY(-2px);
+    background: var(--pf-purple);
+    color: #FFFFFF;
+}
+
+/* =========================================================
+   ACTION CARD (light)
+   ========================================================= */
+
+.profile-page .profile-action-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 26px 32px;
+    background: var(--pf-lavender);
+    border-radius: 24px;
+}
+
+.profile-page .profile-action-card h2 {
+    margin: 2px 0 4px;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--pf-dark);
+}
+
+.profile-page .profile-action-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--pf-muted);
+}
+
+.profile-page .profile-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border: none;
+    border-radius: 999px;
+    background: var(--pf-dark);
+    color: var(--pf-text-light);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.profile-page .profile-edit-arrow {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.profile-page .profile-edit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30, 31, 43, 0.25);
+}
+
+.profile-page .profile-edit-btn:hover .profile-edit-arrow {
+    transform: translateX(4px);
+}
+
+/* =========================================================
+   ANIMATIONS & EFFECTS
+   ========================================================= */
+
+/* ---------- Entrance: everything fades up in sequence ---------- */
+@keyframes pfFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.profile-page .profile-page-header,
+.profile-page .profile-main-card,
+.profile-page .profile-detail-card,
+.profile-page .profile-action-card {
+    animation: pfFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.profile-page .profile-page-header              { animation-delay: 0.05s; }
+.profile-page .profile-main-card                { animation-delay: 0.18s; }
+.profile-page .profile-detail-card:nth-child(1) { animation-delay: 0.30s; }
+.profile-page .profile-detail-card:nth-child(2) { animation-delay: 0.38s; }
+.profile-page .profile-detail-card:nth-child(3) { animation-delay: 0.46s; }
+.profile-page .profile-detail-card:nth-child(4) { animation-delay: 0.54s; }
+.profile-page .profile-detail-card:nth-child(5) { animation-delay: 0.62s; }
+.profile-page .profile-action-card              { animation-delay: 0.74s; }
+
+/* ---------- Title dot bounces ---------- */
+@keyframes pfDotBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+.profile-page .profile-page-header h1 span {
+    animation: pfDotBounce 2s ease-in-out infinite;
+}
+
+/* ---------- Banner: light sweep across the card ---------- */
+.profile-page .profile-main-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(255, 255, 255, 0.05),
+        transparent
+    );
+    transform: skewX(-20deg);
+    animation: pfCardSweep 7s ease-in-out 1.5s infinite;
+    pointer-events: none;
+}
+
+@keyframes pfCardSweep {
+    0%        { left: -60%; }
+    35%, 100% { left: 130%; }
+}
+
+/* ---------- Avatar: soft pulsing glow + hover tilt ---------- */
+@keyframes pfAvatarGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 246, 0.45); }
+    50%      { box-shadow: 0 0 0 10px rgba(139, 124, 246, 0); }
+}
+
+.profile-page .profile-avatar-large {
+    animation: pfAvatarGlow 2.8s ease-out infinite;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.profile-page .profile-main-card:hover .profile-avatar-large {
+    transform: scale(1.06) rotate(-5deg);
+}
+
+/* ---------- Active Member badge: live pulsing dot ---------- */
+@keyframes pfLivePulse {
+    0%   { box-shadow: 0 0 0 0 rgba(212, 255, 79, 0.6); }
+    70%  { box-shadow: 0 0 0 6px rgba(212, 255, 79, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(212, 255, 79, 0); }
+}
+
+.profile-page .profile-membership-badge span {
+    animation: pfLivePulse 1.8s ease-out infinite;
+}
+
+.profile-page .profile-membership-badge {
+    transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.profile-page .profile-membership-badge:hover {
+    transform: scale(1.04);
+    background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Detail cards: lift, glow border, accent bar ---------- */
+.profile-page .profile-detail-card {
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease;
+}
+
+.profile-page .profile-detail-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, #8B7CF6, #D4FF4F);
+    transition: width 0.45s ease;
+}
+
+.profile-page .profile-detail-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 12px 28px rgba(30, 31, 43, 0.28),
+        0 0 0 1px rgba(139, 124, 246, 0.4);
+}
+
+.profile-page .profile-detail-card:hover::before {
+    width: 100%;
+}
+
+.profile-page .profile-detail-label {
+    transition: color 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.profile-page .profile-detail-card:hover .profile-detail-label {
+    color: var(--pf-lime);
+    letter-spacing: 0.15em;
+}
+
+.profile-page .profile-detail-card h3 {
+    transition: transform 0.35s ease;
+}
+
+.profile-page .profile-detail-card:hover h3 {
+    transform: translateX(3px);
+}
+
+/* ---------- Action card ---------- */
+.profile-page .profile-action-card {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.profile-page .profile-action-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(30, 31, 43, 0.12);
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+    .profile-page .profile-main-card {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px;
+    }
+
+    .profile-page .profile-details-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .profile-page .profile-detail-card,
+    .profile-page .profile-action-card {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 520px) {
+    .profile-page .profile-avatar-large {
+        width: 64px;
+        height: 64px;
+        font-size: 26px;
+    }
+
+    .profile-page .profile-detail-card h3 {
+        font-size: 16px;
+    }
+
+    .profile-page .profile-edit-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-page *,
+    .profile-page *::before,
+    .profile-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

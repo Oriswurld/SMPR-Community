@@ -1,0 +1,13 @@
+{% if is_paginated %}
+<div class="pager">
+  {% if page_obj.has_previous %}
+    <a class="btn sm" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">← Prev</a>
+  {% endif %}
+
+  <span>Page <b>{{ page_obj.number }}</b> of <b>{{ page_obj.paginator.num_pages }}</b></span>
+
+  {% if page_obj.has_next %}
+    <a class="btn sm" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Next →</a>
+  {% endif %}
+</div>
+{% endif %}

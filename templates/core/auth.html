@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Join SMPR | Good People. Good Times.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section" data-initial-mode="{{ initial_mode|default:'login' }}">
+
+    <!-- LEFT SIDE: BRANDING -->
+    <div class="auth-visual">
+
+        <a href="{% url 'home' %}" class="auth-logo">SMPR<span>.</span></a>
+
+        <div class="auth-visual-content">
+            <span class="auth-eyebrow">YOUR PEOPLE ARE HERE</span>
+
+            <h1>
+                LIFE IS BETTER
+                <span>TOGETHER.</span>
+            </h1>
+
+            <p>
+                More than just a social group. A community of people,
+                shared experiences, spontaneous plans and unforgettable memories.
+            </p>
+
+            <div class="auth-vibe-card">
+                <div class="vibe-top">
+                    <div class="vibe-avatars" aria-hidden="true">
+                        <span>D</span>
+                        <span>N</span>
+                        <span>G</span>
+                        <span>U</span>
+                        <span class="avatar-more">+80</span>
+                    </div>
+                    <span class="vibe-pill">ABUJA COMMUNITY</span>
+                </div>
+
+                <div class="vibe-quote-wrap">
+                    <p class="vibe-quote" id="vibe-quote">
+                        “Came for one weekend hangout and found my favorite people in the city.”
+                    </p>
+                    <span class="vibe-author" id="vibe-author">— Uche, Member</span>
+                </div>
+            </div>
+
+            <div class="auth-bottom-note">
+                <span class="note-dot"></span>
+                GOOD PEOPLE. GOOD TIMES. GREAT ENERGY.
+            </div>
+        </div>
+
+        <div class="auth-decoration auth-decoration-one"></div>
+        <div class="auth-decoration auth-decoration-two"></div>
+
+    </div>
+
+    <!-- RIGHT SIDE: AUTHENTICATION -->
+    <div class="auth-form-side">
+
+        <div class="auth-mobile-logo">
+            <a href="{% url 'home' %}">SMPR<span>.</span></a>
+        </div>
+
+        <div class="auth-card">
+              
+            {% if messages %}
+            <div class="auth-messages">
+                {% for message in messages %}
+                    {% if 'events' not in message.tags %}
+                        <div class="auth-message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="auth-heading">
+                <span class="auth-eyebrow">WELCOME TO THE COMMUNITY</span>
+                <h2 id="auth-title">Welcome back<span>.</span></h2>
+                <p id="auth-description">
+                    Good to have you back. Log in and catch up with your people.
+                </p>
+            </div>
+
+            <!-- LOGIN / SIGNUP SWITCH -->
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="login-tab">
+                    Log In
+                </button>
+
+                <button type="button" class="auth-tab" id="signup-tab">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form method="POST" action="{% url 'auth' %}" class="auth-form" id="login-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="login">
+                {% if request.GET.next %}
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="login-username">Email or username</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        name="username"
+                        placeholder="Enter your email or username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <div class="auth-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember_me">
+                        <span>Remember me</span>
+                    </label>
+
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    Log In <span>→</span>
+                </button>
+
+                <p class="auth-switch-text">
+                    New around here?
+                    <button type="button" class="text-switch" data-switch="signup">
+                        Create an account
+                    </button>
+                </p>
+            </form>
+
+            <!-- SIGNUP FORM -->
+            <form method="POST" action="{% url 'auth' %}" class="auth-form hidden" id="signup-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="signup">
+
+                <div class="form-group">
+                    <label for="signup-name">Full name</label>
+                    <input
+                        type="text"
+                        id="signup-name"
+                        name="full_name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <input
+                        type="text"
+                        id="signup-username"
+                        name="username"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="signup-email">Email address</label>
+                    <input
+                        type="email"
+                        id="signup-email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input
+                            type="password"
+                            id="signup-password"
+                            name="password1"
+                            placeholder="Create password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-confirm-password">Confirm password</label>
+                        <input
+                            type="password"
+                            id="signup-confirm-password"
+                            name="password2"
+                            placeholder="Confirm password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <label class="terms-check">
+                    <input type="checkbox" name="agree_terms" required>
+                    <span>I agree to the SMPR community terms and guidelines.</span>
+                </label>
+
+                <button type="submit" class="auth-submit">
+                    Create Account <span>→</span>
+                </button>
+
+                <p class="auth-switch-text">
+                    Already part of the community?
+                    <button type="button" class="text-switch" data-switch="login">
+                        Log in
+                    </button>
+                </p>
+            </form>
+
+        </div>
+
+        <p class="auth-footer">
+            © {% now "Y" %} SMPR. Made for good people and great memories.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

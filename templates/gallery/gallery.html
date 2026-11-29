@@ -1,0 +1,154 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gallery | SMPR Moments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/gallery.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- GALLERY HERO -->
+<section class="gallery-hero">
+    <div class="gallery-hero-content">
+        <span class="section-label">THE SMPR ARCHIVE</span>
+        <h1>MOMENTS<br>WORTH <span>KEEPING.</span></h1>
+        <p>
+            The faces, places, laughter and experiences that make
+            being part of SMPR something special.
+        </p>
+    </div>
+
+    <div class="gallery-hero-visual">
+        <div class="gallery-hero-photo">
+            <span>FEATURED COMMUNITY PHOTO</span>
+        </div>
+        <div class="gallery-hero-sticker">MEMORIES<br>IN MOTION ✳</div>
+    </div>
+</section>
+
+<!-- GALLERY INTRO -->
+<section class="gallery-intro">
+    <span class="section-label">A LITTLE BIT OF EVERYTHING</span>
+    <h2>NOT JUST PICTURES.<br><span>ACTUAL MEMORIES.</span></h2>
+    <p>
+        Every picture tells a story. Take a look at the moments,
+        experiences and people that make our community what it is.
+    </p>
+</section>
+
+<!-- GALLERY COLLECTION -->
+<section class="gallery-collection" id="gallery-collection">
+
+    <div class="gallery-heading">
+        <div>
+            <span class="section-label">EXPLORE OUR MOMENTS</span>
+            <h2>THE <span>GALLERY.</span></h2>
+        </div>
+        <p>Scroll through the memories.</p>
+    </div>
+
+    <!-- CATEGORY FILTERS -->
+    <div class="gallery-filters">
+        <button class="gallery-filter active" data-filter="all">All moments</button>
+        <button class="gallery-filter" data-filter="cinema">Cinema</button>
+        <button class="gallery-filter" data-filter="hangouts">Hangouts</button>
+        <button class="gallery-filter" data-filter="picnics">Picnics</button>
+        <button class="gallery-filter" data-filter="games">Games</button>
+        <button class="gallery-filter" data-filter="dinner">Dinner</button>
+    </div>
+
+    <!-- PHOTO GRID -->
+    <div class="gallery-grid">
+
+        <article class="gallery-item gallery-tall" data-category="cinema">
+            <div class="gallery-photo photo-one">
+                <span>PHOTO 01</span>
+                <div class="gallery-photo-overlay">
+                    <span>CINEMA</span>
+                    <h3>Movie night memories</h3>
+                </div>
+            </div>
+        </article>
+
+        <article class="gallery-item" data-category="hangouts">
+            <div class="gallery-photo photo-two">
+                <span>PHOTO 02</span>
+                <div class="gallery-photo-overlay">
+                    <span>HANGOUTS</span>
+                    <h3>Good company</h3>
+                </div>
+            </div>
+        </article>
+
+        <article class="gallery-item gallery-tall" data-category="picnics">
+            <div class="gallery-photo photo-three">
+                <span>PHOTO 03</span>
+                <div class="gallery-photo-overlay">
+                    <span>PICNICS</span>
+                    <h3>Outside with our people</h3>
+                </div>
+            </div>
+        </article>
+
+        <article class="gallery-item" data-category="games">
+            <div class="gallery-photo photo-four">
+                <span>PHOTO 04</span>
+                <div class="gallery-photo-overlay">
+                    <span>GAMES</span>
+                    <h3>Friendly competition</h3>
+                </div>
+            </div>
+        </article>
+
+        <article class="gallery-item" data-category="hangouts">
+            <div class="gallery-photo photo-five">
+                <span>PHOTO 05</span>
+                <div class="gallery-photo-overlay">
+                    <span>HANGOUTS</span>
+                    <h3>Just being together</h3>
+                </div>
+            </div>
+        </article>
+
+        <article class="gallery-item" data-category="cinema">
+            <div class="gallery-photo photo-six">
+                <span>PHOTO 06</span>
+                <div class="gallery-photo-overlay">
+                    <span>CINEMA</span>
+                    <h3>Big screen energy</h3>
+                </div>
+            </div>
+        </article>
+
+    </div>
+
+    <p class="gallery-empty" hidden>No moments in this category yet.</p>
+
+</section>
+
+<!-- GALLERY STATEMENT -->
+<section class="gallery-statement">
+    <span class="section-label">AND WE'RE JUST GETTING STARTED</span>
+    <h2>MORE PEOPLE.<br>MORE PLACES.<br><span>MORE MEMORIES.</span></h2>
+    <div class="gallery-statement-star">✳</div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="gallery-final-cta">
+    <span class="section-label">BE PART OF THE NEXT STORY</span>
+    <h2>YOUR MOMENTS<br><span>BELONG HERE TOO.</span></h2>
+    <p>Come create memories with the SMPR community.</p>
+
+    <a href="{% url 'auth' %}" class="gallery-cta-btn">
+        Join the community <span>↗</span>
+    </a>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/gallery.js' %}"></script>
+{% endblock %}

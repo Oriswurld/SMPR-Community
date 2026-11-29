@@ -1,0 +1,190 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Community{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_community_admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ac">
+
+    <header class="ac-head">
+        <div>
+            <span class="ac-kicker">Community</span>
+            <h1 class="ac-h1">Community Hub<span>.</span></h1>
+        </div>
+        <div class="ac-head-actions">
+            <a class="ac-new" href="{% url 'dashboard:announcement_create' %}"><b aria-hidden="true">+</b> New announcement</a>
+        </div>
+    </header>
+
+    <section class="ac-stats" aria-label="Community at a glance">
+        <div class="ac-stat" style="--i:0"><b>{{ stats.live }}</b><span>Live announcements</span></div>
+        <div class="ac-stat" style="--i:1"><b>{{ stats.hidden }}</b><span>Hidden announcements</span></div>
+        <div class="ac-stat" style="--i:2"><b>{{ stats.posts }}</b><span>Member posts</span></div>
+        <div class="ac-stat is-hot" style="--i:3"><b>{{ stats.new_posts }}</b><span>New posts this week</span></div>
+    </section>
+
+    <div class="ac-grid">
+    <div>
+    <section class="ac-compose" aria-labelledby="acComposeTitle">
+        <div class="ac-compose-head">
+            <span class="ac-avatar{% if request.user.is_superuser %} is-owner{% else %} is-admin{% endif %}" aria-hidden="true">{{ request.user.username|first|upper }}</span>
+            <div>
+                <h2 id="acComposeTitle">Share with the community</h2>
+                <p>Your post appears in the member feed under your name.</p>
+            </div>
+        </div>
+        <form method="post" action="{% url 'dashboard:community_post_create' %}">
+            {% csrf_token %}
+            <textarea name="content" id="acPostText" rows="3" maxlength="2000" required
+                      placeholder="Start a conversation, share an update or ask a question..."></textarea>
+            <div class="ac-compose-foot">
+                <span class="ac-count" id="acPostCount">0 / 2000</span>
+                <button type="submit" class="ac-new ac-share">Share post <b aria-hidden="true">↗</b></button>
+            </div>
+        </form>
+    </section>
+
+    <div class="ac-section-head"><h2>Announcements</h2></div>
+
+    <div class="ac-list">
+    {% for a in page_obj %}
+        <article class="ac-card{% if a.is_pinned %} is-pinned{% endif %}{% if not a.is_published %} is-hidden{% endif %}" style="--i: {{ forloop.counter0 }}">
+            <div class="ac-top">
+                <div class="ac-meta">
+                    {% if a.is_pinned %}<span class="ac-chip pin">📌 Pinned</span>{% endif %}
+                    {% if a.is_published %}<span class="ac-chip live">Live</span>{% else %}<span class="ac-chip off">Hidden</span>{% endif %}
+                    <time class="ac-date" datetime="{{ a.created_at|date:'Y-m-d' }}">{{ a.created_at|date:"M d, Y" }}</time>
+                </div>
+
+                <div class="ac-actions">
+                    <form method="post" action="{% url 'dashboard:announcement_pin' a.pk %}">
+                        {% csrf_token %}
+                        <button class="ac-btn">{% if a.is_pinned %}Unpin{% else %}Pin to top{% endif %}</button>
+                    </form>
+                    <form method="post" action="{% url 'dashboard:announcement_publish' a.pk %}">
+                        {% csrf_token %}
+                        <button class="ac-btn">{% if a.is_published %}Hide{% else %}Publish{% endif %}</button>
+                    </form>
+                    <a class="ac-btn" href="{% url 'dashboard:announcement_update' a.pk %}">Edit</a>
+                    <a class="ac-btn danger js-delete-announcement" href="{% url 'dashboard:announcement_delete' a.pk %}" data-title="{{ a.title }}">Delete</a>
+                </div>
+            </div>
+
+            <h3 class="ac-title">{{ a.title }}</h3>
+            <p class="ac-body">{{ a.message|linebreaksbr }}</p>
+            <button type="button" class="ac-more" hidden aria-expanded="false">Read more</button>
+        </article>
+    {% empty %}
+        <div class="ac-empty">
+            <div class="ac-empty-icon" aria-hidden="true">◉</div>
+            <h3>No announcements yet.</h3>
+            <p>Post an announcement to notify members on the Community Hub.</p>
+            <a class="ac-new" href="{% url 'dashboard:announcement_create' %}"><b aria-hidden="true">+</b> New announcement</a>
+        </div>
+    {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="ac-pager" aria-label="Announcement pages">
+        {% if page_obj.has_previous %}<a class="ac-btn" href="?page={{ page_obj.previous_page_number }}">← Newer</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="ac-btn" href="?page={{ page_obj.next_page_number }}">Older →</a>{% endif %}
+    </nav>
+    {% endif %}
+    </div>
+
+    <aside class="ac-feed">
+        <div class="ac-section-head">
+            <h2>Community feed</h2>
+            <a href="{% url 'dashboard:post_list' %}">All posts →</a>
+        </div>
+        <div class="ac-feed-card">
+        {% for p in posts %}
+            <a class="ac-post" href="{% url 'dashboard:post_detail' p.pk %}">
+                <span class="ac-avatar{% if p.author.is_superuser %} is-owner{% elif p.author.is_staff %} is-admin{% endif %}" aria-hidden="true">{{ p.author.username|first|upper }}</span>
+                <span>
+                    <span class="ac-post-top"><b>{{ p.author.username }}</b><time>{{ p.created_at|timesince }} ago</time></span>
+                    <p>{{ p.content|truncatechars:180 }}</p>
+                    <span class="ac-post-stats"><span>♥ {{ p.like_total }}</span><span>💬 {{ p.comment_total }}</span></span>
+                </span>
+            </a>
+        {% empty %}
+            <p class="ac-feed-empty">No member posts yet. They'll show up here as soon as someone shares.</p>
+        {% endfor %}
+        </div>
+
+        <div class="ac-links">
+            <a class="ac-link" href="{% url 'discussions' %}">Discussions <span>↗</span></a>
+            <a class="ac-link" href="{% url 'dashboard:poll_list' %}">Polls <span>→</span></a>
+            <a class="ac-link" href="{% url 'dashboard:event_list' %}">Events <span>→</span></a>
+            <a class="ac-link" href="{% url 'dashboard:media_list' %}">Gallery <span>→</span></a>
+        </div>
+    </aside>
+    </div>
+</div>
+
+<form method="post" id="annDeleteForm" hidden>{% csrf_token %}</form>
+
+<dialog id="annConfirmModal" class="ac-dialog">
+    <h3>Delete announcement?</h3>
+    <p id="annConfirmMsg">This announcement will be permanently removed.</p>
+    <div class="ac-dialog-actions">
+        <button type="button" class="ac-btn" id="annConfirmCancel">Cancel</button>
+        <button type="button" class="ac-btn danger" id="annConfirmOk">Delete</button>
+    </div>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    /* ---- delete confirmation ---- */
+    const form = document.getElementById('annDeleteForm');
+    const dlg = document.getElementById('annConfirmModal');
+    const msg = document.getElementById('annConfirmMsg');
+    const okBtn = document.getElementById('annConfirmOk');
+    const cancelBtn = document.getElementById('annConfirmCancel');
+
+    if (form && dlg) {
+        let pendingUrl = '';
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('.js-delete-announcement');
+            if (!link) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            pendingUrl = link.getAttribute('href');
+            msg.textContent = `Permanently delete "${link.dataset.title || 'this announcement'}"?`;
+            dlg.showModal();
+        }, true);
+        cancelBtn.addEventListener('click', () => dlg.close());
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });   // click on the dim backdrop
+        okBtn.addEventListener('click', () => {
+            if (!pendingUrl) return;
+            form.action = pendingUrl;
+            form.submit();
+        });
+    }
+
+    /* ---- composer character count ---- */
+    const txt = document.getElementById('acPostText'), cnt = document.getElementById('acPostCount');
+    if (txt && cnt) txt.addEventListener('input', () => { cnt.textContent = `${txt.value.length} / 2000`; });
+
+    /* ---- "Read more" only on messages that are actually cut off ---- */
+    document.querySelectorAll('.ac-card').forEach((card) => {
+        const body = card.querySelector('.ac-body');
+        const btn = card.querySelector('.ac-more');
+        if (!body || !btn) return;
+        if (body.scrollHeight > body.clientHeight + 2) btn.hidden = false;
+        btn.addEventListener('click', () => {
+            const open = card.classList.toggle('is-open');
+            btn.textContent = open ? 'Show less' : 'Read more';
+            btn.setAttribute('aria-expanded', open);
+        });
+    });
+})();
+</script>
+{% endblock %}

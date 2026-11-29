@@ -1,0 +1,79 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Polls{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_polls_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ah-polls">
+
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">COMMUNITY VOTING</span>
+        <h1>Polls<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:nomination_list' %}">Nominations</a>
+        <a class="ah-btn" href="{% url 'polls' %}">Vote &amp; Nominate ↗</a>
+        <a class="ah-btn primary" href="{% url 'dashboard:poll_create' %}">+ Create Poll</a>
+    </div>
+</header>
+
+<div class="ah-card ah-table-wrap">
+    <table class="ah-table">
+        <thead>
+            <tr>
+                <th>Question</th>
+                <th>Options</th>
+                <th>Voters</th>
+                <th>Status</th>
+                <th><span class="ah-sr">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in polls %}
+            <tr style="--i: {{ forloop.counter0 }}">
+                <td data-label="Question" class="ah-q"><a href="{% url 'dashboard:poll_results' p.pk %}">{{ p.question }}</a></td>
+                <td data-label="Options"><span class="ah-count">{{ p.option_count }}</span></td>
+                <td data-label="Voters"><span class="ah-badge dark">{{ p.voters }} voter{{ p.voters|pluralize }}</span></td>
+                <td data-label="Status">
+                    {% if p.is_active %}<span class="ah-badge ok">● Open</span>
+                    {% else %}<span class="ah-badge">Closed</span>{% endif %}
+                </td>
+                <td class="ah-actions">
+                    {% if p.is_active %}
+                        <form method="post" action="{% url 'dashboard:poll_nominations_toggle' p.pk %}">
+                            {% csrf_token %}
+                            <button class="ah-btn sm">{% if p.accepts_nominations %}Start Voting →{% else %}Reopen Noms{% endif %}</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{% url 'dashboard:poll_toggle' p.pk %}">
+                        {% csrf_token %}
+                        <button class="ah-btn sm">{% if p.is_active %}Close Voting{% else %}Reopen{% endif %}</button>
+                    </form>
+                    <a class="ah-btn sm lime" href="{% url 'dashboard:poll_results' p.pk %}">Results</a>
+                    <a class="ah-btn sm" href="{% url 'dashboard:poll_update' p.pk %}">Edit</a>
+                    <a class="ah-btn sm danger" href="{% url 'dashboard:poll_delete' p.pk %}">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr class="ah-empty-row">
+                <td colspan="5">
+                    <div class="ah-empty">
+                        <div class="ah-empty-icon">◈</div>
+                        <h3>No polls created yet.</h3>
+                        <p>Let the community vote on the next hangout or movie pick.</p>
+                        <a class="ah-btn primary" href="{% url 'dashboard:poll_create' %}">+ Create Poll</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include 'dashboard/pagination.html' %}
+
+</div>
+{% endblock %}

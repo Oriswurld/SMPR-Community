@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}SMPR | Good People. Good Times.{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    {% if not hide_public_nav %}
+    <header class="navbar">
+        <a href="{% url 'home' %}" class="logo">
+            <img src="{% static 'images/logo.png' %}" alt="SMPR Logo">
+        </a>
+
+        <nav class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'about' %}">About</a>
+            <a href="{% url 'events' %}">Events</a>
+            <a href="{% url 'gallery' %}">Gallery</a>
+            <a href="{% url 'community' %}">Community</a>
+        </nav>
+        
+        <a href="{% url 'auth' %}" class="nav-button">Join SMPR <span>↗</span></a>
+            
+        <button class="menu-toggle" aria-label="Toggle navigation">
+            ☰
+        </button>
+    </header>
+    {% endif %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    {% if not hide_public_nav %}
+    <footer class="footer">
+        <div>
+            <a href="{% url 'home' %}" class="logo">SMPR<span>.</span></a>
+            <p>Good people. Good times. Great energy.</p>
+        </div>
+
+        <p class="copyright">© 2026 SMPR. All rights reserved.</p>
+    </footer>
+    {% endif %}
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

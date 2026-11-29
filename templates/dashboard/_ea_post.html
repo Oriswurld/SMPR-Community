@@ -1,0 +1,6 @@
+<form method="post" action="{% url 'dashboard:registration_mark' r.pk %}" class="ea-inline">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{{ action }}">
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="ea-btn sm{% if danger %} danger{% endif %}">{{ label }}</button>
+</form>

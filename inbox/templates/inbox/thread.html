@@ -1,0 +1,125 @@
+{% extends base_template %}
+{% load static %}
+
+{% block title %}{{ conversation.subject }} | Messages{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inbox.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="ib {% if is_admin_view %}is-admin{% else %}is-member{% endif %} ib-narrow">
+
+    {% if is_admin_view %}
+        <a href="{% url 'inbox_admin:list' %}" class="ib-back">&larr; All conversations</a>
+    {% else %}
+        <a href="{% url 'inbox:list' %}" class="ib-back">&larr; All messages</a>
+    {% endif %}
+
+    <header class="ib-thread-head">
+        <div>
+            <span class="ib-eyebrow">{{ conversation.get_category_display|upper }}</span>
+            <h1>{{ conversation.subject }}</h1>
+            <p>
+                {% if is_admin_view %}
+                    From <a href="{% url 'dashboard:member_detail' conversation.member.pk %}">@{{ conversation.member.username }}</a> ·
+                {% endif %}
+                Started {{ conversation.created_at|date:"M d, Y" }}
+            </p>
+        </div>
+        <div class="ib-thread-tags">
+            <span class="ib-tag {% if not conversation.is_open %}is-closed{% else %}is-open{% endif %}">{{ conversation.get_status_display }}</span>
+            {% if is_admin_view %}
+                <span class="ib-tag">{% if conversation.assigned_to %}Handled by {{ conversation.assigned_to.first_name|default:conversation.assigned_to.username }}{% else %}Unassigned{% endif %}</span>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if messages %}
+        {% for m in messages %}<div class="ib-flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    {% endif %}
+
+    {% if is_admin_view %}
+    <div class="ib-toolbar">
+        <form method="post" action="{% url 'inbox_admin:claim' conversation.pk %}">
+            {% csrf_token %}
+            <button class="ib-btn sm" type="submit">{% if conversation.assigned_to == request.user %}Release{% else %}Assign to me{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'inbox_admin:status' conversation.pk %}">
+            {% csrf_token %}
+            <button class="ib-btn sm {% if conversation.is_open %}is-danger{% endif %}" type="submit">{% if conversation.is_open %}Close conversation{% else %}Reopen{% endif %}</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="ib-chat" id="ibChat" aria-live="polite">
+        {% for m in thread %}
+            {% ifchanged m.created_at|date:"Y-m-d" %}<div class="ib-day"><span>{{ m.created_at|date:"M d, Y" }}</span></div>{% endifchanged %}
+
+            {# "mine" = written by whoever is looking at the page #}
+            {% if is_admin_view %}
+                {% if m.from_member %}
+                <div class="ib-msg is-them" style="--i: {{ forloop.counter0 }}">
+                    <span class="ib-who">@{{ conversation.member.username }}</span>
+                    <p>{{ m.body|linebreaksbr }}</p>
+                    <time title="{{ m.created_at|date:'M d, Y · g:i A' }}">{{ m.created_at|date:"g:i A" }}</time>
+                </div>
+                {% else %}
+                <div class="ib-msg is-me" style="--i: {{ forloop.counter0 }}">
+                    <span class="ib-who">{{ m.sender.first_name|default:m.sender.username|default:"Admin" }}</span>
+                    <p>{{ m.body|linebreaksbr }}</p>
+                    <time title="{{ m.created_at|date:'M d, Y · g:i A' }}">{{ m.created_at|date:"g:i A" }}{% if m.read_at %} · Seen{% endif %}</time>
+                </div>
+                {% endif %}
+            {% else %}
+                {% if m.from_member %}
+                <div class="ib-msg is-me" style="--i: {{ forloop.counter0 }}">
+                    <p>{{ m.body|linebreaksbr }}</p>
+                    <time title="{{ m.created_at|date:'M d, Y · g:i A' }}">{{ m.created_at|date:"g:i A" }}{% if m.read_at %} · Seen{% endif %}</time>
+                </div>
+                {% else %}
+                <div class="ib-msg is-them is-team" style="--i: {{ forloop.counter0 }}">
+                    <span class="ib-who">SMPR Team</span>
+                    <p>{{ m.body|linebreaksbr }}</p>
+                    <time title="{{ m.created_at|date:'M d, Y · g:i A' }}">{{ m.created_at|date:"g:i A" }}</time>
+                </div>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <form method="post" class="ib-composer" id="ibReply">
+        {% csrf_token %}
+        {{ form.body }}
+        <button type="submit" class="ib-send" aria-label="Send reply">Send <i aria-hidden="true">↑</i></button>
+    </form>
+    {% for e in form.body.errors %}<p class="ib-error">{{ e }}</p>{% endfor %}
+    <p class="ib-hint">
+        {% if not conversation.is_open %}This conversation is closed. {% if not is_admin_view %}Replying will reopen it.{% endif %}
+        {% else %}Press Ctrl + Enter to send.{% endif %}
+    </p>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    var chat = document.getElementById('ibChat');
+    if (chat) { window.scrollTo(0, document.body.scrollHeight); }
+
+    var form = document.getElementById('ibReply');
+    var box = form.querySelector('textarea');
+    var grow = function () { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 180) + 'px'; };
+    box.addEventListener('input', grow);
+    box.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); }
+    });
+    form.addEventListener('submit', function () {
+        var b = form.querySelector('button[type=submit]');
+        if (b) { b.disabled = true; }
+    });
+    grow();
+})();
+</script>
+{% endblock %}

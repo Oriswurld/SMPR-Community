@@ -1,0 +1,94 @@
+{% extends base_template|default:'core/dashboard_base.html' %}
+{% load static %}
+{% block messages %}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_polls_page.css' %}">
+{% endblock %}
+{% block content %}
+
+<section class="polls-page">
+
+  <a href="{% url 'dashboard' %}" class="polls-back">← Back to dashboard</a>
+
+  <span class="dashboard-eyebrow">COMMUNITY POLLS</span>
+  <h1>Make your voice heard.</h1>
+  <p class="polls-sub">{{ open_count }} poll{{ open_count|pluralize }} active.</p>
+
+  {% if base_template != 'dashboard/base.html' %}
+    {% for m in messages %}
+      <div class="poll-msg {{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- SECTION 1: ACTIVE POLLS -->
+  <div class="polls-section-head">
+    <h2>Active Polls</h2>
+    <span class="section-pill live">{{ open_count }} Live</span>
+  </div>
+
+  {% for item in active_items %}
+    {% include 'core/_poll_card.html' with item=item %}
+  {% empty %}
+    <div class="polls-empty-card">
+      No active polls right now — check past results below or come back soon!
+    </div>
+  {% endfor %}
+
+  <!-- SECTION 2: PAST RESULTS (LATEST 3 + EXPANDABLE ARCHIVE) -->
+  {% if closed_total %}
+  <div class="polls-section-head" style="margin-top: 38px;">
+    <h2>Past Results</h2>
+    <span class="section-pill">{{ closed_total }} Closed</span>
+  </div>
+
+  {% for item in recent_closed_items %}
+    {% include 'core/_poll_card.html' with item=item %}
+  {% endfor %}
+
+  {% if older_closed_items %}
+    <div id="olderPollsWrap" class="older-polls-wrap" hidden>
+      {% for item in older_closed_items %}
+        {% include 'core/_poll_card.html' with item=item %}
+      {% endfor %}
+    </div>
+
+    <div class="older-polls-toggle-row">
+      <button type="button" id="toggleOlderPollsBtn" class="older-polls-btn"
+              data-count="{{ older_closed_items|length }}">
+        See older polls ({{ older_closed_items|length }} more) ↓
+      </button>
+    </div>
+  {% endif %}
+  {% endif %}
+
+  <datalist id="smprMembers">
+    {% for name in member_names %}
+      <option value="{{ name }}">
+    {% endfor %}
+  </datalist>
+
+</section>
+
+<script>
+(() => {
+  const wrap = document.getElementById('olderPollsWrap');
+  const btn = document.getElementById('toggleOlderPollsBtn');
+  if (!wrap || !btn) return;
+
+  const count = btn.dataset.count;
+  const setOpen = (open) => {
+    wrap.hidden = !open;
+    btn.textContent = open
+      ? 'Hide older polls ↑'
+      : `See older polls (${count} more) ↓`;
+  };
+
+  btn.addEventListener('click', () => setOpen(wrap.hidden));
+
+  // Automatically expand if URL targets an older poll anchor (e.g., #poll-4)
+  if (window.location.hash && wrap.querySelector(window.location.hash)) {
+    setOpen(true);
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Messages · SMPR Admin Hub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inbox.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ib is-admin">
+
+    <header class="admin-topbar">
+        <div>
+            <span class="admin-kicker">MEMBER MESSAGES</span>
+            <h1>Inbox<span>.</span></h1>
+        </div>
+        <div class="admin-topbar-actions">
+            <span class="ib-count-pill"><b>{{ page_obj.paginator.count }}</b> {% if show or q %}found{% else %}total{% endif %}</span>
+        </div>
+    </header>
+
+    <section class="ib-filterbar">
+        <nav class="ib-chips" aria-label="Filter conversations">
+            <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="ib-chip {% if not show %}is-active{% endif %}">All</a>
+            <a href="?show=unread{% if q %}&q={{ q|urlencode }}{% endif %}" class="ib-chip {% if show == 'unread' %}is-active{% endif %}">Unread</a>
+            <a href="?show=open{% if q %}&q={{ q|urlencode }}{% endif %}" class="ib-chip {% if show == 'open' %}is-active{% endif %}">Open</a>
+            <a href="?show=mine{% if q %}&q={{ q|urlencode }}{% endif %}" class="ib-chip {% if show == 'mine' %}is-active{% endif %}">Mine</a>
+            <a href="?show=closed{% if q %}&q={{ q|urlencode }}{% endif %}" class="ib-chip {% if show == 'closed' %}is-active{% endif %}">Closed</a>
+        </nav>
+        <form class="ib-search" method="get" role="search">
+            {% if show %}<input type="hidden" name="show" value="{{ show }}">{% endif %}
+            <label class="ib-search-box"><span aria-hidden="true">⌕</span>
+                <input type="search" name="q" value="{{ q }}" placeholder="Search subject, member or message" aria-label="Search conversations">
+            </label>
+            <button type="submit" class="ah-btn primary">Search</button>
+            {% if q or show %}<a href="{% url 'inbox_admin:list' %}" class="ah-btn">Reset</a>{% endif %}
+        </form>
+    </section>
+
+    {% if conversations %}
+    <div class="ib-list">
+        {% for c in conversations %}
+        <a href="{% url 'inbox_admin:thread' c.pk %}" class="ib-row{% if c.unread %} is-unread{% endif %}{% if not c.is_open %} is-done{% endif %}" style="--i: {{ forloop.counter0 }}">
+            <span class="ib-avatar{% if c.member.is_staff %} is-admin{% endif %}" aria-hidden="true">{{ c.member.first_name|default:c.member.username|first|upper }}</span>
+            <span class="ib-row-main">
+                <span class="ib-row-top">
+                    <strong>{{ c.subject }}</strong>
+                    <span class="ib-tag">{{ c.get_category_display }}</span>
+                    {% if not c.is_open %}<span class="ib-tag is-closed">Closed</span>{% endif %}
+                </span>
+                <span class="ib-preview"><b>@{{ c.member.username }}</b> &middot; {{ c.last_body|truncatechars:100 }}</span>
+            </span>
+            <span class="ib-row-side">
+                <time datetime="{{ c.updated_at|date:'c' }}">{{ c.updated_at|timesince }} ago</time>
+                {% if c.unread %}<b class="ib-dot" title="{{ c.unread }} unread">{{ c.unread }}</b>
+                {% elif c.assigned_to %}<span class="ib-owner">{{ c.assigned_to.first_name|default:c.assigned_to.username }}</span>
+                {% else %}<span class="ib-owner is-none">Unassigned</span>{% endif %}
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+    {% include 'dashboard/pagination.html' %}
+    {% else %}
+    <div class="ib-empty">
+        <i aria-hidden="true">✉</i>
+        <h3>{% if show or q %}Nothing matches{% else %}No messages yet{% endif %}</h3>
+        <p>{% if show or q %}Try a different filter or clear the search.{% else %}When members write to the admin team, their conversations will show up here.{% endif %}</p>
+        {% if show or q %}<a href="{% url 'inbox_admin:list' %}" class="ah-btn">Show everything</a>{% endif %}
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Members · SMPR Admin Hub{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_member_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ml">
+
+    <header class="admin-topbar ml-topbar">
+        <div>
+            <span class="admin-kicker">COMMUNITY DIRECTORY</span>
+            <h1>Members<span>.</span></h1>
+        </div>
+        <div class="admin-topbar-actions">
+            <span class="ml-count"><b>{{ page_obj.paginator.count }}</b> {% if request.GET.q or request.GET.filter %}found{% else %}total{% endif %}</span>
+        </div>
+    </header>
+
+    <!-- FILTERS + SEARCH -->
+    <section class="ml-toolbar">
+        <nav class="ml-chips" aria-label="Filter members">
+            <a href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}{% endif %}"
+               class="ml-chip {% if not request.GET.filter %}is-active{% endif %}">All</a>
+            <a href="?filter=active{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="ml-chip c-ok {% if request.GET.filter == 'active' %}is-active{% endif %}">Active</a>
+            <a href="?filter=pending{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="ml-chip c-warn {% if request.GET.filter == 'pending' %}is-active{% endif %}">Pending</a>
+            <a href="?filter=expired{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="ml-chip c-bad {% if request.GET.filter == 'expired' %}is-active{% endif %}">Expired</a>
+            <a href="?filter=suspended{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="ml-chip c-bad {% if request.GET.filter == 'suspended' %}is-active{% endif %}">Suspended</a>
+            <a href="?filter=admins{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="ml-chip c-admin {% if request.GET.filter == 'admins' %}is-active{% endif %}">Admins</a>
+        </nav>
+
+        <form class="ml-search" method="get" role="search">
+            {% if request.GET.filter %}<input type="hidden" name="filter" value="{{ request.GET.filter }}">{% endif %}
+            <label class="ml-search-box">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search name, email, username or Instagram" aria-label="Search members">
+            </label>
+            <button type="submit" class="ah-btn primary">Search</button>
+            {% if request.GET.q or request.GET.filter %}
+                <a href="{% url 'dashboard:member_list' %}" class="ah-btn">Reset</a>
+            {% endif %}
+        </form>
+    </section>
+
+    {% if page_obj.paginator.count %}
+    <p class="ml-summary">
+        Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+        {% if request.GET.q %}for &ldquo;<b>{{ request.GET.q }}</b>&rdquo;{% endif %}
+    </p>
+    {% endif %}
+
+    <!-- TABLE -->
+    <section class="ml-card">
+        <table class="ml-table">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Email</th>
+                    <th>Membership</th>
+                    <th>Posts</th>
+                    <th>Joined</th>
+                    <th>Role</th>
+                    <th><span class="ml-sr">Open</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in members %}
+                <tr class="ml-row {% if not m.is_active %}is-suspended{% elif m.is_superuser %}is-owner{% elif m.is_staff %}is-admin{% endif %}"
+                    style="--i: {{ forloop.counter0 }}" data-href="{% url 'dashboard:member_detail' m.pk %}">
+                    <td data-label="Member">
+                        <div class="ml-person">
+                            <div class="ml-avatar">
+                                {% if m.profile.avatar %}
+                                    <img src="{{ m.profile.avatar.url }}" alt="">
+                                {% else %}
+                                    {{ m.first_name|default:m.username|first|upper }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <a href="{% url 'dashboard:member_detail' m.pk %}" class="ml-name">{{ m.get_full_name|default:m.username }}</a>
+                                <span class="ml-handle">@{{ m.username }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Email" class="ml-email">{{ m.email|default:"—" }}</td>
+                    <td data-label="Membership">
+                        <span class="ml-tag is-{{ m.profile.membership_status }}">{{ m.profile.get_membership_status_display|default:"—" }}</span>
+                    </td>
+                    <td data-label="Posts"><span class="ml-posts">{{ m.post_count }}</span></td>
+                    <td data-label="Joined">{{ m.date_joined|date:"M d, Y" }}</td>
+                    <td data-label="Role">
+                        {% if not m.is_active %}<span class="ml-role r-suspended">Suspended</span>
+                        {% elif m.is_superuser %}<span class="ml-role r-owner"><i aria-hidden="true">★</i> Superuser</span>
+                        {% elif m.is_staff %}<span class="ml-role r-admin"><i aria-hidden="true">✦</i> Admin</span>
+                        {% else %}<span class="ml-role r-member">Member</span>{% endif %}
+                    </td>
+                    <td class="ml-go">
+                        <a href="{% url 'dashboard:member_detail' m.pk %}" class="ml-open" aria-label="Open {{ m.username }}">Open <i aria-hidden="true">→</i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="ml-none">
+                    <td colspan="7">
+                        <div class="ml-empty">
+                            <i aria-hidden="true">⌕</i>
+                            <h3>No members found</h3>
+                            <p>Nothing matches these filters. Try different words or clear the filters.</p>
+                            <a href="{% url 'dashboard:member_list' %}" class="ah-btn">Show everyone</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {% include 'dashboard/pagination.html' %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Click anywhere on a row to open that member (links and buttons still work on their own)
+document.querySelectorAll('.ml-row[data-href]').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, input')) return;
+        window.location = row.dataset.href;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,428 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}SMPR | More Than Just Social Media{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero">
+
+    <div class="hero-content">
+        <span class="eyebrow">WELCOME TO OUR WORLD ✳</span>
+
+        <h1>
+            MORE THAN<br>
+            JUST <span>SOCIAL.</span>
+        </h1>
+
+        <p>
+            We're more than the content you see on your screen.
+            We're a community built on shared interests, genuine
+            connections and experiences that bring people together.
+            Online and beyond.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{% url 'auth' %}" class="primary-button">
+                Become Part of Us ↗
+            </a>
+
+            <a href="{% url 'about' %}" class="secondary-button">
+                Discover SMPR ↓
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="visual-card card-one">
+            <span>✳</span>
+            <h3>GOOD<br>VIBES ONLY.</h3>
+        </div>
+
+        <div class="visual-card card-two">
+            <span>01 / COMMUNITY</span>
+            <h3>Real people.<br>Real connections.</h3>
+        </div>
+
+        <div class="visual-sticker">SMPR<br>WORLD 🌍</div>
+    </div>
+
+    <div class="hero-bottom">
+        <span>BUILT ON CONNECTION.</span>
+        <span>POWERED BY COMMUNITY.</span>
+        <span>MADE FOR THE MOMENTS.</span>
+    </div>
+
+</section>
+
+
+<!-- ABOUT SECTION -->
+<section class="about section-padding" id="about">
+
+    <span class="section-label">01 — WHO WE ARE</span>
+
+    <h2>
+        Not just a brand.<br>
+        <span>A whole community.</span>
+    </h2>
+
+    <p>
+        SMPR is a social media company and community bringing
+        people together through entertainment, creativity,
+        shared interests and real-life experiences.
+
+        From the digital space to real-world hangouts,
+        we're all about creating connections and memories.
+    </p>
+
+</section>
+
+
+<!-- ACTIVITIES SECTION -->
+<section class="activities section-padding" id="events">
+
+    <span class="section-label">02 — WHAT WE DO</span>
+
+    <h2>Life happens <span>outside the screen.</span></h2>
+
+    <p class="section-intro">
+        We create opportunities for people to connect,
+        have fun and experience life together.
+    </p>
+
+    <div class="activity-grid">
+
+        <div class="activity-card purple">
+            <span>01</span>
+            <h3>Cinema<br>Outings 🎬</h3>
+            <p>Movies are better when shared.</p>
+        </div>
+
+        <div class="activity-card lime">
+            <span>02</span>
+            <h3>Picnics<br>& Hangouts 🧺</h3>
+            <p>Good people, good conversations.</p>
+        </div>
+
+        <div class="activity-card coral">
+            <span>03</span>
+            <h3>Games<br>& Fun 🎮</h3>
+            <p>A little competition never hurts.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- UPCOMING EVENTS -->
+<section class="upcoming section-padding" id="upcoming">
+
+    <span class="section-label">03 — WHAT'S HAPPENING</span>
+
+    <h2>Something exciting<br>is <span>always around.</span></h2>
+
+    <p class="section-intro">
+        From movie nights to outdoor adventures,
+        there's always something to look forward to.
+    </p>
+
+    <div class="event-grid">
+
+        <div class="event-placeholder">
+            <div class="placeholder-image">
+                <span>EVENT IMAGE</span>
+            </div>
+
+            <div class="event-info">
+                <span class="event-status">UPCOMING EVENT</span>
+                <h3>Something exciting is coming.</h3>
+                <p>Event details will be announced here.</p>
+            </div>
+        </div>
+
+        <div class="event-placeholder">
+            <div class="placeholder-image second-placeholder">
+                <span>EVENT IMAGE</span>
+            </div>
+
+            <div class="event-info">
+                <span class="event-status">UPCOMING EVENT</span>
+                <h3>Get ready for the next one.</h3>
+                <p>Stay connected for upcoming SMPR activities.</p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- COMMUNITY SECTION -->
+<section class="community section-padding" id="community">
+
+    <span class="section-label">04 — YOUR PEOPLE ARE HERE</span>
+
+    <h2>Find your people.<br>Make some memories.</h2>
+
+    <p>
+        Be part of a community that believes the best
+        experiences happen together.
+    </p>
+
+    <a href="{% url 'auth' %}" class="primary-button">
+        Join the community ↗
+    </a>
+
+</section>
+
+
+<!-- GALLERY SECTION -->
+<section id="gallery" class="gallery-section section-padding">
+
+    <span class="section-label">05 — OUR MEMORIES</span>
+
+    <h2>More memories.<br><span>More stories.</span></h2>
+
+    <p class="section-intro">
+        A look back at the moments, people and experiences
+        that make SMPR what it is.
+    </p>
+
+    <div class="gallery-grid">
+
+        <div class="gallery-placeholder gallery-large">
+            <span>SMPR PHOTO 01</span>
+        </div>
+
+        <div class="gallery-placeholder">
+            <span>SMPR PHOTO 02</span>
+        </div>
+
+        <div class="gallery-placeholder">
+            <span>SMPR PHOTO 03</span>
+        </div>
+
+        <div class="gallery-placeholder">
+            <span>SMPR PHOTO 04</span>
+        </div>
+
+        <div class="gallery-placeholder">
+            <span>SMPR PHOTO 05</span>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- WHY SMPR -->
+<section class="why-smpr section-padding">
+
+    <span class="section-label">06 — THE SMPR EXPERIENCE</span>
+
+    <h2>It's about more<br>than <span>just showing up.</span></h2>
+
+    <div class="values-grid">
+
+        <div class="value-card">
+            <span>01</span>
+            <h3>Connection</h3>
+            <p>Building genuine friendships and meaningful relationships.</p>
+        </div>
+
+        <div class="value-card">
+            <span>02</span>
+            <h3>Community</h3>
+            <p>Creating a space where people feel welcome and included.</p>
+        </div>
+
+        <div class="value-card">
+            <span>03</span>
+            <h3>Experiences</h3>
+            <p>Making memories through activities, adventures and shared moments.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- TEAM SECTION: names scroll across the screen -->
+<section class="team-section section-padding" id="team">
+
+    <span class="section-label">07 — THE PEOPLE BEHIND SMPR</span>
+
+    <h2>Meet the <span>people.</span></h2>
+
+    <p class="section-intro">
+        The people bringing the SMPR vision to life.
+    </p>
+
+    <div class="team-marquee">
+        <div class="team-track">
+
+            <!-- SET 1 -->
+            <div class="team-group">
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder">
+                        <span>SELBY'S PHOTO</span>
+                    </div>
+                    <div class="team-info">
+                        <span>FOUNDER / LEADERSHIP</span>
+                        <h3>Selby</h3>
+                        <p>More about Selby coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/mkay.jpg' %}"
+                             alt="Mkay — Founder / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>FOUNDER / LEADERSHIP</span>
+                        <h3>Mkay</h3>
+                        <p>More about Mkay coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/chelsea.jpg' %}"
+                             alt="Chelsea — H.R / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>H.R / LEADERSHIP</span>
+                        <h3>Chelsea</h3>
+                        <p>More about Chelsea coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/Essies.jpg' %}"
+                             alt="Essie — Campaign Manager / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>CAMPAIGN MANAGER / LEADERSHIP</span>
+                        <h3>Essie</h3>
+                        <p>More about Essie coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/reni.jpg' %}"
+                             alt="Reni — Data Analyst / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>DATA ANALYST / LEADERSHIP</span>
+                        <h3>Reni</h3>
+                        <p>More about Reni coming soon.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SET 2: identical copy so the loop is seamless -->
+            <div class="team-group" aria-hidden="true">
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder">
+                        <span>SELBY'S PHOTO</span>
+                    </div>
+                    <div class="team-info">
+                        <span>FOUNDER / LEADERSHIP</span>
+                        <h3>Selby</h3>
+                        <p>More about Selby coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/mkay.jpg' %}"
+                             alt="Mkay — Founder / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>FOUNDER / LEADERSHIP</span>
+                        <h3>Mkay</h3>
+                        <p>More about Mkay coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/chelsea.jpg' %}"
+                             alt="Chelsea — H.R / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>H.R / LEADERSHIP</span>
+                        <h3>Chelsea</h3>
+                        <p>More about Chelsea coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/Essies.jpg' %}"
+                             alt="Essie — Campaign Manager / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>CAMPAIGN MANAGER / LEADERSHIP</span>
+                        <h3>Essie</h3>
+                        <p>More about Essie coming soon.</p>
+                    </div>
+                </div>
+
+                <div class="team-card">
+                    <div class="team-photo-placeholder" style="overflow: hidden;">
+                        <img src="{% static 'images/reni.jpg' %}"
+                             alt="Reni — Data Analyst / Leadership"
+                             style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                    </div>
+                    <div class="team-info">
+                        <span>DATA ANALYST / LEADERSHIP</span>
+                        <h3>Reni</h3>
+                        <p>More about Reni coming soon.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+
+<!-- FINAL CALL TO ACTION -->
+<section class="final-cta section-padding">
+
+    <span class="section-label">YOUR STORY STARTS HERE</span>
+
+    <h2>Don't just watch<br>the moments. <span>Be part of them.</span></h2>
+
+    <p>
+        Come for the experiences. Stay for the people.
+    </p>
+
+    <a href="#community" class="primary-button">
+        Discover SMPR ↗
+    </a>
+
+</section>
+
+{% endblock %}

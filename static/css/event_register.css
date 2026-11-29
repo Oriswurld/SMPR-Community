@@ -1,0 +1,35 @@
+/* =========================================================
+   SMPR - member event registration box (events/_register_box.html)
+   File: static/css/event_register.css   (classes start with er-)
+   ========================================================= */
+.er { margin-top: 14px; }
+.er form { margin: 0; }
+
+.er-btn {
+    appearance: none; display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 24px; border: 0; border-radius: 999px;
+    background: var(--ink, #1c0f3f); color: var(--lime, #c6f24e);
+    font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 12px 24px -12px rgba(28, 15, 63, .6);
+    transition: background .25s ease, color .25s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.er-btn span { font-weight: 500; opacity: .85; }
+.er-btn:hover { background: var(--purple, #7c3aed); color: #fff; transform: translateY(-3px); }
+.er-btn:focus-visible { outline: 3px solid var(--coral, #ff6a55); outline-offset: 3px; }
+.er-left { display: block; margin-top: 8px; font-size: 13px; color: var(--text-soft, #6b6585); }
+
+.er-closed { display: inline-block; padding: 8px 16px; border-radius: 999px; background: #efeaff; color: var(--text-soft, #6b6585); font-size: 13px; font-weight: 700; }
+
+.er-state { display: grid; gap: 8px; justify-items: start; padding: 14px 16px; border: 1px solid var(--line, #e4daf8); border-radius: 18px; background: #fff; animation: erPop .35s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes erPop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+.er-badge { display: inline-flex; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #dcf7e8; color: #136a3a; }
+.er-state.paid .er-badge { background: var(--lime, #c6f24e); color: var(--ink, #1c0f3f); }
+.er-state.pending { border-color: rgba(255, 106, 85, .45); }
+.er-state.pending .er-badge { background: #ffe9e4; color: #b8321f; }
+.er-state.waived .er-badge { background: #ece8ff; color: #5b49d6; }
+.er-owe, .er-how { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink, #1c0f3f); overflow-wrap: anywhere; }
+.er-how { padding: 10px 12px; border-radius: 12px; background: #f6f2ff; color: var(--text-soft, #4a4366); }
+.er-link { padding: 0; border: 0; background: none; color: var(--text-soft, #6b6585); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.er-link:hover { color: #b3261e; }
+
+@media (prefers-reduced-motion: reduce) { .er-state { animation: none !important; } .er-btn { transition: none !important; } }

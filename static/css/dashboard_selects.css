@@ -1,0 +1,139 @@
+/* =========================================================
+   SMPR - Dashboard dropdown menus
+   File: static/css/dashboard_selects.css
+
+   Restyles the open list of every <select> in the dashboard (Chrome, Edge,
+   and any browser that supports "customizable select"). Other browsers keep
+   their normal dropdown, which still works the same.
+
+   Load it once, in dashboard/base.html:
+   <link rel="stylesheet" href="{% static 'css/dashboard_selects.css' %}">
+   ========================================================= */
+
+   @supports (appearance: base-select) {
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select,
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select::picker(select) {
+        appearance: base-select;
+    }
+
+    /* ----- the closed select (shape and colours stay as each page set them) ----- */
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    /* our own arrow, which turns when the list is open */
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select::picker-icon {
+        content: "";
+        width: 8px;
+        height: 8px;
+        margin-left: 4px;
+        border-right: 2px solid #6B6D7C;
+        border-bottom: 2px solid #6B6D7C;
+        transform: translateY(-2px) rotate(45deg);
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select:open::picker-icon {
+        transform: translateY(1px) rotate(225deg);
+    }
+
+    /* ----- the open list ----- */
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select::picker(select) {
+        box-sizing: border-box;
+        min-width: anchor-size(width);
+        max-height: min(340px, 50vh);
+        margin-top: 8px;
+        padding: 8px;
+        border: 1px solid rgba(30, 31, 43, 0.1);
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 28px 56px -24px rgba(30, 31, 43, 0.45), 0 4px 14px rgba(30, 31, 43, 0.06);
+        overflow-y: auto;
+        scrollbar-width: thin;
+
+        /* slide-and-fade in */
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        transform-origin: top;
+        transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                    overlay 0.3s allow-discrete, display 0.3s allow-discrete;
+    }
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select:open::picker(select) {
+        opacity: 1;
+        transform: none;
+    }
+
+    @starting-style {
+        :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select:open::picker(select) {
+            opacity: 0;
+            transform: translateY(-8px) scale(0.98);
+        }
+    }
+
+    /* ----- the choices ----- */
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: 13px;
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #1E1F2B;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option:hover,
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option:focus-visible {
+        background: #F4F2FB;
+        outline: none;
+    }
+
+    /* the chosen one */
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option:checked {
+        background: #1E1F2B;
+        color: #D4FF4F;
+        font-weight: 600;
+    }
+
+    /* replace the default tick with a small lime dot, pushed to the right */
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option::checkmark {
+        order: 1;
+        margin-left: auto;
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #D4FF4F;
+    }
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option:not(:checked)::checkmark {
+        display: none;
+    }
+
+    /* placeholder-style first option ("All albums", "---------") stays quiet */
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option[value=""] {
+        color: #6B6D7C;
+    }
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option[value=""]:checked {
+        color: #D4FF4F;
+    }
+
+    :is(.admin-search-form, .admin-filter-bar, .gf-field, .fm-field, .pf-field, .gl-bulk) select option:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @supports (appearance: base-select) {
+        select::picker(select), select::picker-icon { transition: none !important; }
+    }
+}

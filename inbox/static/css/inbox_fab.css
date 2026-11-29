@@ -1,0 +1,144 @@
+/* =========================================================
+   SMPR - floating "message the admins" button
+   File: static/css/inbox_fab.css
+   ========================================================= */
+
+   .ibf-wrap {
+    position: fixed;
+    right: 26px;
+    bottom: 26px;
+    z-index: 900;                      /* under the notification panel and the gallery viewer */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.ibf {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 56px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--ink, #1c0f3f);
+    color: var(--lime, #c6f24e);
+    text-decoration: none;
+    box-shadow: 0 14px 30px -10px rgba(28, 15, 63, .6), 0 0 0 3px var(--paper, #f7f2ff);
+    overflow: hidden;
+    animation: ibfIn .6s cubic-bezier(.34, 1.56, .64, 1) .8s both;
+    transition: box-shadow .3s ease, background .3s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes ibfIn { from { opacity: 0; transform: translateY(24px) scale(.6); } to { opacity: 1; transform: none; } }
+
+.ibf-icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+}
+.ibf-icon svg { transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+
+/* the label slides out on hover / keyboard focus */
+.ibf-label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: .92rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: max-width .4s cubic-bezier(.22, 1, .36, 1), opacity .25s ease, padding .4s cubic-bezier(.22, 1, .36, 1);
+}
+
+.ibf:hover, .ibf:focus-visible { background: var(--purple, #7c3aed); color: #fff; transform: translateY(-3px); box-shadow: 0 18px 34px -10px rgba(124, 58, 237, .65), 0 0 0 3px var(--paper, #f7f2ff); }
+.ibf:hover .ibf-label, .ibf:focus-visible .ibf-label { max-width: 220px; padding-right: 22px; opacity: 1; }
+.ibf:hover .ibf-icon svg, .ibf:focus-visible .ibf-icon svg { transform: rotate(-10deg) scale(1.1); }
+.ibf:focus-visible { outline: 3px solid var(--coral, #ff6a55); outline-offset: 4px; }
+
+/* unread replies */
+.ibf-badge {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--coral, #ff6a55);
+    color: #fff;
+    box-shadow: 0 0 0 2px var(--ink, #1c0f3f);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+}
+.ibf.has-unread { animation: ibfIn .6s cubic-bezier(.34, 1.56, .64, 1) .8s both, ibfRing 2.6s ease-in-out 1.6s infinite; }
+@keyframes ibfRing {
+    0%, 100% { box-shadow: 0 14px 30px -10px rgba(28, 15, 63, .6), 0 0 0 3px var(--paper, #f7f2ff), 0 0 0 3px rgba(255, 106, 85, 0); }
+    50%      { box-shadow: 0 14px 30px -10px rgba(28, 15, 63, .6), 0 0 0 3px var(--paper, #f7f2ff), 0 0 0 12px rgba(255, 106, 85, .22); }
+}
+
+/* small "My messages" button: slides up above the main one on hover, so earlier conversations are reachable */
+.ibf-mine {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ink, #1c0f3f);
+    border: 1px solid var(--line, #e4daf8);
+    box-shadow: 0 10px 22px -10px rgba(28, 15, 63, .45);
+    opacity: 0;
+    transform: translateY(14px) scale(.7);
+    pointer-events: none;
+    transition: opacity .25s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1), background .2s ease, color .2s ease;
+}
+.ibf-wrap:hover .ibf-mine, .ibf-wrap:focus-within .ibf-mine { opacity: 1; transform: none; pointer-events: auto; }
+.ibf-mine:hover, .ibf-mine:focus-visible { background: var(--ink, #1c0f3f); color: var(--lime, #c6f24e); }
+.ibf-mine:focus-visible { outline: 3px solid var(--coral, #ff6a55); outline-offset: 3px; }
+.ibf-tip {
+    position: absolute;
+    right: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--ink, #1c0f3f);
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+}
+.ibf-mine:hover .ibf-tip, .ibf-mine:focus-visible .ibf-tip { opacity: 1; }
+.ibf-dot { position: absolute; top: 3px; right: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--coral, #ff6a55); box-shadow: 0 0 0 2px #fff; }
+
+@media (max-width: 600px) {
+    .ibf-wrap { right: 16px; bottom: 16px; }
+    .ibf { height: 52px; }
+    .ibf-icon { width: 52px; height: 52px; }
+}
+@media (hover: none) {
+    .ibf-mine { opacity: 1; transform: none; pointer-events: auto; }   /* no hover on touch, so keep it visible */
+    .ibf-tip { display: none; }
+    .ibf-label { display: none; }      /* touch screens have no hover, so it stays a clean round button */
+}
+@media (prefers-reduced-motion: reduce) {
+    .ibf, .ibf.has-unread { animation: none !important; }
+    .ibf, .ibf-label, .ibf-icon svg, .ibf-mine { transition: none !important; }
+}
+
+/* admin version: sits on the admin pages, uses the admin palette */
+.ibf-admin { background: #1E1F2B; color: #D4FF4F; box-shadow: 0 14px 30px -10px rgba(30, 31, 43, .6), 0 0 0 3px #F5F3EE; }
+.ibf-admin:hover, .ibf-admin:focus-visible { background: #7C69F5; color: #fff; }
+.ibf-admin .ibf-badge { box-shadow: 0 0 0 2px #1E1F2B; }

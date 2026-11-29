@@ -1,0 +1,151 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Attendees | {{ event.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_event_attendees.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="ea">
+
+    <a class="ea-back" href="{% url 'dashboard:event_list' %}">← All events</a>
+
+    <header class="ea-head">
+        <div>
+            <span class="ea-kicker">Attendees</span>
+            <h1 class="ea-h1">{{ event.title }}<span>.</span></h1>
+            <p class="ea-sub">
+                {{ event.start_at|date:"D, M j, Y · g:i A" }}{% if event.location %} · {{ event.location }}{% endif %}
+                · <b>{{ event.price_display }}</b>
+            </p>
+        </div>
+        <a class="ea-btn" href="{% url 'dashboard:event_attendees_csv' event.pk %}">Export CSV</a>
+    </header>
+
+    <section class="ea-stats" aria-label="Registration summary">
+        <div class="ea-stat" style="--i:0"><b>{{ stats.registered }}{% if event.capacity %}<small> / {{ event.capacity }}</small>{% endif %}</b><span>Registered</span></div>
+        <div class="ea-stat" style="--i:1"><b>{{ stats.paid }}</b><span>Paid</span></div>
+        <div class="ea-stat {% if stats.unpaid %}is-warn{% endif %}" style="--i:2"><b>{{ stats.unpaid }}</b><span>Payment pending</span></div>
+        {% if not event.is_free %}
+        <div class="ea-stat is-hot" style="--i:3"><b>{{ stats.collected|floatformat:"-2" }}<small> of {{ stats.expected|floatformat:"-2" }}</small></b><span>Collected</span></div>
+        {% endif %}
+    </section>
+
+    <section class="ea-toolbar">
+        <nav class="ea-tabs" aria-label="Filter by status">
+            <a href="?{% if q %}q={{ q|urlencode }}{% endif %}" class="{% if not active_status %}is-on{% endif %}">All</a>
+            <a href="?status=unpaid{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if active_status == 'unpaid' %}is-on{% endif %}">Unpaid</a>
+            <a href="?status=paid{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if active_status == 'paid' %}is-on{% endif %}">Paid</a>
+            <a href="?status=waived{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if active_status == 'waived' %}is-on{% endif %}">Waived</a>
+            <a href="?status=cancelled{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if active_status == 'cancelled' %}is-on{% endif %}">Cancelled</a>
+        </nav>
+        <form class="ea-search" method="get" role="search">
+            {% if active_status %}<input type="hidden" name="status" value="{{ active_status }}">{% endif %}
+            <input type="search" name="q" value="{{ q }}" placeholder="Search name or email" aria-label="Search attendees">
+            <button type="submit" class="ea-btn">Search</button>
+        </form>
+    </section>
+
+    <div class="ea-card">
+    {% if registrations %}
+        <table class="ea-table">
+            <thead>
+                <tr><th>Member</th><th>Registered</th><th>Status</th><th>Payment</th><th class="ea-right">Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for r in registrations %}
+                <tr class="ea-row" style="--i: {{ forloop.counter0 }}">
+                    <td data-label="Member">
+                        <div class="ea-person">
+                            <span class="ea-avatar" aria-hidden="true">{{ r.user.username|first|upper }}</span>
+                            <span>
+                                <b>{{ r.user.get_full_name|default:r.user.username }}</b>
+                                <small>@{{ r.user.username }}{% if r.user.email %} · {{ r.user.email }}{% endif %}</small>
+                            </span>
+                        </div>
+                    </td>
+                    <td data-label="Registered">{{ r.created_at|date:"M j, g:i A" }}</td>
+                    <td data-label="Status"><span class="ea-badge {{ r.status }}">{{ r.get_status_display }}</span></td>
+                    <td data-label="Payment">
+                        {% if r.status == 'paid' %}
+                            <b>{{ r.amount_paid|floatformat:"-2" }}</b>
+                            <small class="ea-note">{{ r.get_payment_method_display|default:"" }}{% if r.payment_reference %} · {{ r.payment_reference }}{% endif %}{% if r.marked_by %}<br>by {{ r.marked_by.username }}, {{ r.marked_at|date:"M j" }}{% endif %}</small>
+                        {% elif r.status == 'pending' %}
+                            <span class="ea-owes">Owes {{ r.amount_due|floatformat:"-2" }}</span>
+                        {% else %}<span class="ea-dash">—</span>{% endif %}
+                    </td>
+                    <td data-label="Actions" class="ea-right">
+                        <div class="ea-actions">
+                        {% if r.status == 'pending' %}
+                            <button type="button" class="ea-btn primary sm js-mark-paid" data-id="{{ r.pk }}" data-name="{{ r.user.username }}" data-amount="{{ r.amount_due|floatformat:'-2' }}">Mark paid</button>
+                            {% include 'dashboard/_ea_post.html' with action='waived' label='Waive' %}
+                        {% elif r.status == 'paid' or r.status == 'waived' %}
+                            {% include 'dashboard/_ea_post.html' with action='pending' label='Undo' %}
+                        {% elif r.status == 'cancelled' %}
+                            <span class="ea-dash">—</span>
+                        {% endif %}
+                        {% if r.status != 'cancelled' %}
+                            {% include 'dashboard/_ea_post.html' with action='cancelled' label='Cancel' danger=True %}
+                        {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="ea-empty">
+            <div class="ea-empty-icon" aria-hidden="true">▦</div>
+            <h3>{% if q or active_status %}No one matches that filter.{% else %}No registrations yet.{% endif %}</h3>
+            <p>{% if q or active_status %}Try another status or clear the search.{% else %}Members will show up here as soon as they register for this event.{% endif %}</p>
+        </div>
+    {% endif %}
+    </div>
+</div>
+
+<dialog id="eaPaidDialog" class="ea-dialog">
+    <form method="post" id="eaPaidForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="paid">
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <h3>Mark <span id="eaPaidName">this member</span> as paid</h3>
+        <p>Amount: <b id="eaPaidAmount"></b></p>
+        <label>How did they pay?
+            <select name="method">
+                <option value="">Not recorded</option>
+                {% for value, label in methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <label>Reference (optional)
+            <input type="text" name="reference" maxlength="120" placeholder="Transfer ref, receipt number...">
+        </label>
+        <div class="ea-dialog-actions">
+            <button type="button" class="ea-btn" id="eaPaidCancel">Cancel</button>
+            <button type="submit" class="ea-btn primary">Confirm payment</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const dlg = document.getElementById('eaPaidDialog');
+    if (!dlg) return;
+    const form = document.getElementById('eaPaidForm');
+    document.addEventListener('click', (e) => {
+        const b = e.target.closest('.js-mark-paid');
+        if (!b) return;
+        form.action = "{% url 'dashboard:registration_mark' 0 %}".replace('/0/', '/' + b.dataset.id + '/');
+        document.getElementById('eaPaidName').textContent = '@' + b.dataset.name;
+        document.getElementById('eaPaidAmount').textContent = b.dataset.amount;
+        form.reset();
+        dlg.showModal();
+    });
+    document.getElementById('eaPaidCancel').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+{% endblock %}

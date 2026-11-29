@@ -1,0 +1,220 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Community Posts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_post_list.css' %}?v=3">
+{% endblock %}
+
+{% block content %}
+<div class="pl">
+
+    <header class="admin-topbar pl-topbar">
+        <div>
+            <span class="admin-kicker">MODERATION</span>
+            <h1>Community Posts<span>.</span></h1>
+        </div>
+        <div class="admin-topbar-actions">
+            <span class="pl-count"><b id="plTotalCount">{{ page_obj.paginator.count }}</b> <span id="plTotalLabel">{% if request.GET.q %}found{% else %}total{% endif %}</span></span>
+        </div>
+    </header>
+
+    <section class="pl-toolbar">
+        <form class="pl-search" method="get" role="search">
+            <label class="pl-search-box">
+                <svg class="pl-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search post text or @author" aria-label="Search posts">
+            </label>
+            <button type="submit" class="pl-search-btn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Search</span>
+            </button>
+            {% if request.GET.q %}<a href="{% url 'dashboard:post_list' %}" class="pl-clear-btn">Clear</a>{% endif %}
+        </form>
+    </section>
+
+    {% if page_obj.paginator.count %}
+    <p class="pl-summary" id="plSummary">
+        Showing {{ page_obj.start_index }}&ndash;{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+        {% if request.GET.q %}for &ldquo;<b>{{ request.GET.q }}</b>&rdquo;{% endif %}
+    </p>
+    {% endif %}
+
+    <section class="pl-card">
+        <table class="pl-table">
+            <thead>
+                <tr>
+                    <th>Author</th>
+                    <th>Post</th>
+                    <th>Likes</th>
+                    <th>Comments</th>
+                    <th>Posted</th>
+                    <th><span class="pl-sr">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody id="plTableBody">
+                {% for p in posts %}
+                <tr class="pl-row" style="--i: {{ forloop.counter0 }}" data-href="{% url 'dashboard:post_detail' p.pk %}">
+                    <td data-label="Author">
+                        <a class="pl-author" href="{% url 'dashboard:member_detail' p.author.pk %}">
+                            <span class="pl-avatar{% if p.author.is_superuser %} is-owner{% elif p.author.is_staff %} is-admin{% endif %}">{{ p.author.first_name|default:p.author.username|first|upper }}</span>
+                            <span class="pl-author-text">
+                                <strong>@{{ p.author.username }}</strong>
+                                {% if p.author.is_superuser %}<em class="pl-role is-owner">Superuser</em>
+                                {% elif p.author.is_staff %}<em class="pl-role is-admin">Admin</em>{% endif %}
+                            </span>
+                        </a>
+                    </td>
+                    <td data-label="Post" class="pl-content"><p>{{ p.content|truncatechars:180 }}</p></td>
+                    <td data-label="Likes"><span class="pl-stat is-likes{% if not p.like_count %} is-zero{% endif %}"><i aria-hidden="true">♥</i> {{ p.like_count }}</span></td>
+                    <td data-label="Comments"><span class="pl-stat is-comments{% if not p.comment_count %} is-zero{% endif %}"><i aria-hidden="true">◉</i> {{ p.comment_count }}</span></td>
+                    <td data-label="Posted" class="pl-when">
+                        <time datetime="{{ p.created_at|date:'c' }}" title="{{ p.created_at|date:'M d, Y · g:i A' }}">{{ p.created_at|timesince }} ago</time>
+                    </td>
+                    <td data-label="" class="pl-actions">
+                        <a class="pl-btn" href="{% url 'dashboard:post_detail' p.pk %}">Inspect</a>
+                        <a class="pl-btn is-danger js-remove-post" href="{% url 'dashboard:post_delete' p.pk %}" data-author="@{{ p.author.username }}">Remove</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="pl-none">
+                    <td colspan="6">
+                        <div class="pl-empty">
+                            <i aria-hidden="true">✎</i>
+                            <h3>{% if request.GET.q %}No posts match your search{% else %}No posts yet{% endif %}</h3>
+                            <p>{% if request.GET.q %}Try different words, or clear the search.{% else %}When members start posting, their posts will appear here for review.{% endif %}</p>
+                            {% if request.GET.q %}<a href="{% url 'dashboard:post_list' %}" class="pl-clear-btn">Show all posts</a>{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    {% include 'dashboard/pagination.html' %}
+
+    <!-- Hidden CSRF token holder -->
+    <form id="plCsrfForm" style="display:none;">{% csrf_token %}</form>
+
+    <!-- Custom SMPR Confirmation Modal -->
+    <dialog class="pl-confirm-modal" id="plConfirmModal" aria-labelledby="plConfirmTitle">
+        <h3 id="plConfirmTitle">Remove this post?</h3>
+        <p id="plConfirmMsg">This permanently deletes the post along with all its comments and likes.</p>
+        <div class="pl-confirm-actions">
+            <button type="button" class="pl-modal-btn" id="plConfirmCancel">Cancel</button>
+            <button type="button" class="pl-modal-btn danger" id="plConfirmOk">Remove post</button>
+        </div>
+    </dialog>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const csrfToken = document.querySelector('#plCsrfForm input[name="csrfmiddlewaretoken"]')?.value || '';
+    const confirmDlg = document.getElementById('plConfirmModal');
+    const confirmTitle = document.getElementById('plConfirmTitle');
+    const confirmMsg = document.getElementById('plConfirmMsg');
+    const confirmOk = document.getElementById('plConfirmOk');
+    const confirmCancel = document.getElementById('plConfirmCancel');
+
+    const askConfirm = (title, message) => new Promise((resolve) => {
+        if (!confirmDlg || typeof confirmDlg.showModal !== 'function') {
+            resolve(true);
+            return;
+        }
+        confirmTitle.textContent = title;
+        confirmMsg.textContent = message;
+
+        const cleanup = (result) => {
+            confirmOk.removeEventListener('click', onOk);
+            confirmCancel.removeEventListener('click', onCancel);
+            confirmDlg.removeEventListener('cancel', onCancel);
+            if (confirmDlg.open) confirmDlg.close();
+            resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        confirmOk.addEventListener('click', onOk);
+        confirmCancel.addEventListener('click', onCancel);
+        confirmDlg.addEventListener('cancel', onCancel);
+        confirmDlg.showModal();
+    });
+
+    // Click a row to inspect that post (links and buttons still work on their own)
+    document.querySelectorAll('.pl-row[data-href]').forEach((row) => {
+        row.addEventListener('click', (e) => {
+            if (e.target.closest('a, button')) return;
+            window.location = row.dataset.href;
+        });
+    });
+
+    // Capture-phase handler for Remove button
+    document.addEventListener('click', async (e) => {
+        const removeBtn = e.target.closest('.js-remove-post');
+        if (!removeBtn) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const author = removeBtn.dataset.author || 'this member';
+        const url = removeBtn.getAttribute('href');
+        const row = removeBtn.closest('.pl-row');
+
+        const ok = await askConfirm(
+            `Remove post by ${author}?`,
+            'This permanently deletes the post along with all its comments and likes.'
+        );
+        if (!ok) return;
+
+        const body = new FormData();
+        body.append('csrfmiddlewaretoken', csrfToken);
+
+        const res = await fetch(url, {
+            method: 'POST',
+            body,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+
+        if (res.ok && row) {
+            row.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+            row.style.opacity = '0';
+            row.style.transform = 'translateX(10px)';
+            setTimeout(() => {
+                row.remove();
+                const totalEl = document.getElementById('plTotalCount');
+                if (totalEl) {
+                    const cur = parseInt(totalEl.textContent, 10);
+                    if (!Number.isNaN(cur) && cur > 0) totalEl.textContent = cur - 1;
+                }
+                const tbody = document.getElementById('plTableBody');
+                if (tbody && tbody.querySelectorAll('.pl-row').length === 0) {
+                    const summary = document.getElementById('plSummary');
+                    if (summary) summary.remove();
+                    tbody.innerHTML = `
+                        <tr class="pl-none">
+                            <td colspan="6">
+                                <div class="pl-empty">
+                                    <i aria-hidden="true">✎</i>
+                                    <h3>No posts yet</h3>
+                                    <p>When members start posting, their posts will appear here for review.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }, 240);
+        }
+    }, true);
+})();
+</script>
+{% endblock %}

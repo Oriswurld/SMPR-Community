@@ -1,0 +1,108 @@
+{% with poll=item.poll %}
+<article class="poll-block {% if not item.is_open %}is-closed{% endif %}" id="poll-{{ poll.pk }}">
+
+  <header>
+    <ol class="poll-stages" data-stage="{% if item.is_nomination_phase %}1{% elif item.is_voting_phase %}2{% else %}3{% endif %}" aria-label="Poll stage">
+      <li{% if item.is_nomination_phase %} aria-current="step"{% endif %}>Nominate</li>
+      <li{% if item.is_voting_phase %} aria-current="step"{% endif %}>Vote</li>
+      <li{% if not item.is_nomination_phase and not item.is_voting_phase %} aria-current="step"{% endif %}>Results</li>
+    </ol>
+
+    <h3>{{ poll.question }}</h3>
+    {% if poll.description %}<p>{{ poll.description }}</p>{% endif %}
+    <small>
+      {% if item.is_nomination_phase %}
+        Nominate up to {{ nomination_limit }} members. Voting opens once finalists are set.
+      {% elif item.is_voting_phase %}
+        {% if poll.allow_multiple %}Choose one or more{% else %}Choose one{% endif %}{% if poll.closes_at %}. Closes {{ poll.closes_at|date:"M d, H:i" }}{% endif %}
+      {% else %}
+        Final results
+      {% endif %}
+    </small>
+  </header>
+
+  {% if item.is_nomination_phase %}
+    {% if item.options %}
+      <div class="approved-preview">
+        <span class="approved-label">Approved on Ballot So Far:</span>
+        <div class="approved-pills">
+          {% for o in item.options %}
+            <span class="approved-pill">✓ {{ o.text }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p class="poll-ballot-note">Ballot is empty — nominate your picks below before voting begins.</p>
+    {% endif %}
+
+  {% elif item.is_voting_phase and not item.has_voted %}
+    {% if item.options %}
+    <form method="post" action="{% url 'poll_vote' poll.pk %}">
+      {% csrf_token %}
+      {% for o in item.options %}
+      <label class="poll-option">
+        <input type="{% if poll.allow_multiple %}checkbox{% else %}radio{% endif %}"
+               name="option" value="{{ o.pk }}" {% if not poll.allow_multiple %}required{% endif %}>
+        <span>{{ o.text }}</span>
+      </label>
+      {% endfor %}
+      <button type="submit" class="poll-vote-btn">Submit vote</button>
+    </form>
+    {% else %}
+      <p class="poll-ballot-note">No approved options on this ballot yet.</p>
+    {% endif %}
+
+  {% else %}
+    {% for o in item.options %}
+    <div class="poll-result {% if o.mine %}mine{% endif %}">
+      <div class="poll-result-top">
+        <span>{{ o.text }}{% if o.mine %} ✓ <em>your vote</em>{% endif %}</span>
+        <b>{{ o.percent }}%</b>
+      </div>
+      <div class="poll-bar"><i style="width:{{ o.percent }}%"></i></div>
+      <small>{{ o.n }} vote{{ o.n|pluralize }}</small>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if item.can_nominate or item.tally %}
+  <div class="poll-nomination-box">
+    <div class="nom-box-head">
+      <strong>Pending Nominations</strong>
+      {% if item.can_nominate %}
+        <span>{{ item.my_nomination_count }}/{{ nomination_limit }} used</span>
+      {% endif %}
+    </div>
+
+    {% if item.tally %}
+    <div class="nom-tally-list">
+      {% for t in item.tally %}
+        <span class="nom-tally-pill {% if t.mine %}mine{% endif %}">
+          {{ t.name }} <b>×{{ t.total }}</b>{% if t.mine %} · you{% endif %}
+        </span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if item.can_nominate and item.my_nomination_count < nomination_limit %}
+    <form method="post" action="{% url 'poll_nominate' poll.pk %}" class="nomination-form">
+      {% csrf_token %}
+      <input type="text" name="nominee" list="smprMembers" placeholder="Nominate a member..." required>
+      <input type="text" name="reason" placeholder="Why are you nominating them? (optional)">
+      <button type="submit">Submit Nomination ({{ item.my_nomination_count }}/{{ nomination_limit }})</button>
+    </form>
+    {% elif item.can_nominate %}
+    <p class="nom-limit-note">You’ve reached the {{ nomination_limit }}-nomination limit for this poll.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <footer>
+    {% if item.is_nomination_phase %}
+      Nominations in progress · Voting unlocks next
+    {% else %}
+      {{ poll.voters }} member{{ poll.voters|pluralize }} voted
+    {% endif %}
+  </footer>
+</article>
+{% endwith %}

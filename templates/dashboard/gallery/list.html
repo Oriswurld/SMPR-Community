@@ -1,0 +1,420 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Gallery{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="gl-page">
+
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">MEMORIES &amp; MEDIA</span>
+        <h1>Gallery<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:album_list' %}">Manage Albums</a>
+        <a class="ah-btn" href="{% url 'dashboard:category_list' %}">Categories</a>
+        <a class="ah-btn primary" href="{% url 'dashboard:media_upload' %}">+ Upload Media</a>
+    </div>
+</header>
+
+<div class="gl-stats">
+    <a class="gl-stat" href="{% url 'dashboard:media_list' %}?type=image">
+        <strong>{{ stats.photos }}</strong><span>Photo{{ stats.photos|pluralize }}</span>
+    </a>
+    <a class="gl-stat" href="{% url 'dashboard:media_list' %}?type=video">
+        <strong>{{ stats.videos }}</strong><span>Video{{ stats.videos|pluralize }}</span>
+    </a>
+    <a class="gl-stat" href="{% url 'dashboard:album_list' %}">
+        <strong>{{ stats.albums }}</strong><span>Album{{ stats.albums|pluralize }}</span>
+    </a>
+    <a class="gl-stat{% if stats.unsorted %} is-todo{% endif %}" href="{% url 'dashboard:media_list' %}?album=none">
+        <strong>{{ stats.unsorted }}</strong><span>Not in an album</span>
+    </a>
+</div>
+
+<div class="admin-filter-bar">
+    <form class="admin-search-form" method="get">
+        <input name="q" value="{{ request.GET.q }}" placeholder="Search captions…" aria-label="Search captions">
+        <select name="album" aria-label="Filter by album">
+            <option value="">All albums</option>
+            <option value="none" {% if request.GET.album == 'none' %}selected{% endif %}>Not in an album</option>
+            {% for a in albums %}<option value="{{ a.pk }}" {% if request.GET.album == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.title }}</option>{% endfor %}
+        </select>
+        <select name="category" aria-label="Filter by category">
+            <option value="">All categories</option>
+            {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <select name="type" aria-label="Filter by type">
+            <option value="">Photos &amp; videos</option>
+            <option value="image" {% if request.GET.type == 'image' %}selected{% endif %}>Photos</option>
+            <option value="video" {% if request.GET.type == 'video' %}selected{% endif %}>Videos</option>
+        </select>
+        <select name="sort" aria-label="Sort" data-autosubmit>
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest first</option>
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+            <option value="caption" {% if sort == 'caption' %}selected{% endif %}>Caption A to Z</option>
+        </select>
+        <button class="ah-btn primary" type="submit">Filter</button>
+    </form>
+</div>
+
+<form method="post" action="{% url 'dashboard:media_bulk' %}" id="mediaBulkForm">
+    {% csrf_token %}
+    <div class="ah-card gl-bulk">
+        <label class="gl-selectall">
+            <input type="checkbox" id="selectAllMedia"> Select all on page
+            <span class="gl-count" id="selectedCount" aria-live="polite"></span>
+        </label>
+
+        <div class="gl-view" role="group" aria-label="Layout">
+            <button type="button" class="is-active" data-view="grid" aria-pressed="true">Grid</button>
+            <button type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+
+        <div class="admin-search-form">
+            <select name="album" aria-label="Move to album">
+                <option value="">Move to album…</option>
+                {% for a in albums %}<option value="{{ a.pk }}">{{ a.title }}</option>{% endfor %}
+            </select>
+            <select name="category" aria-label="Set category">
+                <option value="">Set category…</option>
+                {% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="ah-btn sm" name="action" value="assign" data-needs-selection>Apply to Selected</button>
+            <button type="submit" class="ah-btn sm danger" name="action" value="delete" id="bulkDeleteBtn" data-needs-selection>Delete Selected</button>
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="ah-media-grid">
+        {% for i in items %}
+        <div class="ah-media-item" style="--i: {{ forloop.counter0 }}"
+             data-type="{{ i.media_type }}"
+             data-src="{{ i.file.url }}"
+             data-caption="{{ i.caption }}"
+             data-album="{{ i.album|default:'' }}"
+             data-category="{{ i.category|default:'' }}"
+             data-edit="{% url 'dashboard:media_update' i.pk %}"
+             data-delete="{% url 'dashboard:media_delete' i.pk %}">
+            <div class="gl-thumb">
+                {% if i.media_type == 'video' %}
+                    <video src="{{ i.file.url }}#t=0.5" preload="metadata" muted playsinline tabindex="-1"></video>
+                    <span class="gl-play" aria-hidden="true"></span>
+                    <span class="gl-type">Video</span>
+                {% else %}
+                    <img src="{{ i.file.url }}" alt="{{ i.caption }}" loading="lazy">
+                {% endif %}
+
+                <button type="button" class="gl-open" aria-label="View {{ i.caption|default:'this item' }}"></button>
+
+                <label class="gl-check" title="Select">
+                    <input type="checkbox" name="ids" value="{{ i.pk }}" aria-label="Select {{ i.caption|default:'this item' }}">
+                    <span aria-hidden="true">✓</span>
+                </label>
+            </div>
+
+            <div class="gl-info">
+                <p class="gl-caption">{{ i.caption|default:"(No caption)"|truncatechars:42 }}</p>
+
+                <div class="gl-tags">
+                    <span class="ah-badge">{{ i.album|default:"No album" }}</span>
+                    {% if i.category %}<span class="ah-badge gl-cat" style="--cat: {{ i.category.color }}">{{ i.category }}</span>{% endif %}
+                </div>
+            </div>
+
+            <div class="gl-actions">
+                <a class="ah-btn sm" href="{% url 'dashboard:media_update' i.pk %}">Edit</a>
+                <a class="ah-btn sm danger js-delete-media" href="{% url 'dashboard:media_delete' i.pk %}">Delete</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ah-empty">
+        <div class="ah-empty-icon">▧</div>
+        <h3>No media uploaded yet.</h3>
+        <p>Upload event photos or recap videos to showcase SMPR moments.</p>
+        <a class="ah-btn primary" href="{% url 'dashboard:media_upload' %}">+ Upload Media</a>
+    </div>
+    {% endif %}
+</form>
+
+<!-- Hidden POST form for single-item delete -->
+<form method="post" id="singleDeleteForm" style="display:none;">
+    {% csrf_token %}
+</form>
+
+{% include 'dashboard/pagination.html' %}
+
+<dialog class="gl-viewer" id="viewer" aria-label="Media viewer">
+    <button type="button" class="gl-v-close" id="vClose" aria-label="Close">×</button>
+    <button type="button" class="gl-v-nav prev" id="vPrev" aria-label="Previous">‹</button>
+    <button type="button" class="gl-v-nav next" id="vNext" aria-label="Next">›</button>
+
+    <div class="gl-v-stage" id="vStage"></div>
+
+    <div class="gl-v-bar">
+        <div>
+            <p class="gl-v-caption" id="vCaption"></p>
+            <p class="gl-v-meta" id="vMeta"></p>
+        </div>
+        <div class="gl-v-actions">
+            <a class="ah-btn sm" id="vEdit" href="#">Edit</a>
+            <a class="ah-btn sm danger js-delete-media" id="vDelete" href="#">Delete</a>
+        </div>
+    </div>
+</dialog>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const form = document.getElementById('mediaBulkForm');
+    if (!form) return;
+
+    const csrfToken = form.querySelector('input[name="csrfmiddlewaretoken"]')?.value || '';
+    const all = document.getElementById('selectAllMedia');
+    const count = document.getElementById('selectedCount');
+    const needs = Array.from(form.querySelectorAll('[data-needs-selection]'));
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+
+    // Custom SMPR Confirm Modal helper
+    const confirmDlg = document.getElementById('smprConfirmModal');
+    const confirmTitle = document.getElementById('smprConfirmTitle');
+    const confirmMsg = document.getElementById('smprConfirmMsg');
+    const confirmOk = document.getElementById('smprConfirmOk');
+    const confirmCancel = document.getElementById('smprConfirmCancel');
+
+    const askConfirm = (title, message) => new Promise((resolve) => {
+        if (!confirmDlg || typeof confirmDlg.showModal !== 'function') {
+            resolve(true);
+            return;
+        }
+        confirmTitle.textContent = title;
+        confirmMsg.textContent = message;
+
+        const cleanup = (result) => {
+            confirmOk.removeEventListener('click', onOk);
+            confirmCancel.removeEventListener('click', onCancel);
+            confirmDlg.removeEventListener('cancel', onCancel);
+            if (confirmDlg.open) confirmDlg.close();
+            resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        confirmOk.addEventListener('click', onOk);
+        confirmCancel.addEventListener('click', onCancel);
+        confirmDlg.addEventListener('cancel', onCancel);
+        confirmDlg.showModal();
+    });
+
+    const getBoxes = () => Array.from(form.querySelectorAll('input[name="ids"]'));
+
+    const refresh = () => {
+        const boxes = getBoxes();
+        const n = boxes.filter((b) => b.checked).length;
+        if (count) count.textContent = n ? n + ' selected' : '';
+        needs.forEach((b) => { b.disabled = n === 0; });
+        if (all) {
+            all.checked = n > 0 && n === boxes.length;
+            all.indeterminate = n > 0 && n < boxes.length;
+        }
+        form.classList.toggle('has-selection', n > 0);
+    };
+
+    form.addEventListener('change', (e) => {
+        if (e.target.matches('input[name="ids"]')) refresh();
+    });
+
+    if (all) all.addEventListener('change', () => {
+        getBoxes().forEach((b) => { b.checked = all.checked; });
+        refresh();
+    });
+
+    const removeCardSmoothly = (card) => {
+        const type = card.dataset.type;
+        const statEl = document.getElementById(type === 'video' ? 'statVideos' : 'statPhotos');
+        if (statEl) {
+            const cur = parseInt(statEl.textContent, 10);
+            if (!Number.isNaN(cur) && cur > 0) statEl.textContent = cur - 1;
+        }
+        card.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.92)';
+        setTimeout(() => {
+            card.remove();
+            refresh();
+        }, 240);
+    };
+
+    // Bulk Delete (capture phase blocks global confirm listeners)
+    if (bulkDeleteBtn) {
+        bulkDeleteBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            const checked = getBoxes().filter((b) => b.checked);
+            if (!checked.length) return;
+
+            const ok = await askConfirm(
+                `Delete ${checked.length} item${checked.length > 1 ? 's' : ''}?`,
+                'These photos/videos will be permanently removed from the gallery.'
+            );
+            if (!ok) return;
+
+            bulkDeleteBtn.disabled = true;
+            const body = new FormData(form);
+            body.set('action', 'delete');
+
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    body,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (res.ok) {
+                    checked.forEach((cb) => {
+                        const card = cb.closest('.ah-media-item');
+                        if (card) removeCardSmoothly(card);
+                    });
+                }
+            } finally {
+                refresh();
+            }
+        }, true);
+    }
+
+    // Single-item Delete (capture phase blocks global confirm listeners)
+    document.addEventListener('click', async (e) => {
+        const delLink = e.target.closest('.js-delete-media');
+        if (!delLink) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        const deleteUrl = delLink.getAttribute('href');
+        const card = delLink.closest('.ah-media-item')
+            || document.querySelector(`.ah-media-item[data-delete="${deleteUrl}"]`);
+
+        const ok = await askConfirm(
+            'Delete this item?',
+            'This photo or video will be permanently removed from the gallery.'
+        );
+        if (!ok) return;
+
+        const body = new FormData();
+        body.append('csrfmiddlewaretoken', csrfToken);
+
+        const res = await fetch(deleteUrl, {
+            method: 'POST',
+            body,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+
+        if (res.ok) {
+            const dlg = document.getElementById('viewer');
+            if (dlg && dlg.open) dlg.close();
+            if (card) removeCardSmoothly(card);
+        }
+    }, true);
+
+    refresh();
+})();
+
+// ---- Layout toggle, sort, and the full-size viewer ----
+(() => {
+    const grid = document.querySelector('.ah-media-grid');
+
+    document.querySelectorAll('select[data-autosubmit]').forEach((s) => {
+        s.addEventListener('change', () => s.form && s.form.submit());
+    });
+
+    const toggle = document.querySelector('.gl-view');
+    if (grid && toggle) {
+        const set = (mode) => {
+            grid.classList.toggle('is-list', mode === 'list');
+            toggle.querySelectorAll('button').forEach((b) => {
+                const on = b.dataset.view === mode;
+                b.classList.toggle('is-active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+        };
+        let saved = 'grid';
+        try { saved = localStorage.getItem('smprGalleryView') || 'grid'; } catch (e) {}
+        set(saved);
+        toggle.addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-view]');
+            if (!b) return;
+            set(b.dataset.view);
+            try { localStorage.setItem('smprGalleryView', b.dataset.view); } catch (e2) {}
+        });
+    }
+
+    const dlg = document.getElementById('viewer');
+    if (!grid || !dlg || typeof dlg.showModal !== 'function') return;
+
+    const stage = document.getElementById('vStage');
+    const cap = document.getElementById('vCaption');
+    const meta = document.getElementById('vMeta');
+    const edit = document.getElementById('vEdit');
+    const del = document.getElementById('vDelete');
+    let idx = 0;
+
+    const getCards = () => Array.from(grid.querySelectorAll('.ah-media-item'));
+
+    const clearStage = () => {
+        const v = stage.querySelector('video');
+        if (v) v.pause();
+        stage.textContent = '';
+    };
+
+    const show = (n) => {
+        const cards = getCards();
+        if (!cards.length) return;
+        idx = (n + cards.length) % cards.length;
+        const c = cards[idx].dataset;
+        clearStage();
+
+        if (c.type === 'video') {
+            const v = document.createElement('video');
+            v.src = c.src; v.controls = true; v.autoplay = true; v.playsInline = true;
+            stage.appendChild(v);
+        } else {
+            const img = document.createElement('img');
+            img.src = c.src; img.alt = c.caption || '';
+            stage.appendChild(img);
+        }
+
+        cap.textContent = c.caption || '(No caption)';
+        meta.textContent = [c.album || 'No album', c.category].filter(Boolean).join(' · ') + '  ·  ' + (idx + 1) + ' of ' + cards.length;
+        edit.href = c.edit;
+        del.href = c.delete;
+    };
+
+    grid.addEventListener('click', (e) => {
+        const open = e.target.closest('.gl-open');
+        if (!open) return;
+        const cards = getCards();
+        show(cards.indexOf(open.closest('.ah-media-item')));
+        dlg.showModal();
+    });
+
+    document.getElementById('vPrev').addEventListener('click', () => show(idx - 1));
+    document.getElementById('vNext').addEventListener('click', () => show(idx + 1));
+    document.getElementById('vClose').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', clearStage);
+    dlg.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') show(idx - 1);
+        if (e.key === 'ArrowRight') show(idx + 1);
+    });
+})();
+</script>
+{% endblock %}

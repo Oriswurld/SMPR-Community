@@ -1,0 +1,332 @@
+
+{% extends inbox_is_admin|yesno:'dashboard/base.html,core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Discussions | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_discussion.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="discussions-page">
+
+    <!-- HEADER -->
+    <div class="discussions-header">
+        <div>
+            <span class="dashboard-eyebrow">THE COMMUNITY SPACE</span>
+            <h1>Discussions<span>.</span></h1>
+            <p>Conversations, opinions and everything in between.</p>
+        </div>
+
+        <a href="{% if inbox_is_admin %}{% url 'dashboard:community' %}{% else %}{% url 'community' %}{% endif %}" class="back-community-link">
+            ← Community Hub
+        </a>
+    </div>
+
+    <!-- INTRO -->
+    <section class="discussions-hero">
+        <div>
+            <span>YOUR VOICE MATTERS</span>
+            <h2>Let's get talking.</h2>
+            <p>
+                Share what's on your mind, ask questions,
+                start conversations and connect with the SMPR family.
+            </p>
+        </div>
+        <div class="discussions-hero-mark">SMPR<br>✳</div>
+    </section>
+
+    <!-- CREATE POST -->
+    <section class="discussion-composer">
+        <div class="composer-heading">
+            <div class="composer-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+            <div>
+                <h3>Start a conversation</h3>
+                <p>What's happening in your world?</p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'create_community_post' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="discussions">
+
+            <textarea
+                name="content"
+                placeholder="Share an idea, ask a question or just say something..."
+                maxlength="2000"
+                required
+            ></textarea>
+
+            <div class="composer-footer">
+                <span>Be kind. Be respectful. Be yourself.</span>
+                <button type="submit">Publish post ↗</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- DISCUSSION FEED -->
+    <section class="discussion-feed-section">
+
+        <div class="discussion-feed-heading">
+            <div>
+                <span class="dashboard-eyebrow">MEMBER CONVERSATIONS</span>
+                <h2>All discussions</h2>
+            </div>
+
+            <span class="discussion-count">
+                {{ page_obj.paginator.count }} posts
+            </span>
+        </div>
+
+        {% if page_obj.object_list %}
+
+            <div class="discussion-post-list">
+
+                {% for post in page_obj %}
+
+                    <article class="discussion-post">
+
+                        <div class="discussion-post-header">
+
+                            <div class="discussion-avatar">
+                                {{ post.author.username|first|upper }}
+                            </div>
+
+                            <div class="discussion-author">
+                                <h3>{{ post.author.username }}</h3>
+                                <span>{{ post.created_at|timesince }} ago</span>
+                            </div>
+
+                            <span class="discussion-post-mark">✳</span>
+
+                        </div>
+
+                        <div class="discussion-post-content">
+                            {{ post.content|linebreaksbr }}
+                        </div>
+                        <div class="discussion-post-actions">
+
+                            <form method="POST"
+                                  action="{% url 'toggle_post_like' post.id %}"
+                                  class="discussion-like-form">
+                        
+                                {% csrf_token %}
+                        
+                                <button type="submit"
+                                        class="discussion-like-btn {% if post.id in liked_post_ids %}liked{% endif %}"
+                                        data-liked="{% if post.id in liked_post_ids %}true{% else %}false{% endif %}">
+                        
+                                    <span class="like-label">
+                                        {% if post.id in liked_post_ids %}
+                                            ♥ Liked
+                                        {% else %}
+                                            ♡ Like
+                                        {% endif %}
+                                    </span>
+                        
+                                    <span class="like-count">{{ post.likes.count }}</span>
+                        
+                                </button>
+                        
+                            </form>
+                        
+                        </div>
+
+                        <!-- COMMENTS SECTION -->
+                       
+                        <div class="discussion-comments">
+
+                            {% with comment_count=post.comments.count %}
+
+                            <div class="comments-header">
+                                <span>Comments</span>
+                                <span class="comment-count">{{ comment_count }}</span>
+                            </div>
+
+                            <div class="comments-list">
+
+                                {% for comment in post.visible_comments %}
+
+                                <div class="discussion-comment"
+                                    data-comment-id="{{ comment.id }}"
+                                    data-edit-url="{% url 'edit_community_comment' comment.id %}"
+                                    data-delete-url="{% url 'delete_community_comment' comment.id %}">
+
+                                    <div class="comment-avatar">
+                                        {{ comment.author.username|first|upper }}
+                                    </div>
+
+                                    <div class="comment-content">
+
+                                        <div class="comment-meta">
+                                            <strong>{{ comment.author.username }}</strong>
+                                            <small>
+                                                {% if comment.is_edited %}
+                                                    Edited · {{ comment.updated_at|date:"M d, Y · h:i A" }}
+                                                {% else %}
+                                                    {{ comment.created_at|timesince }} ago
+                                                {% endif %}
+                                            </small>
+                                        </div>
+
+                                        <p class="comment-text">{{ comment.content }}</p>
+
+                                        {% if comment.author == request.user %}
+                                        <div class="comment-controls">
+                                            <button type="button" class="comment-edit-btn">
+                                                <span>✎</span> Edit
+                                            </button>
+
+                                            <button type="button" class="comment-delete-btn">
+                                                <span>×</span> Delete
+                                            </button>
+                                        </div>
+                                        {% endif %}
+
+                                    </div>
+                                </div>
+
+                                {% empty %}
+
+                                {% if comment_count == 0 %}
+                                    <p class="no-comments">No comments yet. Start the conversation.</p>
+                                {% endif %}
+
+                                {% endfor %}
+
+                            </div>
+
+                            {% if comment_count > 2 %}
+                            <button
+                                type="button"
+                                class="load-more-comments"
+                                data-load-url="{% url 'load_more_comments' post.id %}"
+                                data-offset="2"
+                                data-limit="10">
+
+                                View all {{ comment_count|add:"-2" }} older comments
+
+                            </button>
+                            {% endif %}
+
+                            <form method="POST"
+                                action="{% url 'create_community_comment' post.id %}"
+                                class="discussion-comment-form">
+
+                                {% csrf_token %}
+
+                                <input
+                                    type="text"
+                                    name="content"
+                                    maxlength="1000"
+                                    placeholder="Write a comment..."
+                                    required>
+
+                                <button type="submit">Send</button>
+
+                            </form>
+
+                            <p class="comment-error"></p>
+
+                            {% endwith %}
+
+                        </div>
+
+
+                        <div class="discussion-post-footer">
+                            <span>SMPR COMMUNITY</span>
+                            <span>{{ post.created_at|date:"M d, Y" }}</span>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- PAGINATION -->
+            {% if page_obj.has_other_pages %}
+
+                <nav class="discussion-pagination">
+
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}">
+                            ← Previous
+                        </a>
+                    {% else %}
+                        <span class="pagination-disabled">← Previous</span>
+                    {% endif %}
+
+                    <span class="pagination-current">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}">
+                            Next →
+                        </a>
+                    {% else %}
+                        <span class="pagination-disabled">Next →</span>
+                    {% endif %}
+
+                </nav>
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="discussion-empty">
+                <div>✳</div>
+                <h3>It's a little quiet here.</h3>
+                <p>Start the first conversation and get the community talking.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+        <!-- DELETE COMMENT CONFIRMATION MODAL -->
+    <div class="delete-modal-overlay" id="deleteCommentModal">
+
+        <div class="delete-modal">
+
+            <div class="delete-modal-header">
+                <h3>Delete comment?</h3>
+
+                <button type="button" class="delete-modal-close">
+                    &times;
+                </button>
+            </div>
+
+            <p>
+                Are you sure you want to delete this comment?
+                This action cannot be undone.
+            </p>
+
+            <div class="delete-modal-actions">
+
+                <button type="button" class="delete-cancel-btn">
+                    Cancel
+                </button>
+
+                <button type="button" class="delete-confirm-btn">
+                    Delete comment
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% block extra_js %}
+<script src="{% static 'js/dashboard_discussions.js' %}"></script>
+<script src="{% static 'js/dashboard_comments.js' %}"></script>
+
+{% endblock %}
+
+{% endblock %}

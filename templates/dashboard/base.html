@@ -1,0 +1,256 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/dashboard_selects.css' %}">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Hub{% endblock %} · SMPR</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/admin_hub.css' %}">
+
+    <style>
+        .admin-badge-pill {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(198, 242, 78, 0.16);
+            color: var(--lime);
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            margin-top: 2px;
+        }
+
+        .dashboard-sidebar {
+            gap: 16px;
+            padding: 18px 14px;
+        }
+        .dashboard-nav {
+            gap: 2px;
+        }
+        .dashboard-nav-link {
+            padding: 8px 12px;
+            font-size: .88rem;
+        }
+        .sidebar-label {
+            margin: 8px 0 4px 12px;
+        }
+        .sidebar-label-bottom {
+            margin-top: auto;
+            padding-top: 12px;
+        }
+        .sidebar-mini-card {
+            padding: 12px 14px;
+        }
+        .mini-card-icon {
+            margin-bottom: 4px;
+            font-size: 1.15rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<section class="dashboard-layout">
+
+    <!-- UNIFIED SMPR SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <a href="{% url 'dashboard:home' %}" class="dashboard-brand">
+            SMPR<span>.</span>
+        </a>
+
+        <div class="sidebar-profile">
+            <a href="{% url 'profile' %}" class="sidebar-profile-link">
+                <div class="profile-avatar">
+                    {% if user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">
+                    {% else %}
+                        {{ user.first_name|default:user.username|first|upper }}
+                    {% endif %}
+                </div>
+            </a>
+            <div>
+                <strong>{{ user.first_name|default:user.username }}</strong>
+                <span class="admin-badge-pill">{% if user.is_superuser %}SUPERUSER{% else %}ADMIN HUB{% endif %}</span>
+            </div>
+        </div>
+
+        <nav class="dashboard-nav">
+
+            <span class="sidebar-label" style="margin-top: 0;">CONTROL CENTER</span>
+
+            <a href="{% url 'dashboard:home' %}" class="dashboard-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <span class="nav-icon">◫</span>
+                Overview
+            </a>
+
+            <a href="{% url 'dashboard:member_list' %}" class="dashboard-nav-link {% if 'member' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">✦</span>
+                Members
+            </a>
+
+            <a href="{% url 'dashboard:event_list' %}" class="dashboard-nav-link {% if 'event' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">▦</span>
+                Events
+            </a>
+
+            <a href="{% url 'dashboard:community' %}" class="dashboard-nav-link {% if 'announcement' in request.resolver_match.url_name or request.resolver_match.url_name == 'community' %}active{% endif %}">
+                <span class="nav-icon">◉</span>
+                Community
+            </a>
+            <span class="sidebar-label">CONTENT</span>
+
+            <a href="{% url 'dashboard:media_list' %}" class="dashboard-nav-link {% if 'media' in request.resolver_match.url_name or 'album' in request.resolver_match.url_name or 'category' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">▧</span>
+                Gallery
+            </a>
+            
+            <a href="{% url 'dashboard:poll_list' %}" class="dashboard-nav-link {% if 'poll' in request.resolver_match.url_name and request.resolver_match.url_name != 'polls' %}active{% endif %}">
+                <span class="nav-icon">◈</span>
+                Polls &amp; Nominations
+            </a>
+
+
+            <a href="{% url 'dashboard:post_list' %}" class="dashboard-nav-link {% if 'post' in request.resolver_match.url_name or 'comment' in request.resolver_match.url_name %}active{% endif %}">
+                <span class="nav-icon">✎</span>
+                Moderation
+            </a>
+
+            <span class="sidebar-label sidebar-label-bottom">SYSTEM</span>
+
+            <a href="{% url 'dashboard:logs' %}" class="dashboard-nav-link {% if request.resolver_match.url_name == 'logs' %}active{% endif %}">
+                <span class="nav-icon">⚡</span>
+                Activity Log
+            </a>
+
+            <a href="{% url 'community' %}" class="dashboard-nav-link">
+                <span class="nav-icon">↗</span>
+                Live Community
+            </a>
+
+            <a href="{% url 'logout' %}" class="dashboard-nav-link logout-link">
+                <span class="nav-icon">↪</span>
+                Logout
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-mini-card">
+                <span class="mini-card-icon">✳</span>
+                <strong>Good people.<br>Great memories.</strong>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="dashboard-main">
+        <div class="admin-hub">
+
+            {% block messages %}
+                {% if messages %}
+                    {% for m in messages %}
+                        <div style="padding:12px 18px; border-radius:16px; margin-bottom:18px; font-weight:600; font-size:14px;
+                            {% if 'error' in m.tags %}background:#fde7e3; color:#a22714; border:1px solid #f8b4a8;
+                            {% else %}background:#1E1F2B; color:#D4FF4F;{% endif %}">
+                            {{ m }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endblock %}
+
+            {% block content %}{% endblock %}
+
+            <footer class="dashboard-footer">
+                <span>© {% now "Y" %} SMPR Admin Hub.</span>
+                <span>Good people. Good times. Great energy.</span>
+            </footer>
+
+        </div>
+    </main>
+
+</section>
+
+<!-- GLOBAL SMPR CONFIRMATION MODAL -->
+<div class="ah-modal-overlay" id="ahConfirmModal">
+    <div class="ah-modal">
+        <h3 id="ahConfirmTitle">Are you sure?</h3>
+        <p id="ahConfirmMessage">Please confirm this action.</p>
+        <div class="ah-modal-actions">
+            <button type="button" class="ah-btn" id="ahConfirmCancel">Cancel</button>
+            <button type="button" class="ah-btn danger" id="ahConfirmProceed">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script>
+(() => {
+    const modal = document.getElementById('ahConfirmModal');
+    const msgEl = document.getElementById('ahConfirmMessage');
+    const proceedBtn = document.getElementById('ahConfirmProceed');
+    const cancelBtn = document.getElementById('ahConfirmCancel');
+    let pendingTrigger = null;
+
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-confirm]');
+        if (!trigger) return;
+        e.preventDefault();
+        pendingTrigger = trigger;
+        msgEl.textContent = trigger.getAttribute('data-confirm');
+        modal.classList.add('open');
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        modal.classList.remove('open');
+        pendingTrigger = null;
+    });
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.classList.remove('open');
+            pendingTrigger = null;
+        }
+    });
+
+    proceedBtn.addEventListener('click', () => {
+        modal.classList.remove('open');
+        if (!pendingTrigger) return;
+        if (pendingTrigger.form) {
+            if (pendingTrigger.name) {
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = pendingTrigger.name;
+                hidden.value = pendingTrigger.value;
+                pendingTrigger.form.appendChild(hidden);
+            }
+            pendingTrigger.form.submit();
+        } else if (pendingTrigger.href) {
+            window.location.href = pendingTrigger.href;
+        }
+        pendingTrigger = null;
+    });
+
+    const selectAll = document.getElementById('selectAllMedia');
+    if (selectAll) {
+        selectAll.addEventListener('change', () => {
+            document.querySelectorAll('input[name="ids"]').forEach(cb => cb.checked = selectAll.checked);
+        });
+    }
+})();
+</script>
+{% include 'inbox/_fab.html' %}
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

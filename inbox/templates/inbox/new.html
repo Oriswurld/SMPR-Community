@@ -1,0 +1,82 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}New message | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inbox.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="ib is-member ib-narrow">
+
+    <a href="{% url 'inbox:list' %}" class="ib-back">&larr; All messages</a>
+
+    <div class="ib-head">
+        <div>
+            <span class="ib-eyebrow">PRIVATE LINE</span>
+            <h1>New message<span>.</span></h1>
+            <p>Only the SMPR admin team can read this. They&rsquo;ll reply here, and you&rsquo;ll get a notification.</p>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for m in messages %}<div class="ib-flash {{ m.tags }}" role="alert">{{ m }}</div>{% endfor %}
+    {% endif %}
+
+    {% if too_many %}
+    <div class="ib-flash error" role="alert">You already have several open conversations. Please wait for a reply, or add to one of them, before starting another.</div>
+    {% endif %}
+
+    <form method="post" class="ib-card ib-form" novalidate>
+        {% csrf_token %}
+
+        <fieldset class="ib-field">
+            <legend>What is it about?</legend>
+            <div class="ib-cats">
+                {% for radio in form.category %}
+                <label class="ib-cat">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                {% endfor %}
+            </div>
+            {% for e in form.category.errors %}<p class="ib-error">{{ e }}</p>{% endfor %}
+        </fieldset>
+
+        <div class="ib-field">
+            <label for="{{ form.subject.id_for_label }}">Subject</label>
+            {{ form.subject }}
+            {% for e in form.subject.errors %}<p class="ib-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="ib-field">
+            <label for="{{ form.body.id_for_label }}">Message</label>
+            {{ form.body }}
+            <span class="ib-count" data-for="{{ form.body.id_for_label }}" data-max="2000">0 / 2000</span>
+            {% for e in form.body.errors %}<p class="ib-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <div class="ib-actions">
+            <a href="{% url 'inbox:list' %}" class="ib-btn">Cancel</a>
+            <button type="submit" class="ib-btn is-primary" {% if too_many %}disabled{% endif %}>Send message</button>
+        </div>
+    </form>
+
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.ib-count').forEach(function (out) {
+    var box = document.getElementById(out.dataset.for);
+    if (!box) return;
+    var update = function () { out.textContent = box.value.length + ' / ' + out.dataset.max; };
+    box.addEventListener('input', update);
+    update();
+});
+document.querySelectorAll('.ib form').forEach(function (f) {
+    f.addEventListener('submit', function () {
+        var b = f.querySelector('button[type=submit]');
+        if (b) { b.disabled = true; b.textContent = 'Sending…'; }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,181 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Community | Join SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/community.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- COMMUNITY HERO -->
+<section class="community-hero">
+    <div class="community-hero-content">
+        <span class="section-label">MORE THAN A FOLLOWER</span>
+        <h1>FIND YOUR<br><span>PEOPLE.</span></h1>
+        <p>
+            A community of people who share interests, create memories
+            and make life a little more interesting together.
+        </p>
+
+        <a href="{% url 'auth' %}" class="community-hero-btn">
+            Become part of us <span>↗</span>
+        </a>
+    </div>
+    <div class="community-hero-visual">
+        <div class="community-hero-image" style="overflow: hidden;">
+            <img src="{% static 'images/community.jpg' %}"
+                 alt="SMPR Community"
+                 style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        </div>
+        <div class="community-hero-sticker">YOU<br>BELONG ✳</div>
+    </div>
+</section>
+
+<!-- COMMUNITY INTRO -->
+<section class="community-intro">
+    <span class="section-label">THIS IS SMPR</span>
+
+    <h2>STRANGERS TODAY.<br><span>YOUR PEOPLE TOMORROW.</span></h2>
+
+    <p>
+        SMPR is about more than social media. It's about bringing
+        people together beyond their screens, building genuine
+        connections and creating experiences worth remembering.
+    </p>
+</section>
+
+<!-- COMMUNITY BENEFITS -->
+<section class="community-benefits">
+    <div class="section-heading">
+        <span class="section-label">WHAT YOU'RE GETTING INTO</span>
+        <h2>IT'S A WHOLE<br><span>EXPERIENCE.</span></h2>
+    </div>
+
+    <div class="community-benefits-grid">
+
+        <article class="community-benefit-card">
+            <span class="benefit-number">01</span>
+            <div class="benefit-icon">✳</div>
+            <h3>Real Connections</h3>
+            <p>
+                Meet people, make friends and build meaningful
+                connections beyond your usual circle.
+            </p>
+        </article>
+
+        <article class="community-benefit-card">
+            <span class="benefit-number">02</span>
+            <div class="benefit-icon">↗</div>
+            <h3>Shared Experiences</h3>
+            <p>
+                From cinema outings to picnics and games,
+                there's always something to experience together.
+            </p>
+        </article>
+
+        <article class="community-benefit-card">
+            <span class="benefit-number">03</span>
+            <div class="benefit-icon">♡</div>
+            <h3>A Sense of Belonging</h3>
+            <p>
+                Find a space where you can show up, participate,
+                connect and simply be yourself.
+            </p>
+        </article>
+
+        <article class="community-benefit-card">
+            <span class="benefit-number">04</span>
+            <div class="benefit-icon">✦</div>
+            <h3>Good Energy</h3>
+            <p>
+                Be part of a lively community built around
+                positive interactions, fun and memorable moments.
+            </p>
+        </article>
+
+    </div>
+</section>
+
+<!-- COMMUNITY LIFE -->
+<section class="community-life">
+    <div class="community-life-content">
+        <span class="section-label">ONLINE & BEYOND</span>
+        <h2>THE GROUP CHAT<br>IS JUST THE<br><span>BEGINNING.</span></h2>
+        <p>
+            The conversations are great. The actual experiences?
+            Even better. SMPR gives people the opportunity to
+            connect outside their screens and turn online
+            interactions into real-life memories.
+        </p>
+
+        <a href="{% url 'events' %}" class="community-text-link">
+            See what we get up to <span>↗</span>
+        </a>
+    </div>
+
+    <div class="community-life-visual">
+        <span>COMMUNITY MOMENTS</span>
+    </div>
+</section>
+
+<!-- HOW MEMBERSHIP WORKS -->
+<section class="community-process">
+    <div class="section-heading">
+        <span class="section-label">GETTING STARTED</span>
+        <h2>YOUR PLACE IN<br><span>SMPR STARTS HERE.</span></h2>
+    </div>
+
+    <div class="community-process-grid">
+
+        <div class="process-card">
+            <span class="process-number">01</span>
+            <h3>Apply</h3>
+            <p>Tell us a little about yourself and submit your membership application.</p>
+        </div>
+
+        <div class="process-card">
+            <span class="process-number">02</span>
+            <h3>Get Reviewed</h3>
+            <p>Our team reviews your application and confirms your membership status.</p>
+        </div>
+
+        <div class="process-card">
+            <span class="process-number">03</span>
+            <h3>Join the Fun</h3>
+            <p>Get connected, participate in activities and start making memories.</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- COMMUNITY IMAGE STRIP -->
+<section class="community-gallery">
+    <div class="community-gallery-heading">
+        <span class="section-label">THE PEOPLE. THE MOMENTS.</span>
+        <h2>GOOD TIMES<br><span>LOOK LIKE THIS.</span></h2>
+    </div>
+
+    <div class="community-gallery-grid">
+        <div class="community-gallery-item">PHOTO 01</div>
+        <div class="community-gallery-item">PHOTO 02</div>
+        <div class="community-gallery-item">PHOTO 03</div>
+    </div>
+</section>
+
+<!-- JOIN COMMUNITY CTA -->
+<section class="community-join" id="join-community">
+    <span class="section-label">YOUR PEOPLE ARE WAITING</span>
+    <h2>DON'T JUST<br><span>WATCH THE FUN.</span></h2>
+    <p>Come be part of the stories we're creating.</p>
+
+    <a href="{% url 'auth' %}" class="community-join-btn">
+        Join the SMPR community <span>↗</span>
+    </a>
+
+    <small>Connect, engage, and grow with a community that brings people together.</small>
+</section>
+
+{% endblock %}

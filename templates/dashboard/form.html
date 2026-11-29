@@ -1,0 +1,102 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_forms.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fm-page">
+
+<header class="admin-topbar">
+    <div>
+        <h1>{{ title }}<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="javascript:history.back()">← Back</a>
+    </div>
+</header>
+
+<form method="post" enctype="multipart/form-data" class="fm-card" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+        <div class="fm-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    {# When editing a gallery item, show what you are editing #}
+    {% if object.file and object.media_type %}
+    <div class="fm-preview">
+        {% if object.media_type == 'video' %}
+            <video src="{{ object.file.url }}" controls preload="metadata"></video>
+        {% else %}
+            <img src="{{ object.file.url }}" alt="{{ object.caption }}">
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% for field in form %}
+        {% if field.is_hidden %}
+            {{ field }}
+
+        {% elif field.widget_type == 'checkbox' %}
+            <div class="fm-field">
+                <label class="fm-switch" for="{{ field.id_for_label }}">
+                    {{ field }}
+                    <span>
+                        <strong>{{ field.label }}</strong>
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    </span>
+                </label>
+                {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
+            </div>
+
+        {% elif field.widget_type == 'radioselect' %}
+            <div class="fm-field">
+                <span class="fm-label">{{ field.label }}{% if not field.field.required %} <span class="fm-optional">(optional)</span>{% endif %}</span>
+                <div class="fm-choices{% if field.name == 'color' %} is-swatches{% endif %}">
+                    {% for radio in field %}
+                    <label class="fm-choice">
+                        {{ radio.tag }}
+                        {% if field.name == 'color' %}<span class="fm-swatch" style="--c: {{ radio.data.value }}"></span>{% endif %}
+                        <span class="fm-choice-text">{{ radio.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if field.help_text %}<p class="fm-help">{{ field.help_text }}</p>{% endif %}
+                {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
+            </div>
+
+        {% else %}
+            <div class="fm-field fm-type-{{ field.widget_type }}">
+                <label class="fm-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="fm-optional">(optional)</span>{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<p class="fm-help">{{ field.help_text }}</p>{% endif %}
+                {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {% if formset %}
+        <h3 class="fm-subhead">Options</h3>
+        {{ formset.management_form }}
+        {{ formset.non_form_errors }}
+        {% for sub in formset %}
+            <div class="fm-option-row">
+                {{ sub.id }}{{ sub.text }}
+                {% if sub.instance.pk %}<label class="fm-remove">{{ sub.DELETE }} Remove</label>{% endif %}
+                {{ sub.text.errors }}
+            </div>
+        {% endfor %}
+        <p class="fm-help">Need more options? Save, then edit the poll to add more.</p>
+    {% endif %}
+
+    <div class="fm-actions">
+        <button class="fm-save" type="submit">Save</button>
+        <a class="ah-btn" href="javascript:history.back()">Cancel</a>
+    </div>
+</form>
+
+</div>
+{% endblock %}

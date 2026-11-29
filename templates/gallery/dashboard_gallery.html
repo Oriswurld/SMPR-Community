@@ -1,0 +1,277 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Gallery | SMPR Moments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery.css' %}">
+<style>
+    .dg-page .dg-banner-photo {
+        position: relative;
+        overflow: hidden;
+        background: #14151E;
+    }
+
+    .dg-page .dg-hero-slide {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transform: scale(1);
+        transition: opacity 1.1s ease, transform 6s ease-out;
+        pointer-events: none;
+    }
+
+    .dg-page .dg-hero-slide.is-active {
+        opacity: 1;
+        transform: scale(1.07);
+    }
+
+    .dg-page .dg-hero-dots {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 2;
+        display: flex;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(14, 15, 22, 0.55);
+        backdrop-filter: blur(6px);
+    }
+
+    .dg-page .dg-hero-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.4);
+        transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .dg-page .dg-hero-dot.is-active {
+        width: 18px;
+        background: #D4FF4F;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="dg-page" id="dgPage">
+
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+    <div class="dg-header">
+        <span class="dashboard-eyebrow">THE SMPR ARCHIVE</span>
+        <h1>Moments worth keeping<span>.</span></h1>
+        <p>The faces, places, laughter and experiences that make being part of SMPR something special.</p>
+    </div>
+
+    <!-- =====================================================
+         FEATURED BANNER
+         ===================================================== -->
+    <div class="dg-banner">
+
+        <div class="dg-banner-text">
+            <span class="dg-label">A LITTLE BIT OF EVERYTHING</span>
+            <h2>Not just pictures. Actual memories.</h2>
+            <p>Every picture and clip tells a story. Take a look at the moments, experiences and people that make our community what it is.</p>
+
+            <div class="dg-stats">
+                <div class="dg-stat">
+                    <strong data-count="photos">{{ photo_count }}</strong>
+                    <span>Photos</span>
+                </div>
+                <div class="dg-stat">
+                    <strong data-count="videos">{{ video_count }}</strong>
+                    <span>Videos</span>
+                </div>
+                <div class="dg-stat">
+                    <strong data-count="categories">{{ category_count }}</strong>
+                    <span>Categories</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dg-banner-visual">
+            <div class="dg-banner-photo {% if not featured_photos %}photo-one{% endif %}" id="dgHeroSlider">
+                {% if featured_photos %}
+                    {% for photo in featured_photos %}
+                        <img src="{{ photo.file.url }}"
+                             alt="{% if photo.caption %}{{ photo.caption }}{% elif photo.album %}{{ photo.album.title }}{% else %}SMPR Moment{% endif %}"
+                             class="dg-hero-slide {% if forloop.first %}is-active{% endif %}">
+                    {% endfor %}
+
+                    {% if featured_photos|length > 1 %}
+                    <div class="dg-hero-dots" aria-hidden="true">
+                        {% for photo in featured_photos %}
+                            <span class="dg-hero-dot {% if forloop.first %}is-active{% endif %}"></span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <span>FEATURED COMMUNITY PHOTO</span>
+                {% endif %}
+            </div>
+            <div class="dg-sticker">MEMORIES<br>IN MOTION <i>✳</i></div>
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         FILTERS (category + type)
+         ===================================================== -->
+    <div class="dg-toolbar">
+        <div class="dg-filters" role="group" aria-label="Filter moments by category">
+            <button type="button" class="dg-filter is-active" data-filter="all" aria-pressed="true">All moments</button>
+            {% for cat in categories %}
+                <button type="button" class="dg-filter" data-filter="{{ cat.slug }}" aria-pressed="false">
+                    {{ cat.name }}
+                </button>
+            {% endfor %}
+        </div>
+
+        <div class="dg-types" role="group" aria-label="Filter by type">
+            <button type="button" class="dg-type is-active" data-type="all" aria-pressed="true">All</button>
+            <button type="button" class="dg-type" data-type="photo" aria-pressed="false">Photos</button>
+            <button type="button" class="dg-type" data-type="video" aria-pressed="false">Videos</button>
+        </div>
+    </div>
+
+    <p class="dg-showing" id="dgShowing" aria-live="polite">
+        Showing {{ items|length }} moment{{ items|length|pluralize }}
+    </p>
+
+    <!-- =====================================================
+         GRID (Populated from admin uploads in gallery.MediaItem)
+         ===================================================== -->
+    <div class="dg-grid" id="dgGrid">
+        {% for item in items %}
+            {% if item.media_type == 'video' %}
+            <article class="dg-item {% if forloop.counter0|divisibleby:3 %}dg-tall{% endif %}"
+                     data-type="video"
+                     data-category="{% if item.category %}{{ item.category.slug }}{% else %}uncategorized{% endif %}"
+                     data-video="{{ item.file.url }}"
+                     tabindex="0"
+                     role="button"
+                     aria-label="Play video: {% if item.caption %}{{ item.caption }}{% elif item.album %}{{ item.album.title }}{% else %}SMPR Video{% endif %}">
+                <div class="dg-photo photo-seven">
+                    <video src="{{ item.file.url }}#t=0.5" muted preload="metadata" playsinline
+                           style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+                    <span class="dg-duration">VIDEO</span>
+                    <span class="dg-play" aria-hidden="true">▶</span>
+                    <div class="dg-overlay">
+                        <span>{% if item.category %}{{ item.category.name }}{% elif item.album %}{{ item.album.title }}{% else %}SMPR{% endif %}</span>
+                        <h3>{% if item.caption %}{{ item.caption }}{% elif item.album %}{{ item.album.title }}{% else %}Community clip{% endif %}</h3>
+                    </div>
+                </div>
+            </article>
+            {% else %}
+            <article class="dg-item {% if forloop.counter0|divisibleby:3 %}dg-tall{% endif %}"
+                     data-type="photo"
+                     data-category="{% if item.category %}{{ item.category.slug }}{% else %}uncategorized{% endif %}"
+                     tabindex="0"
+                     role="button"
+                     aria-label="Open photo: {% if item.caption %}{{ item.caption }}{% elif item.album %}{{ item.album.title }}{% else %}SMPR Photo{% endif %}">
+                <div class="dg-photo">
+                    <img src="{{ item.file.url }}"
+                         alt="{% if item.caption %}{{ item.caption }}{% elif item.album %}{{ item.album.title }}{% else %}SMPR Photo{% endif %}"
+                         loading="lazy">
+                    <span class="dg-zoom" aria-hidden="true">⤢</span>
+                    <div class="dg-overlay">
+                        <span>{% if item.category %}{{ item.category.name }}{% elif item.album %}{{ item.album.title }}{% else %}SMPR{% endif %}</span>
+                        <h3>{% if item.caption %}{{ item.caption }}{% elif item.album %}{{ item.album.title }}{% else %}Community moment{% endif %}</h3>
+                    </div>
+                </div>
+            </article>
+            {% endif %}
+        {% empty %}
+            <p class="dg-empty" style="grid-column: 1 / -1;">No moments uploaded yet. Check back after our next event!</p>
+        {% endfor %}
+    </div>
+
+    <p class="dg-empty" id="dgEmpty" hidden>Nothing here yet. Try another category or type.</p>
+
+    <!-- =====================================================
+         CLOSING CARD
+         ===================================================== -->
+    <div class="dg-cta" data-reveal>
+        <div>
+            <span class="dashboard-eyebrow">AND WE'RE JUST GETTING STARTED</span>
+            <h2>More people. More places. More memories.</h2>
+            <p>Been to an SMPR event? Share how it went with the community.</p>
+        </div>
+
+        <a href="{% url 'community' %}" class="dg-cta-btn">
+            Go to community <span class="dg-cta-arrow">&rarr;</span>
+        </a>
+    </div>
+
+    <!-- =====================================================
+         VIEWER (filled and controlled by dashboard_gallery.js)
+         ===================================================== -->
+    <div class="dg-lightbox" id="dgLightbox" role="dialog" aria-modal="true" aria-label="Media viewer" hidden>
+        <div class="dg-lb-backdrop" data-close></div>
+
+        <button type="button" class="dg-lb-btn dg-lb-close" aria-label="Close viewer" data-close>&times;</button>
+        <button type="button" class="dg-lb-btn dg-lb-prev" aria-label="Previous">&larr;</button>
+        <button type="button" class="dg-lb-btn dg-lb-next" aria-label="Next">&rarr;</button>
+
+        <figure class="dg-lb-stage">
+            <div class="dg-lb-photo" id="dgLbPhoto"></div>
+            <figcaption class="dg-lb-caption">
+                <div>
+                    <span class="dg-lb-category" id="dgLbCategory"></span>
+                    <h3 id="dgLbTitle"></h3>
+                </div>
+                <span class="dg-lb-count" id="dgLbCount"></span>
+            </figcaption>
+        </figure>
+    </div>
+
+</section>
+
+<script src="{% static 'js/dashboard_gallery.js' %}" defer></script>
+<script>
+(() => {
+    const slider = document.getElementById('dgHeroSlider');
+    if (!slider) return;
+
+    const slides = Array.from(slider.querySelectorAll('.dg-hero-slide'));
+    const dots = Array.from(slider.querySelectorAll('.dg-hero-dot'));
+    if (slides.length < 2) return;
+
+    let idx = 0;
+    let timer = null;
+
+    const show = (nextIdx) => {
+        slides[idx].classList.remove('is-active');
+        if (dots[idx]) dots[idx].classList.remove('is-active');
+
+        idx = (nextIdx + slides.length) % slides.length;
+
+        slides[idx].classList.add('is-active');
+        if (dots[idx]) dots[idx].classList.add('is-active');
+    };
+
+    const start = () => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        stop();
+        timer = setInterval(() => show(idx + 1), 3800);
+    };
+
+    const stop = () => {
+        if (timer) clearInterval(timer);
+        timer = null;
+    };
+
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+    start();
+})();
+</script>
+
+{% endblock %}

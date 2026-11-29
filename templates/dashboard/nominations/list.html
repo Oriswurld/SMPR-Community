@@ -1,0 +1,188 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Nominations{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nom-wrap { max-width: 1100px; margin: 0 auto; }
+    .nom-topbar {
+        display: flex; align-items: flex-end; justify-content: space-between;
+        flex-wrap: wrap; gap: 16px; margin-bottom: 24px;
+    }
+    .nom-kicker {
+        display: block; margin-bottom: 8px; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: #7C69F5;
+    }
+    .nom-topbar h1 {
+        margin: 0; font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(30px, 4vw, 44px); font-weight: 700;
+        letter-spacing: -0.03em; color: #1E1F2B;
+    }
+    .nom-topbar h1 span { color: #8B7CF6; }
+    .nom-count {
+        padding: 6px 14px; border-radius: 999px;
+        background: #1E1F2B; color: #D4FF4F;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    }
+    .nom-bar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .nom-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nom-pill {
+        padding: 8px 16px; border-radius: 999px;
+        border: 1px solid rgba(30, 31, 43, 0.14);
+        background: #FFFFFF; color: #1E1F2B;
+        font-size: 13px; font-weight: 500; text-decoration: none;
+    }
+    .nom-pill.active {
+        background: #1E1F2B; border-color: #1E1F2B;
+        color: #D4FF4F; font-weight: 600;
+    }
+    .nom-select {
+        padding: 9px 16px; border-radius: 999px;
+        border: 1px solid rgba(30, 31, 43, 0.14);
+        background: #FFFFFF; color: #1E1F2B; font-size: 13px;
+    }
+    .nom-card {
+        background: #FFFFFF; border: 1px solid rgba(30, 31, 43, 0.08);
+        border-radius: 24px; padding: 22px 24px; overflow-x: auto;
+        box-shadow: 0 12px 30px rgba(30, 31, 43, 0.05);
+    }
+    .nom-table { width: 100%; border-collapse: collapse; }
+    .nom-table th {
+        text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700;
+        letter-spacing: 0.12em; text-transform: uppercase; color: #8A8A9A;
+        border-bottom: 1px solid rgba(30, 31, 43, 0.08);
+    }
+    .nom-table td {
+        padding: 14px 12px; border-bottom: 1px solid rgba(30, 31, 43, 0.08);
+        vertical-align: middle; font-size: 14px; color: #2A2C3A;
+    }
+    .nom-table tr:last-child td { border-bottom: none; }
+    .nom-badge {
+        display: inline-block; padding: 4px 11px; border-radius: 999px;
+        font-size: 11px; font-weight: 700;
+    }
+    .nom-badge.ok { background: #dff5e7; color: #14633a; }
+    .nom-badge.bad { background: #fde7e3; color: #a22714; }
+    .nom-badge.warn { background: #fff1d6; color: #8a5600; }
+    .nom-input {
+        padding: 6px 11px; border-radius: 10px;
+        border: 1px solid rgba(30, 31, 43, 0.16);
+        font-size: 13px; font-weight: 600; width: 155px;
+    }
+    .nom-btn {
+        padding: 6px 13px; border-radius: 999px; font-size: 12px;
+        font-weight: 600; cursor: pointer; border: none;
+    }
+    .nom-btn.approve { background: #D4FF4F; color: #1E1F2B; }
+    .nom-btn.reject { background: #fde7e3; color: #a22714; margin-left: 4px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="nom-wrap">
+    <header class="nom-topbar">
+        <div>
+            <span class="nom-kicker">AWARDS & BALLOT SUBMISSIONS</span>
+            <h1>Nominations<span>.</span></h1>
+        </div>
+        <span class="nom-count">{{ pending_count }} PENDING</span>
+    </header>
+
+    <div class="nom-bar">
+        <div class="nom-pills">
+            <a href="?status=pending{% if request.GET.poll %}&poll={{ request.GET.poll }}{% endif %}" class="nom-pill {% if status == 'pending' %}active{% endif %}">Pending</a>
+            <a href="?status=approved{% if request.GET.poll %}&poll={{ request.GET.poll }}{% endif %}" class="nom-pill {% if status == 'approved' %}active{% endif %}">Approved</a>
+            <a href="?status=rejected{% if request.GET.poll %}&poll={{ request.GET.poll }}{% endif %}" class="nom-pill {% if status == 'rejected' %}active{% endif %}">Rejected</a>
+            <a href="?status=all{% if request.GET.poll %}&poll={{ request.GET.poll }}{% endif %}" class="nom-pill {% if status == 'all' %}active{% endif %}">All</a>
+        </div>
+
+        <form method="get">
+            <input type="hidden" name="status" value="{{ status }}">
+            <select name="poll" class="nom-select" onchange="this.form.submit()">
+                <option value="">All Polls</option>
+                {% for p in polls %}
+                    <option value="{{ p.pk }}" {% if request.GET.poll == p.pk|stringformat:"s" %}selected{% endif %}>
+                        {{ p.question|truncatechars:42 }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <div class="nom-card">
+        <table class="nom-table">
+            <thead>
+                <tr>
+                    <th>Nominee</th>
+                    <th>Poll</th>
+                    <th>Nominated By</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th style="text-align:right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for n in nominations %}
+                <tr>
+                    <td><strong>{{ n.nominee }}</strong></td>
+                    <td>
+                        <a href="{% url 'dashboard:poll_results' n.poll.pk %}" style="color:#7C69F5; font-weight:600; text-decoration:none;">
+                            {{ n.poll.question|truncatechars:38 }}
+                        </a>
+                    </td>
+                    <td>
+                        @{{ n.nominated_by.username }}<br>
+                        <small style="color:#8A8A9A;">{{ n.created_at|date:"M d, H:i" }}</small>
+                    </td>
+                    <td style="max-width:240px;">{{ n.reason|default:"—"|truncatechars:90 }}</td>
+                    <td>
+                        {% if n.status == 'approved' %}
+                            <span class="nom-badge ok">● Approved</span>
+                        {% elif n.status == 'rejected' %}
+                            <span class="nom-badge bad">● Rejected</span>
+                        {% else %}
+                            <span class="nom-badge warn">● Pending</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        {% if n.status == 'pending' %}
+                            <form method="post" action="{% url 'dashboard:nomination_approve' n.pk %}" style="display:inline-flex; gap:6px; align-items:center;">
+                                {% csrf_token %}
+                                <input type="text" name="nominee" value="{{ n.nominee }}" class="nom-input" title="Edit display name before adding to ballot">
+                                <button type="submit" class="nom-btn approve">Approve → Ballot</button>
+                            </form>
+                            <form method="post" action="{% url 'dashboard:nomination_reject' n.pk %}" style="display:inline;">
+                              {% csrf_token %}
+                              <button type="submit" class="ah-btn danger sm">
+                                  Reject
+                              </button>
+                          </form>
+                          {% else %}
+                            <small style="color:#8A8A9A;">
+                                {% if n.reviewed_by %}
+                                    By {{ n.reviewed_by.username }}
+                                {% elif n.status == 'approved' %}
+                                    Auto-approved (3+ noms)
+                                {% else %}
+                                    Reviewed
+                                {% endif %}
+                            </small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:44px 20px; color:#8A8A9A;">
+                        No {{ status }} nominations found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'dashboard/pagination.html' %}
+</div>
+{% endblock %}

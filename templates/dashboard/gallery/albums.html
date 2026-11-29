@@ -1,0 +1,63 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}Albums{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery_albums.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="alb-page">
+
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">GALLERY COLLECTIONS</span>
+        <h1>Albums<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:media_list' %}">← Gallery</a>
+        <a class="ah-btn primary" href="{% url 'dashboard:album_create' %}">+ New Album</a>
+    </div>
+</header>
+
+{% if albums %}
+<div class="alb-grid">
+    {% for a in albums %}
+    <article class="alb-card" style="--i: {{ forloop.counter0 }}">
+        <a class="alb-cover" href="{% url 'dashboard:media_list' %}?album={{ a.pk }}" aria-label="View media in {{ a.title }}">
+            {% if a.cover %}
+                <img src="{{ a.cover.file.url }}" alt="" loading="lazy">
+            {% elif a.auto_cover %}
+                <img src="{% get_media_prefix %}{{ a.auto_cover }}" alt="" loading="lazy">
+            {% else %}
+                <span class="alb-cover-empty" aria-hidden="true">▤<small>No photos yet</small></span>
+            {% endif %}
+            <span class="alb-count">{{ a.item_count }} item{{ a.item_count|pluralize }}</span>
+        </a>
+
+        <div class="alb-body">
+            <h2 class="alb-title">{{ a.title }}</h2>
+            {% if a.description %}<p class="alb-desc">{{ a.description }}</p>{% endif %}
+
+            <div class="alb-actions">
+                <a class="ah-btn sm" href="{% url 'dashboard:media_list' %}?album={{ a.pk }}">View Media</a>
+                <a class="ah-btn sm" href="{% url 'dashboard:album_update' a.pk %}">Edit</a>
+                <a class="ah-btn sm danger" href="{% url 'dashboard:album_delete' a.pk %}">Delete</a>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="ah-empty">
+    <div class="ah-empty-icon">▤</div>
+    <h3>No albums yet.</h3>
+    <p>Group event photos into themed albums.</p>
+    <a class="ah-btn primary" href="{% url 'dashboard:album_create' %}">+ New Album</a>
+</div>
+{% endif %}
+
+{% include 'dashboard/pagination.html' %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+{% block title %}{% if object %}Edit Album{% else %}New Album{% endif %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery_forms.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="gf-page">
+
+<header class="admin-topbar">
+    <div>
+        <span class="admin-kicker">GALLERY COLLECTIONS</span>
+        <h1>{% if object %}Edit album{% else %}New album{% endif %}<span>.</span></h1>
+    </div>
+    <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:album_list' %}">← Back to Albums</a>
+    </div>
+</header>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}<div class="gf-errors">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="gf-layout">
+        <section class="gf-card">
+            <div class="gf-field">
+                <label class="gf-label" for="{{ form.title.id_for_label }}">Album title</label>
+                {{ form.title }}
+                {% if form.title.errors %}<div class="gf-field-error">{{ form.title.errors|join:" " }}</div>{% endif %}
+            </div>
+
+            <div class="gf-field">
+                <label class="gf-label" for="{{ form.description.id_for_label }}">Description <span class="gf-optional">(optional)</span></label>
+                {{ form.description }}
+                <p class="gf-help">A line or two about what is in this album.</p>
+                {% if form.description.errors %}<div class="gf-field-error">{{ form.description.errors|join:" " }}</div>{% endif %}
+            </div>
+
+            <div class="gf-field">
+                <span class="gf-label">Cover photo <span class="gf-optional">(optional)</span></span>
+                {% if object and form.cover.field.queryset.exists %}
+                    <div class="gf-covers" id="coverPicker">
+                        {% for radio in form.cover %}
+                        <label class="gf-cover-opt{% if not radio.data.value %} is-auto{% endif %}">
+                            {{ radio.tag }}
+                            {% if radio.data.value %}
+                                <img src="{{ radio.data.value.instance.file.url }}" alt="" loading="lazy">
+                            {% else %}
+                                <span class="gf-auto"><b>Auto</b><small>Newest photo</small></span>
+                            {% endif %}
+                            <span class="gf-cover-tick" aria-hidden="true">✓</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p class="gf-help">Pick the photo that represents this album on the gallery.</p>
+                {% else %}
+                    <p class="gf-help">Add some photos to this album first, then come back to choose a cover. Until then the newest photo is used.</p>
+                {% endif %}
+                {% if form.cover.errors %}<div class="gf-field-error">{{ form.cover.errors|join:" " }}</div>{% endif %}
+            </div>
+
+            <div class="gf-actions gf-actions-inline">
+                <button type="submit" class="gf-save">{% if object %}Save album{% else %}Create album{% endif %}</button>
+                <a href="{% url 'dashboard:album_list' %}" class="ah-btn">Cancel</a>
+            </div>
+        </section>
+
+        <aside class="gf-side-preview" aria-label="Album preview">
+            <p class="gf-preview-label">How it will look</p>
+            <div class="gf-album-card">
+                <div class="gf-cover" id="previewCover" aria-hidden="true">
+                    {% if object %}{% with c=object.cover_item %}{% if c %}<img src="{{ c.file.url }}" alt="">{% endif %}{% endwith %}{% endif %}
+                    <span>▤</span>
+                </div>
+                <div class="gf-album-body">
+                    <strong id="previewTitle">{% if object %}{{ object.title }}{% else %}Untitled album{% endif %}</strong>
+                    <p id="previewDesc">{% if object and object.description %}{{ object.description }}{% else %}Your description shows up here.{% endif %}</p>
+                    <span class="gf-count-pill">{% if object %}{{ object.items.count }}{% else %}0{% endif %} item{% if not object or object.items.count != 1 %}s{% endif %}</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+</form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const title = document.querySelector('.gf-page [name="title"]');
+    const desc = document.querySelector('.gf-page [name="description"]');
+    const pt = document.getElementById('previewTitle');
+    const pd = document.getElementById('previewDesc');
+    if (!title || !pt) return;
+
+    const fallbackTitle = 'Untitled album';
+    const fallbackDesc = 'Your description shows up here.';
+    const update = () => {
+        pt.textContent = title.value.trim() || fallbackTitle;
+        if (desc) pd.textContent = desc.value.trim() || fallbackDesc;
+    };
+    // Cover picker: show the chosen photo on the preview card
+    const cover = document.getElementById('previewCover');
+    const picker = document.getElementById('coverPicker');
+    const showCover = (src) => {
+        if (!cover) return;
+        let img = cover.querySelector('img');
+        if (!src) { if (img) img.remove(); return; }
+        if (!img) { img = document.createElement('img'); img.alt = ''; cover.prepend(img); }
+        img.src = src;
+    };
+    if (picker) {
+        picker.addEventListener('change', () => {
+            const on = picker.querySelector('input:checked');
+            const own = on && on.closest('label').querySelector('img');
+            const first = picker.querySelector('img');          // newest photo = what "Auto" uses
+            showCover((own || first) ? (own || first).src : '');
+        });
+    }
+
+    title.addEventListener('input', update);
+    if (desc) desc.addEventListener('input', update);
+    update();
+})();
+</script>
+{% endblock %}

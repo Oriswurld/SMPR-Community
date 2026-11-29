@@ -1,0 +1,519 @@
+/* =========================================================
+   SMPR ABOUT PAGE — INTERACTIVE LAYER
+   Load AFTER about.css. Content/markup is unchanged; all
+   effects are added by about.js. Content stays visible if
+   JS is off (hiding rules only apply under .js).
+========================================================= */
+
+/* ---------- Scroll progress bar ---------- */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--lime), var(--coral), var(--purple));
+    transform-origin: left;
+    transform: scaleX(0);
+    z-index: 9999;
+    pointer-events: none;
+}
+
+/* ---------- Word-by-word heading reveal ---------- */
+.word {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: .1em .04em .12em;
+    margin: -.1em -.04em -.12em;
+}
+
+.word-inner {
+    display: inline-block;
+}
+
+.js .split .word-inner {
+    transform: translateY(110%) rotate(4deg);
+    transition:
+        transform .9s cubic-bezier(.2, .9, .2, 1) calc(var(--i, 0) * 70ms),
+        color .25s ease 0s;
+}
+
+.js .split.in-view .word-inner {
+    transform: none;
+}
+
+/* ---------- Generic scroll reveal ---------- */
+.js .reveal {
+    opacity: 0;
+    translate: 0 40px;
+    transition:
+        opacity .9s ease var(--d, 0ms),
+        translate .9s cubic-bezier(.2, .9, .2, 1) var(--d, 0ms);
+}
+
+.js .reveal.in-view {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* ---------- HERO ---------- */
+.about-hero {
+    position: relative;
+    overflow: hidden;
+}
+
+.about-hero h1 {
+    translate: calc(var(--px, 0) * -8px) calc(var(--py, 0) * -6px);
+    transition: translate .4s ease-out;
+}
+
+.about-hero h1 .word:hover .word-inner {
+    color: var(--coral);
+}
+
+.about-hero h1 span .word:hover .word-inner {
+    color: #fff;
+}
+
+.hero-star {
+    width: fit-content;
+    translate: calc(var(--px, 0) * 18px) calc(var(--py, 0) * 18px);
+    rotate: var(--rot, 0deg);
+    transition: translate .3s ease-out;
+    cursor: default;
+}
+
+.hero-side-note p {
+    transition: color .3s ease;
+}
+
+.hero-side-note:hover p {
+    color: #fff;
+}
+
+.scroll-cue {
+    cursor: pointer;
+    display: inline-block;
+    animation: nudge 2s ease-in-out infinite;
+    transition: color .3s ease, letter-spacing .3s ease;
+}
+
+.scroll-cue:hover,
+.scroll-cue:focus-visible {
+    color: var(--lime);
+    letter-spacing: 2.6px;
+    outline: none;
+}
+
+@keyframes nudge {
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 4px; }
+}
+
+/* ---------- Tilt + spotlight cards ---------- */
+[data-tilt] {
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .25s ease, box-shadow .35s ease;
+    will-change: transform;
+}
+
+[data-tilt]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s ease;
+    background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, .24),
+        transparent 60%
+    );
+}
+
+[data-tilt].is-tilting {
+    box-shadow: 0 30px 60px -25px rgba(20, 20, 40, .45);
+}
+
+[data-tilt].is-tilting::after {
+    opacity: 1;
+}
+
+/* ---------- STORY ---------- */
+.story-photo span,
+.story-photo small {
+    transition: letter-spacing .5s ease, transform .5s ease;
+}
+
+.story-photo:hover span {
+    letter-spacing: 3.5px;
+    transform: translateY(-4px);
+}
+
+.story-photo:hover small {
+    transform: translateY(4px);
+}
+
+.story-number {
+    display: inline-block;
+    transition: transform .3s ease, letter-spacing .3s ease;
+}
+
+.story-description:hover .story-number {
+    transform: translate(4px, -3px);
+    letter-spacing: 2.4px;
+}
+
+.story-description p {
+    transition: color .3s ease;
+}
+
+.story-description p:not(.story-lead):hover {
+    color: var(--dark);
+}
+
+/* ---------- STATEMENT & FINAL: scroll-linked scale ---------- */
+.statement-section h2,
+.about-final h2 {
+    scale: calc(.88 + var(--p, 1) * .12);
+}
+
+.statement-section h2 .word-inner,
+.about-final h2 .word-inner {
+    cursor: default;
+}
+
+.statement-section h2 .word:hover .word-inner {
+    color: var(--lime);
+}
+
+.statement-section h2 span .word:hover .word-inner {
+    color: #fff;
+}
+
+.about-final h2 .word:hover .word-inner {
+    color: var(--purple);
+}
+
+.about-final h2 span .word:hover .word-inner {
+    color: var(--dark);
+}
+
+/* ---------- MISSION / VISION ---------- */
+.purpose-card {
+    overflow: hidden;
+}
+
+.purpose-icon {
+    transition: transform .6s cubic-bezier(.2, .9, .2, 1);
+}
+
+.purpose-card:hover .purpose-icon {
+    transform: rotate(90deg) scale(1.25);
+}
+
+.purpose-card h3 {
+    transition: transform .4s ease;
+}
+
+.purpose-card:hover h3 {
+    transform: translateX(6px);
+}
+
+.purpose-card p {
+    transition: opacity .4s ease;
+}
+
+.purpose-card:hover p {
+    opacity: 1;
+}
+
+/* ---------- VALUES ---------- */
+.value-row {
+    position: relative;
+    cursor: pointer;
+    background-image: linear-gradient(rgba(255, 255, 255, .06), rgba(255, 255, 255, .06));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition:
+        opacity .35s ease,
+        transform .45s cubic-bezier(.2, .9, .2, 1),
+        background-size .6s cubic-bezier(.2, .9, .2, 1);
+}
+
+.value-row h3,
+.value-row p,
+.value-row > span:first-child {
+    transition: color .3s ease, transform .4s ease;
+}
+
+.value-symbol {
+    display: inline-block;
+    transition: transform .4s cubic-bezier(.2, .9, .2, 1), color .3s ease;
+}
+
+.value-row:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 4px;
+}
+
+.value-row:is(:hover, .is-active, :focus-visible) {
+    transform: translateX(14px);
+    background-size: 100% 100%;
+}
+
+.value-row:is(:hover, .is-active, :focus-visible) h3 {
+    color: var(--lime);
+    transform: translateX(6px);
+}
+
+.value-row:is(:hover, .is-active, :focus-visible) p {
+    color: #fff;
+}
+
+.value-row:is(:hover, .is-active, :focus-visible) .value-symbol {
+    transform: rotate(45deg) scale(1.4);
+    color: var(--lime);
+}
+
+@media (hover: hover) {
+    .values-list:hover .value-row:not(:hover) {
+        opacity: .35;
+    }
+}
+
+/* ---------- LEADERSHIP ---------- */
+.leader-card {
+    position: relative;
+}
+
+.leader-photo {
+    transition: transform .8s cubic-bezier(.2, .9, .2, 1);
+}
+
+.leader-info {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+}
+
+.leader-card:hover .leader-photo {
+    transform: scale(1.06);
+}
+
+.leader-photo span {
+    transition: letter-spacing .5s ease;
+}
+
+.leader-card:hover .leader-photo span {
+    letter-spacing: 4px;
+}
+
+.leader-info h3 {
+    transition: transform .4s ease, color .3s ease;
+}
+
+.leader-card:hover .leader-info h3 {
+    transform: translateX(6px);
+    color: var(--purple);
+}
+
+.leader-arrow {
+    cursor: pointer;
+    transition:
+        background .3s ease,
+        color .3s ease,
+        rotate .4s cubic-bezier(.2, .9, .2, 1),
+        translate .2s ease-out;
+}
+
+.leader-card:hover .leader-arrow {
+    background: var(--dark);
+    color: #fff;
+    rotate: 45deg;
+}
+
+/* ---------- Magnetic elements ---------- */
+.magnetic {
+    translate: var(--tx, 0px) var(--ty, 0px);
+}
+
+/* ---------- FINAL CTA ---------- */
+.about-final a {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .3s ease,
+        translate .2s ease-out,
+        background .3s ease,
+        gap .3s ease;
+}
+
+.about-final a:hover,
+.about-final a:focus-visible {
+    background: var(--purple);
+    gap: 34px;
+    outline: none;
+}
+
+.about-final a span {
+    display: inline-block;
+    transition: transform .3s ease;
+}
+
+.about-final a:hover span {
+    transform: translate(4px, -4px);
+}
+
+.ripple {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .45);
+    transform: scale(0);
+    animation: ripple .65s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes ripple {
+    to { transform: scale(14); opacity: 0; }
+}
+
+/* ---------- Side dot navigation ---------- */
+.dot-nav {
+    position: fixed;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 900;
+}
+
+.dot-nav button {
+    all: unset;
+    box-sizing: border-box;
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px rgba(20, 20, 40, .5);
+    cursor: pointer;
+    transition: transform .3s ease, background .3s ease;
+}
+
+.dot-nav button:hover,
+.dot-nav button.active {
+    transform: scale(1.6);
+    background: var(--coral);
+}
+
+.dot-nav button:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 4px;
+}
+
+.dot-nav button::before {
+    content: attr(data-label);
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    translate: 8px -50%;
+    padding: 5px 10px;
+    border-radius: 50px;
+    background: var(--dark);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, translate .25s ease;
+}
+
+.dot-nav button:hover::before,
+.dot-nav button:focus-visible::before {
+    opacity: 1;
+    translate: 0 -50%;
+}
+
+/* ---------- Cursor follower (desktop only) ---------- */
+.cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border: 1.5px solid var(--coral);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    transition:
+        width .25s ease,
+        height .25s ease,
+        margin .25s ease,
+        background .25s ease,
+        opacity .3s ease;
+}
+
+.cursor-ring.visible {
+    opacity: 1;
+}
+
+.cursor-ring.grow {
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    background: color-mix(in srgb, var(--coral) 15%, transparent);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .dot-nav {
+        display: none;
+    }
+}
+
+@media (max-width: 520px) {
+    .value-row:is(:hover, .is-active, :focus-visible) {
+        transform: translateX(8px);
+    }
+}
+
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .js .reveal,
+    .js .split .word-inner {
+        opacity: 1;
+        translate: none;
+        transform: none;
+        transition: none;
+    }
+
+    .scroll-cue {
+        animation: none;
+    }
+
+    .statement-section h2,
+    .about-final h2 {
+        scale: none;
+    }
+
+    [data-tilt] {
+        transform: none;
+    }
+
+    .cursor-ring {
+        display: none;
+    }
+}

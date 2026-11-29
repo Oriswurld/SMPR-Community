@@ -1,0 +1,95 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}My Profile | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="profile-page">
+
+    <div class="profile-page-header">
+        <div>
+            <span class="dashboard-eyebrow">YOUR ACCOUNT</span>
+            <h1>My Profile<span>.</span></h1>
+            <p>Everything about your SMPR identity, in one place.</p>
+        </div>
+    </div>
+
+    <div class="profile-main-card">
+
+        <div class="profile-avatar-large">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <div class="profile-identity">
+            <span class="profile-label">SMPR MEMBER</span>
+            <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <p>@{{ request.user.username }}</p>
+        </div>
+
+        <div class="profile-membership-badge">
+            <span></span>
+            Active Member
+        </div>
+
+    </div>
+
+    <div class="profile-details-grid">
+
+        <div class="profile-detail-card">
+            <span class="profile-detail-label">FULL NAME</span>
+            <h3>{{ request.user.get_full_name|default:"Not added yet" }}</h3>
+        </div>
+
+        <div class="profile-detail-card">
+            <span class="profile-detail-label">USERNAME</span>
+            <h3>@{{ request.user.username }}</h3>
+        </div>
+
+        <div class="profile-detail-card">
+            <span class="profile-detail-label">EMAIL ADDRESS</span>
+            <h3>{{ request.user.email|default:"Not added yet" }}</h3>
+        </div>
+
+        <div class="profile-detail-card">
+            <span class="profile-detail-label">MEMBER SINCE</span>
+            <h3>{{ request.user.date_joined|date:"F Y" }}</h3>
+        </div>
+
+        <div class="profile-detail-card profile-detail-wide">
+            <span class="profile-detail-label">INSTAGRAM</span>
+            {% if instagram_handles %}
+                <div class="profile-ig-list">
+                    {% for handle in instagram_handles %}
+                        <a href="https://instagram.com/{{ handle }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="profile-ig-chip">@{{ handle }}</a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <h3>Not added yet</h3>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="profile-action-card">
+        <div>
+            <span class="dashboard-eyebrow">PROFILE SETTINGS</span>
+            <h2>Want to update your details?</h2>
+            <p>Edit your name, email and Instagram, or change your password.</p>
+        </div>
+
+        <a href="{% url 'edit_profile' %}" class="profile-edit-btn">
+            Edit Profile <span class="profile-edit-arrow">&rarr;</span>
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

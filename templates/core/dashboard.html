@@ -1,0 +1,316 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_home.css' %}">
+{% endblock %}
+
+{% block title %}My SMPR | Community Dashboard{% endblock %}
+
+{% block content %}
+
+<header class="dashboard-topbar">
+    <div>
+        <span class="dashboard-date">YOUR SMPR SPACE</span>
+        <h1>Dashboard<span>.</span></h1>
+    </div>
+
+    <div class="dashboard-topbar-right">
+        <!-- <a href="{% url 'home' %}" class="back-to-site">
+            Visit Website ↗
+        </a> -->
+
+        <div class="topbar-avatar">
+            {{ user.first_name|default:user.username|first|upper }}
+        </div>
+    </div>
+</header>
+
+
+<!-- WELCOME -->
+<section class="dashboard-welcome">
+    <div class="welcome-content">
+        <span class="welcome-label">YOUR PEOPLE. YOUR SPACE.</span>
+
+        <h2>
+            Hey, {{ user.first_name|default:user.username }}!<br>
+            <span>Good to see you.</span>
+        </h2>
+
+        <p>
+            Your next great memory might just be around the corner.
+            Here's what's happening in your SMPR community.
+        </p>
+
+        <a href="{% url 'events' %}?from_dashboard=1" class="welcome-button">
+            Explore Events <span>→</span>
+        </a>
+    </div>
+
+    <div class="welcome-decoration">
+        <span class="welcome-star">✳</span>
+        <span class="welcome-circle"></span>
+        <span class="welcome-smile">:)</span>
+    </div>
+</section>
+
+
+<!-- STAT CARDS -->
+<section class="dashboard-stats">
+
+    <div class="dashboard-stat-card">
+        <div class="stat-card-top">
+            <span>MEMBERSHIP</span>
+            <span class="stat-icon purple-icon">✦</span>
+        </div>
+        <h3>Pending</h3>
+        <p>Your membership status</p>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="stat-card-top">
+            <span>MY EVENTS</span>
+            <span class="stat-icon lime-icon">▦</span>
+        </div>
+        <h3>0</h3>
+        <p>Events registered</p>
+    </div>
+
+    <div class="dashboard-stat-card">
+        <div class="stat-card-top">
+            <span>MY POSTS</span>
+            <span class="stat-icon coral-icon">♡</span>
+        </div>
+        <h3>{{ my_post_count }}</h3>
+        <p>Post{{ my_post_count|pluralize }} you've shared</p>
+    </div>
+
+</section>
+
+
+<!-- MEMBERSHIP -->
+<section class="dashboard-section" id="membership">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">YOUR STATUS</span>
+            <h2>My Membership</h2>
+        </div>
+
+        <span class="membership-badge pending">● Pending</span>
+    </div>
+
+    <div class="membership-panel">
+        <div class="membership-panel-icon">✦</div>
+
+        <div class="membership-panel-content">
+            <h3>Your SMPR journey starts here.</h3>
+
+            <p>
+                Your membership status and community access
+                will appear here once your application has been reviewed.
+            </p>
+
+            <a href="{% url 'community' %}?from_dashboard=1" class="dashboard-text-link">
+                Explore the Community →
+            </a>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- UPCOMING EVENTS -->
+<section class="dashboard-section" id="my-events">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">MAKE SOME MEMORIES</span>
+            <h2>Upcoming Events</h2>
+        </div>
+
+        <a href="{% url 'events' %}?from_dashboard=1" class="dashboard-text-link">
+            View all events →
+        </a>
+    </div>
+
+    <div class="dashboard-empty-card">
+        <div class="empty-card-icon">▦</div>
+
+        <h3>Your next adventure awaits.</h3>
+
+        <p>
+            Once you register for SMPR events,
+            they'll show up here.
+        </p>
+
+        <a href="{% url 'events' %}?from_dashboard=1" class="empty-card-button">
+            Discover Events →
+        </a>
+    </div>
+
+</section>
+
+
+<!-- COMMUNITY UPDATES -->
+<section class="dashboard-section" id="community-updates">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">WHAT'S THE LATEST?</span>
+            <h2>Community Updates</h2>
+        </div>
+
+        <a href="{% url 'community' %}?from_dashboard=1" class="dashboard-text-link">
+            Open community →
+        </a>
+    </div>
+
+    {% if announcements or recent_posts %}
+    <div class="dh-rail">
+        <div class="dh-rail-track" id="dhRail" tabindex="0" aria-label="Community updates">
+            {% for a in announcements %}
+            <article class="dh-card dh-announcement">
+                <span class="dh-tag">{% if a.is_pinned %}Pinned{% else %}Announcement{% endif %}</span>
+                <h3>{{ a.title }}</h3>
+                <p>{{ a.message|truncatechars:150 }}</p>
+                <time datetime="{{ a.created_at|date:'c' }}">{{ a.created_at|timesince }} ago</time>
+            </article>
+            {% endfor %}
+
+            {% for p in recent_posts %}
+            <a class="dh-card dh-post" href="{% url 'community' %}?from_dashboard=1">
+                <span class="dh-avatar">{{ p.author.first_name|default:p.author.username|first|upper }}</span>
+                <div>
+                    <strong>{{ p.author.get_full_name|default:p.author.username }}</strong>
+                    <p>{{ p.content|truncatechars:120 }}</p>
+                    <small>{{ p.like_total }} like{{ p.like_total|pluralize }} &middot; {{ p.comment_total }} comment{{ p.comment_total|pluralize }}</small>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <button type="button" class="dh-rail-btn dh-prev" id="dhPrev" aria-label="Previous updates" hidden>&larr;</button>
+        <button type="button" class="dh-rail-btn dh-next" id="dhNext" aria-label="More updates" hidden>&rarr;</button>
+    </div>
+    {% else %}
+    <div class="dashboard-empty-card compact-empty">
+        <div class="empty-card-icon">◉</div>
+        <h3>Nothing new just yet.</h3>
+        <p>Community announcements and updates will appear here.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+
+<!-- RECENT MEMORIES -->
+<section class="dashboard-section">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">GOOD TIMES, ALWAYS</span>
+            <h2>Recent Memories</h2>
+        </div>
+
+        <a href="{% url 'gallery' %}?from_dashboard=1" class="dashboard-text-link">
+            View gallery →
+        </a>
+    </div>
+
+    {% if memories %}
+    <div class="dh-marquee" id="dhMarquee" aria-label="Recent photos from the gallery">
+        <div class="dh-marquee-track">
+            {% for m in memories %}
+            <a href="{% url 'gallery' %}?from_dashboard=1" class="dh-memory">
+                <img src="{{ m.file.url }}" alt="{{ m.caption|default:'Community moment' }}" loading="lazy">
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="memories-placeholder">
+        <span>YOUR COMMUNITY MOMENTS WILL LIVE HERE</span>
+        <span class="memories-plus">+</span>
+    </div>
+    {% endif %}
+
+</section>
+
+
+<!-- PROFILE -->
+<section class="dashboard-section" id="profile">
+
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">YOUR DETAILS</span>
+            <h2>My Profile</h2>
+        </div>
+    </div>
+
+    <div class="profile-info-card">
+        <div class="profile-avatar large-avatar">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">
+            {% else %}
+                {{ user.first_name|default:user.username|first|upper }}
+            {% endif %}
+        </div>
+
+        <div class="profile-info">
+            <h3>{{ user.get_full_name|default:user.username }}</h3>
+            <p>@{{ user.username }}</p>
+            <p>{{ user.email|default:"No email added" }}</p>
+        </div>
+
+        <a href="{% url 'profile' %}" class="empty-card-button dh-edit">Edit profile →</a>
+    </div>
+
+</section>
+
+
+<footer class="dashboard-footer">
+    <span>© {% now "Y" %} SMPR.</span>
+    <span>Good people. Good times. Great energy.</span>
+</footer>
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script>
+(function () {
+    // ---- Community updates: one row with arrows ----
+    var rail = document.getElementById('dhRail');
+    if (rail) {
+        var prev = document.getElementById('dhPrev'), next = document.getElementById('dhNext');
+        var update = function () {
+            var max = rail.scrollWidth - rail.clientWidth - 2;
+            prev.hidden = rail.scrollLeft <= 2;
+            next.hidden = rail.scrollLeft >= max;
+        };
+        var go = function (dir) { rail.scrollBy({ left: dir * Math.max(rail.clientWidth * 0.8, 280), behavior: 'smooth' }); };
+        prev.addEventListener('click', function () { go(-1); });
+        next.addEventListener('click', function () { go(1); });
+        rail.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        update();
+    }
+
+    // ---- Recent memories: photos drift across in one line ----
+    var box = document.getElementById('dhMarquee');
+    if (box && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var track = box.querySelector('.dh-marquee-track');
+        var items = Array.prototype.slice.call(track.children);
+        var setWidth = track.scrollWidth;                       // one full set of photos
+        while (track.scrollWidth < box.clientWidth * 2 + setWidth) {   // repeat until it never runs out
+            items.forEach(function (el) {
+                var c = el.cloneNode(true);
+                c.setAttribute('aria-hidden', 'true');
+                c.tabIndex = -1;
+                track.appendChild(c);
+            });
+        }
+        track.style.setProperty('--shift', '-' + setWidth + 'px');
+        track.style.setProperty('--dur', Math.max(setWidth / 55, 12) + 's');   // about 55px per second
+        box.classList.add('is-running');
+    }
+})();
+</script>
+
+{% endblock %}

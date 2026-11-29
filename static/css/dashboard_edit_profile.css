@@ -1,0 +1,503 @@
+/* =========================================================
+   SMPR - Dashboard Edit Profile
+   File: static/css/dashboard_edit_profile.css
+   Scoped under .edit-profile-page
+   ========================================================= */
+
+   .edit-profile-page {
+    --ep-bg: #F5F3EE;
+    --ep-card: #FFFFFF;
+    --ep-dark: #1E1F2B;
+    --ep-text: #2A2C3A;
+    --ep-muted: #8A8A9A;
+    --ep-purple: #8B7CF6;
+    --ep-purple-deep: #7C69F5;
+    --ep-lime: #D4FF4F;
+    --ep-lavender: #ECEAF2;
+    --ep-line: rgba(30, 31, 43, 0.08);
+    --ep-danger: #E5484D;
+
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 0 56px;
+}
+
+.edit-profile-page button,
+.edit-profile-page input,
+.edit-profile-page textarea {
+    font-family: inherit;
+}
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.edit-profile-page .edit-page-header {
+    margin-bottom: 26px;
+    animation: epFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.edit-profile-page .edit-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding: 8px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    color: var(--ep-dark);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.edit-profile-page .edit-back-link:hover {
+    background: var(--ep-dark);
+    border-color: var(--ep-dark);
+    color: var(--ep-lime);
+    transform: translateX(-3px);
+}
+
+.edit-profile-page .dashboard-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ep-purple-deep);
+}
+
+.edit-profile-page .edit-page-header h1 {
+    margin: 0;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ep-dark);
+}
+
+.edit-profile-page .edit-page-header h1 span {
+    display: inline-block;
+    color: var(--ep-purple);
+    animation: epDotBounce 2s ease-in-out infinite;
+}
+
+.edit-profile-page .edit-page-header p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--ep-muted);
+}
+
+/* =========================================================
+   FLASH & VALIDATION MESSAGES
+   ========================================================= */
+
+.edit-profile-page .edit-message {
+    padding: 13px 18px;
+    margin-bottom: 18px;
+    border-radius: 16px;
+    background: var(--ep-dark);
+    color: var(--ep-lime);
+    font-size: 13px;
+    font-weight: 600;
+    animation: epFadeUp 0.4s ease backwards;
+}
+
+.edit-profile-page .edit-message-error {
+    background: #fde7e3;
+    border: 1px solid #f8b4a8;
+    color: #a22714;
+    animation: epShake 0.4s ease;
+}
+
+.edit-profile-page .edit-message-success {
+    background: var(--ep-dark);
+    color: var(--ep-lime);
+}
+
+/* =========================================================
+   CARDS
+   ========================================================= */
+
+.edit-profile-page .edit-card {
+    padding: 28px 30px;
+    margin-bottom: 20px;
+    background: var(--ep-card);
+    border: 1px solid var(--ep-line);
+    border-radius: 24px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: epFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.edit-profile-page .edit-card:nth-of-type(1) { animation-delay: 0.12s; }
+.edit-profile-page .edit-card:nth-of-type(2) { animation-delay: 0.24s; }
+.edit-profile-page .edit-card-soon          { animation-delay: 0.36s; }
+
+.edit-profile-page .edit-card:focus-within {
+    border-color: rgba(139, 124, 246, 0.48);
+    box-shadow: 0 14px 36px rgba(30, 31, 43, 0.08);
+}
+
+.edit-profile-page .edit-card-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ep-purple-deep);
+}
+
+/* ---------- Card Top (Avatar + Live Name Preview) ---------- */
+.edit-profile-page .edit-card-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--ep-line);
+}
+
+.edit-profile-page .edit-avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--ep-purple);
+    color: #FFFFFF;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    animation: epAvatarGlow 2.8s ease-out infinite;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.edit-profile-page .edit-card:hover .edit-avatar {
+    transform: rotate(-8deg) scale(1.06);
+}
+
+.edit-profile-page .edit-card-top h2,
+.edit-profile-page .edit-section-head h2 {
+    margin: 0;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ep-dark);
+}
+
+.edit-profile-page .edit-section-head {
+    margin-bottom: 20px;
+}
+
+.edit-profile-page .edit-section-head p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--ep-muted);
+}
+
+/* =========================================================
+   FORM GRID & FIELDS
+   ========================================================= */
+
+.edit-profile-page .edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.edit-profile-page .edit-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.edit-profile-page .edit-field.full {
+    grid-column: 1 / -1;
+}
+
+.edit-profile-page .edit-field label {
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ep-dark);
+}
+
+.edit-profile-page .edit-field input,
+.edit-profile-page .edit-field textarea,
+.edit-profile-page .edit-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+    background: var(--ep-bg);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--ep-text);
+    font-size: 14px;
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.edit-profile-page .edit-field input::placeholder,
+.edit-profile-page .edit-field textarea::placeholder {
+    color: var(--ep-muted);
+}
+
+.edit-profile-page .edit-field input:focus,
+.edit-profile-page .edit-field textarea:focus,
+.edit-profile-page .edit-field select:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--ep-purple);
+    box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.2);
+}
+
+.edit-profile-page .edit-field input:disabled {
+    background: var(--ep-lavender);
+    color: var(--ep-muted);
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+/* Field Error States */
+.edit-profile-page .edit-field.has-error input,
+.edit-profile-page .edit-field.has-error textarea {
+    background: #fff8f7;
+    border-color: var(--ep-danger);
+    box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.14);
+}
+
+.edit-profile-page .edit-error {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ep-danger);
+    animation: epShake 0.4s ease;
+}
+
+.edit-profile-page .edit-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--ep-muted);
+}
+
+/* =========================================================
+   PASSWORD TOGGLE & ACTION BUTTONS
+   ========================================================= */
+
+.edit-profile-page .edit-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ep-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s ease;
+}
+
+.edit-profile-page .edit-toggle:hover {
+    color: var(--ep-dark);
+}
+
+.edit-profile-page .edit-toggle input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ep-purple-deep);
+    cursor: pointer;
+}
+
+.edit-profile-page .edit-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--ep-line);
+}
+
+.edit-profile-page .edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 24px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.edit-profile-page .edit-btn-ghost {
+    border: 1px solid rgba(30, 31, 43, 0.16);
+    background: transparent;
+    color: var(--ep-muted);
+}
+
+.edit-profile-page .edit-btn-ghost:hover {
+    border-color: var(--ep-dark);
+    color: var(--ep-dark);
+    transform: translateY(-2px);
+}
+
+.edit-profile-page .edit-btn-primary {
+    border: 1px solid var(--ep-dark);
+    background: var(--ep-dark);
+    color: var(--ep-lime);
+}
+
+.edit-profile-page .edit-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(30, 31, 43, 0.24);
+}
+
+.edit-profile-page .edit-btn-primary:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   PROFILE PHOTO COMING SOON CARD
+   ========================================================= */
+
+.edit-profile-page .edit-card-soon {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--ep-lavender);
+    border: 1px dashed rgba(124, 105, 245, 0.45);
+}
+
+.edit-profile-page .edit-card-soon:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(30, 31, 43, 0.08);
+}
+
+.edit-profile-page .edit-soon-avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--ep-dark);
+    color: var(--ep-lime);
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    animation: epFloat 4.5s ease-in-out infinite;
+}
+
+.edit-profile-page .edit-soon-text h2 {
+    margin: 0 0 4px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ep-dark);
+}
+
+.edit-profile-page .edit-soon-text p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #4A4C5C;
+}
+
+.edit-profile-page .edit-soon-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: var(--ep-dark);
+    color: var(--ep-lime);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   FOCUS & ANIMATIONS
+   ========================================================= */
+
+.edit-profile-page a:focus-visible,
+.edit-profile-page button:focus-visible,
+.edit-profile-page input:focus-visible {
+    outline: 2px solid var(--ep-purple);
+    outline-offset: 2px;
+}
+
+@keyframes epFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes epDotBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+@keyframes epAvatarGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 246, 0.45); }
+    50%      { box-shadow: 0 0 0 8px rgba(139, 124, 246, 0); }
+}
+
+@keyframes epFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+@keyframes epShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+}
+
+/* =========================================================
+   RESPONSIVE & REDUCED MOTION
+   ========================================================= */
+
+@media (max-width: 640px) {
+    .edit-profile-page .edit-card {
+        padding: 22px 18px;
+    }
+
+    .edit-profile-page .edit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .edit-profile-page .edit-actions {
+        flex-direction: column-reverse;
+    }
+
+    .edit-profile-page .edit-btn {
+        width: 100%;
+    }
+
+    .edit-profile-page .edit-card-soon {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .edit-profile-page .edit-soon-badge {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .edit-profile-page *,
+    .edit-profile-page *::before,
+    .edit-profile-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

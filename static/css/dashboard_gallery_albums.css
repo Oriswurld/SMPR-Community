@@ -1,0 +1,205 @@
+/* =========================================================
+   SMPR - Dashboard > Albums (templates/dashboard/gallery/albums.html)
+   File: static/css/dashboard_gallery_albums.css
+   Scoped to .alb-page so the rest of the dashboard is untouched.
+   ========================================================= */
+
+   .alb-page {
+    --ab-ink: #1E1F2B;
+    --ab-lime: #D4FF4F;
+    --ab-purple: #7C69F5;
+    --ab-soft: #8B7CF6;
+    --ab-wash: #F4F2FB;
+    --ab-muted: #6B6D7C;
+    --ab-line: rgba(30, 31, 43, 0.09);
+    --ab-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Top bar ---------- */
+
+.alb-page .admin-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-bottom: 24px;
+}
+.alb-page .admin-kicker { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--ab-muted); }
+.alb-page .admin-topbar h1 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(32px, 5vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--ab-ink);
+}
+.alb-page .admin-topbar h1 span { color: var(--ab-soft); }
+.alb-page .admin-topbar-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Buttons ---------- */
+
+.alb-page .ah-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border: 1.5px solid rgba(30, 31, 43, 0.16);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    background: #fff;
+    color: var(--ab-ink);
+    transition: transform 0.25s var(--ab-ease), background 0.2s ease, color 0.2s ease,
+                border-color 0.2s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+}
+.alb-page .ah-btn:hover { transform: translateY(-2px); border-color: var(--ab-ink); }
+.alb-page .ah-btn:active { transform: scale(0.97); }
+.alb-page .ah-btn:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+.alb-page .ah-btn.primary { background: var(--ab-ink); border-color: var(--ab-ink); color: var(--ab-lime); }
+.alb-page .ah-btn.primary:hover { box-shadow: 0 14px 28px -10px rgba(30, 31, 43, 0.55); }
+.alb-page .ah-btn.danger { color: #B42318; border-color: rgba(180, 35, 24, 0.25); }
+.alb-page .ah-btn.danger:hover { background: #B42318; border-color: #B42318; color: #fff; }
+.alb-page .ah-btn.sm { padding: 9px 15px; font-size: 13px; }
+.alb-page .ah-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; pointer-events: none; }
+
+
+/* ---------- Album grid ---------- */
+
+.alb-page .alb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 22px;
+}
+
+.alb-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 26px;
+    background: #fff;
+    border: 1px solid var(--ab-line);
+    box-shadow: 0 24px 48px -34px rgba(30, 31, 43, 0.35);
+    transition: transform 0.4s var(--ab-ease), box-shadow 0.4s var(--ab-ease);
+    animation: abIn 0.6s var(--ab-ease) both;
+    animation-delay: calc(min(var(--i, 0), 10) * 60ms);
+}
+.alb-card:hover { transform: translateY(-5px); box-shadow: 0 34px 56px -32px rgba(30, 31, 43, 0.5); }
+
+@keyframes abIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.alb-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--ab-soft), var(--ab-lime));
+}
+
+.alb-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ab-ease);
+}
+.alb-card:hover .alb-cover img { transform: scale(1.06); }
+
+.alb-cover-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-size: 40px;
+    color: rgba(30, 31, 43, 0.45);
+}
+.alb-cover-empty small { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: rgba(30, 31, 43, 0.6); }
+
+.alb-count {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--ab-ink);
+    color: var(--ab-lime);
+}
+
+.alb-body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 20px 22px 22px; }
+
+.alb-title {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: var(--ab-ink);
+    overflow-wrap: anywhere;
+}
+
+.alb-desc {
+    margin: -6px 0 0;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ab-muted);
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.alb-actions { display: flex; gap: 8px; margin-top: auto; }
+.alb-actions .ah-btn:first-child { flex: 1; }
+
+/* ---------- Empty state ---------- */
+
+.alb-page .ah-empty { padding: 60px 20px; text-align: center; }
+.alb-page .ah-empty-icon {
+    display: grid;
+    place-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 18px;
+    border-radius: 20px;
+    font-size: 28px;
+    color: var(--ab-ink);
+    background: var(--ab-lime);
+    animation: glFloat 3.6s ease-in-out infinite;
+}
+@keyframes glFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50%      { transform: translateY(-6px) rotate(4deg); }
+}
+.alb-page .ah-empty h3 { margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: var(--ab-ink); }
+.alb-page .ah-empty p { margin: 0 0 22px; color: var(--ab-muted); }
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+    .alb-page .alb-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .alb-page .admin-topbar-actions .ah-btn { flex: 1 1 auto; }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .alb-page *, .alb-page *::before, .alb-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

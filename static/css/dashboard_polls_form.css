@@ -1,0 +1,405 @@
+/* =========================================================
+   SMPR - Dashboard > Create / edit poll (templates/dashboard/polls/forms.html)
+   File: static/css/dashboard_polls_form.css
+   Scoped to .pf-page so the rest of the dashboard is untouched.
+   ========================================================= */
+
+   .pf-page {
+    --pf-ink: #1E1F2B;
+    --pf-lime: #D4FF4F;
+    --pf-purple: #7C69F5;
+    --pf-soft: #8B7CF6;
+    --pf-wash: #F4F2FB;
+    --pf-muted: #6B6D7C;
+    --pf-danger: #B42318;
+    --pf-line: rgba(30, 31, 43, 0.1);
+    --pf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    max-width: 780px;
+}
+
+/* ---------- Top bar ---------- */
+
+.pf-page .admin-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-bottom: 26px;
+    animation: pfRise 0.6s var(--pf-ease) both;
+}
+
+.pf-page .admin-kicker { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--pf-muted); }
+
+.pf-page .admin-topbar h1 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(30px, 4.6vw, 44px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    color: var(--pf-ink);
+}
+.pf-page .admin-topbar h1 span { color: var(--pf-soft); }
+
+@keyframes pfRise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Buttons ---------- */
+
+.pf-page .ah-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border: 1.5px solid rgba(30, 31, 43, 0.16);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    background: #fff;
+    color: var(--pf-ink);
+    transition: transform 0.25s var(--pf-ease), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.pf-page .ah-btn:hover { transform: translateY(-2px); border-color: var(--pf-ink); }
+.pf-page .ah-btn:active { transform: scale(0.97); }
+.pf-page .ah-btn:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+.pf-page .ah-btn.sm { padding: 9px 16px; font-size: 13px; }
+
+/* ---------- The form card ---------- */
+
+.poll-form-card {
+    max-width: none;
+    padding: 32px;
+    border-radius: 26px;
+    background: #fff;
+    border: 1px solid var(--pf-line);
+    box-shadow: 0 24px 48px -32px rgba(30, 31, 43, 0.3);
+    animation: pfRise 0.6s var(--pf-ease) 0.06s both;
+}
+
+/* section headings: a numbered step, because the form really is in steps */
+.pf-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 20px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--pf-ink);
+}
+.pf-section-title:not(:first-of-type) { margin-top: 38px; }
+
+.pf-step {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--pf-ink);
+    color: var(--pf-lime);
+}
+
+/* ---------- Fields ---------- */
+
+.pf-field { margin-bottom: 22px; }
+.pf-field[data-narrow] { max-width: 320px; }
+
+.pf-field label.pf-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pf-ink);
+}
+
+.pf-optional { font-weight: 400; color: var(--pf-muted); }
+
+.pf-field input[type="text"],
+.pf-field input[type="datetime-local"],
+.pf-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    font: inherit;
+    font-size: 15px;
+    color: var(--pf-ink);
+    background: var(--pf-wash);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pf-field textarea { min-height: 104px; resize: vertical; line-height: 1.5; }
+
+.pf-field input::placeholder,
+.pf-field textarea::placeholder { color: #9A9BAA; }
+
+.pf-field input:hover,
+.pf-field textarea:hover { border-color: rgba(124, 105, 245, 0.35); }
+
+.pf-field input:focus,
+.pf-field textarea:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--pf-soft);
+    box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.2);
+}
+
+.pf-field-error {
+    margin-top: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pf-danger);
+    animation: pfShake 0.4s ease;
+}
+
+@keyframes pfShake {
+    0%, 100% { transform: none; }
+    25%      { transform: translateX(-4px); }
+    75%      { transform: translateX(4px); }
+}
+
+.pf-errors {
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #FDE7E3;
+    border: 1px solid #F8B4A8;
+    color: #A22714;
+    animation: pfShake 0.4s ease;
+}
+.pf-errors ul { margin: 0; padding-left: 18px; }
+
+/* ---------- Switches ---------- */
+
+.pf-toggles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin: 0 0 6px;
+}
+
+.pf-toggle-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 18px;
+    cursor: pointer;
+    background: var(--pf-wash);
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.25s var(--pf-ease), box-shadow 0.25s ease;
+}
+
+.pf-toggle-card:hover { transform: translateY(-2px); border-color: rgba(124, 105, 245, 0.4); }
+
+.pf-toggle-card:has(input:checked) {
+    background: #fff;
+    border-color: var(--pf-purple);
+    box-shadow: 0 14px 28px -18px rgba(124, 105, 245, 0.55);
+}
+
+.pf-toggle-card:has(input:focus-visible) { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+
+/* the checkbox becomes a switch and sits above the text */
+.pf-toggle-card input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 46px;
+    height: 26px;
+    margin: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    background: rgba(30, 31, 43, 0.22);
+    transition: background 0.25s ease;
+}
+
+.pf-toggle-card input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(30, 31, 43, 0.25);
+    transition: transform 0.3s var(--pf-ease), background 0.2s ease;
+}
+
+.pf-toggle-card input[type="checkbox"]:checked { background: var(--pf-ink); }
+.pf-toggle-card input[type="checkbox"]:checked::before { transform: translateX(20px); background: var(--pf-lime); }
+
+.pf-toggle-card strong { display: block; margin-bottom: 4px; font-size: 15px; color: var(--pf-ink); }
+.pf-toggle-card small { display: block; font-size: 13px; line-height: 1.5; color: var(--pf-muted); }
+
+/* ---------- Ballot options ---------- */
+
+.pf-options-box {
+    margin-top: 38px;
+    padding: 24px;
+    border-radius: 22px;
+    background: var(--pf-wash);
+}
+
+.pf-options-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.pf-options-head h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--pf-ink);
+}
+
+.pf-options-hint { margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: var(--pf-muted); }
+.pf-options-hint b { color: var(--pf-ink); }
+
+.pf-option-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    animation: pfRise 0.45s var(--pf-ease) both;
+    transition: opacity 0.25s ease;
+}
+
+.pf-option-num {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--pf-ink);
+    color: var(--pf-lime);
+}
+
+.pf-option-row input[type="text"] {
+    flex: 1 1 200px;
+    min-width: 0;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    font: inherit;
+    font-size: 15px;
+    color: var(--pf-ink);
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, text-decoration-color 0.2s ease;
+}
+.pf-option-row input[type="text"]:focus {
+    outline: none;
+    border-color: var(--pf-soft);
+    box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.2);
+}
+
+.pf-delete-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--pf-danger);
+    background: #fff;
+    border: 1.5px solid rgba(180, 35, 24, 0.2);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.pf-delete-label:hover { border-color: var(--pf-danger); }
+.pf-delete-label:has(input:checked) { background: var(--pf-danger); border-color: var(--pf-danger); color: #fff; }
+.pf-delete-label input { width: 16px; height: 16px; margin: 0; accent-color: var(--pf-danger); cursor: pointer; }
+
+/* an option marked for removal fades and gets struck through */
+.pf-option-row:has(.pf-delete-label input:checked) { opacity: 0.55; }
+.pf-option-row:has(.pf-delete-label input:checked) input[type="text"] { text-decoration: line-through; }
+
+.pf-option-row .pf-field-error { flex-basis: 100%; margin: -2px 0 0 44px; }
+
+/* ---------- Action bar (stays in view while you scroll) ---------- */
+
+.pf-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 34px -32px -32px;
+    padding: 18px 32px;
+    border-radius: 0 0 26px 26px;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--pf-line);
+}
+
+.pf-save-btn {
+    padding: 14px 30px;
+    border: 0;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--pf-ink);
+    color: var(--pf-lime);
+    transition: transform 0.25s var(--pf-ease), box-shadow 0.25s ease;
+}
+.pf-save-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(30, 31, 43, 0.6); }
+.pf-save-btn:active { transform: scale(0.97); }
+.pf-save-btn:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 3px; }
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+    .poll-form-card { padding: 22px 18px; border-radius: 22px; }
+    .pf-actions { margin: 28px -18px -22px; padding: 14px 18px; border-radius: 0 0 22px 22px; }
+    .pf-actions .pf-save-btn, .pf-actions .ah-btn { flex: 1; }
+    .pf-options-box { padding: 18px; }
+    .pf-page .admin-topbar .admin-topbar-actions { width: 100%; }
+    .pf-page .admin-topbar .ah-btn { width: 100%; }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .pf-page *, .pf-page *::before, .pf-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

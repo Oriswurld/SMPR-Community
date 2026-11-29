@@ -1,0 +1,135 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Events{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_events.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-events-page">
+
+    <!-- TOPBAR -->
+    <header class="admin-topbar">
+        <div>
+            <span class="admin-kicker">EXPERIENCES & CALENDAR</span>
+            <h1>Events<span>.</span></h1>
+        </div>
+        <div class="admin-topbar-actions">
+            {% if page_obj %}
+                <span class="ah-badge dark">{{ page_obj.paginator.count }} EVENT{{ page_obj.paginator.count|pluralize|upper }}</span>
+            {% endif %}
+            <a class="ah-btn primary" href="{% url 'dashboard:event_create' %}">+ Create Event</a>
+        </div>
+    </header>
+
+    <!-- HERO BANNER -->
+    <section class="admin-hero-banner">
+        <div>
+            <span class="hero-eyebrow">CALENDAR MANAGEMENT</span>
+            <h2>Curate the <span>vibe.</span></h2>
+            <p>Schedule cinema nights, hangouts, and game sessions. Toggle drafts live when you're ready to announce.</p>
+        </div>
+        <div class="ae-hero-orb" aria-hidden="true">▦</div>
+    </section>
+
+    <!-- FILTER PILLS & SEARCH -->
+    <div class="admin-filter-bar">
+        <div class="admin-pill-group">
+            <a href="{% url 'dashboard:event_list' %}{% if request.GET.q %}?q={{ request.GET.q|urlencode }}{% endif %}"
+               class="admin-pill-link {% if not request.GET.filter %}active{% endif %}">
+                All Events
+            </a>
+            <a href="?filter=upcoming{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="admin-pill-link {% if request.GET.filter == 'upcoming' %}active{% endif %}">
+                Upcoming
+            </a>
+            <a href="?filter=past{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="admin-pill-link {% if request.GET.filter == 'past' %}active{% endif %}">
+                Past
+            </a>
+            <a href="?filter=draft{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}"
+               class="admin-pill-link {% if request.GET.filter == 'draft' %}active{% endif %}">
+                Unpublished Drafts
+            </a>
+        </div>
+
+        <form class="admin-search-form" method="get">
+            {% if request.GET.filter %}
+                <input type="hidden" name="filter" value="{{ request.GET.filter }}">
+            {% endif %}
+            <input name="q" value="{{ request.GET.q }}" placeholder="Search title or location…">
+            <button class="ah-btn primary" type="submit">Search</button>
+        </form>
+    </div>
+
+    <!-- EVENTS GRID -->
+    {% if events %}
+    <div class="ah-events-grid">
+        {% for e in events %}
+        <article class="ah-event-card {% if not e.is_published %}is-draft{% endif %}">
+            {% if e.cover_image %}
+                <div style="margin:-24px -24px 4px; height:150px; overflow:hidden; border-radius:23px 23px 0 0; background:#1E1F2B;">
+                    <img src="{{ e.cover_image.url }}" alt="{{ e.title }}" style="width:100%; height:100%; object-fit:cover;">
+                </div>
+            {% endif %}
+            <div class="ah-event-top">
+                <div class="ah-event-date">
+                    <strong>{{ e.start_at|date:"d" }}</strong>
+                    <span>{{ e.start_at|date:"M" }}</span>
+                </div>
+
+                <div class="ae-card-body">
+                    <div class="ae-card-meta-top">
+                        {% if e.is_published %}
+                            <span class="ah-badge ok">● Published</span>
+                        {% else %}
+                            <span class="ah-badge warn">● Draft</span>
+                        {% endif %}
+                        <span class="ae-event-time">{{ e.start_at|date:"H:i" }}</span>
+                    </div>
+
+                    <h3 class="ae-event-title">{{ e.title }}</h3>
+                    <p class="ae-event-location">📍 {{ e.location|default:"Location TBA" }}</p>
+                    <p class="ae-event-location">{{ e.price_display }}{% if e.capacity %} · {{ e.registered_count }}/{{ e.capacity }} spots{% endif %}</p>
+                    <p class="ae-event-desc">{{ e.description|truncatechars:110 }}</p>
+                </div>
+            </div>
+
+            <div class="ah-event-footer">
+                <form method="post" action="{% url 'dashboard:event_publish' e.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="ah-btn sm {% if not e.is_published %}lime{% endif %}">
+                        {% if e.is_published %}Unpublish{% else %}Publish Live{% endif %}
+                    </button>
+                </form>
+
+                <div class="ae-footer-btns">
+                    <a class="ah-btn sm" href="{% url 'dashboard:event_update' e.pk %}">Edit</a>
+                    <a class="ah-btn sm" href="{% url 'dashboard:event_attendees' e.pk %}">Attendees ({{ e.registered_count }})</a>
+
+
+                    <a class="ah-btn sm danger"
+                       href="{% url 'dashboard:event_delete' e.pk %}"
+                       data-confirm="Delete '{{ e.title }}'? This will permanently remove the event from the calendar.">
+                        Delete
+                    </a>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="ah-empty">
+        <div class="ah-empty-icon">▦</div>
+        <h3>No events found.</h3>
+        <p>Create your first SMPR event to get things on the calendar.</p>
+        <a class="ah-btn primary" href="{% url 'dashboard:event_create' %}">+ Create Event</a>
+    </div>
+    {% endif %}
+
+    {% include 'dashboard/pagination.html' %}
+
+</div>
+{% endblock %}

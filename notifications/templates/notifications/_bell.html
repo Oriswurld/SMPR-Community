@@ -1,0 +1,29 @@
+{# The bell. Replace the old <div class="sidebar-notification"> block in dashboard_base.html with:  {% include 'notifications/_bell.html' %} #}
+{% load static %}
+<div class="nt-wrap" id="ntWrap"
+     data-feed="{% url 'notifications:feed' %}"
+     data-read-all="{% url 'notifications:read_all' %}"
+     data-csrf="{{ csrf_token }}">
+    <button type="button" class="nt-bell" id="ntBell" aria-haspopup="true" aria-expanded="false" aria-controls="ntPanel"
+            aria-label="Notifications{% if unread_notifications %}, {{ unread_notifications }} unread{% endif %}">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9Z"/><path d="M10 19a2 2 0 0 0 4 0"/>
+        </svg>
+        <span class="nt-badge" id="ntBadge" {% if not unread_notifications %}hidden{% endif %}>{% if unread_notifications > 9 %}9+{% else %}{{ unread_notifications }}{% endif %}</span>
+    </button>
+
+    <div class="nt-panel" id="ntPanel" role="dialog" aria-label="Notifications" aria-hidden="true">
+        <header class="nt-head">
+            <h2>Notifications</h2>
+            <button type="button" class="nt-link" id="ntReadAll">Mark all as read</button>
+        </header>
+        <div class="nt-list" id="ntList" aria-live="polite">
+            <p class="nt-state">Loading&hellip;</p>
+        </div>
+        <footer class="nt-foot">
+            <a href="{% url 'notifications:list' %}">See all notifications</a>
+        </footer>
+    </div>
+</div>
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+<script src="{% static 'js/notifications.js' %}" defer></script>

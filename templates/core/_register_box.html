@@ -1,0 +1,39 @@
+{% comment %}
+  Registration box for one event. Include it on the member events page / event card:
+      {% include 'events/_register_box.html' with event=event %}
+  Needs {% load static %} in the page (the stylesheet link is added here once per include).
+{% endcomment %}
+{% load static event_extras %}
+{% my_registration event request.user as reg %}
+<link rel="stylesheet" href="{% static 'css/event_register.css' %}">
+<div class="er">
+{% if reg and reg.is_active %}
+    <div class="er-state {{ reg.status }}">
+        <span class="er-badge">
+            {% if reg.status == 'paid' %}✓ Paid{% elif reg.status == 'pending' %}Payment pending{% elif reg.status == 'waived' %}✓ Spot confirmed{% else %}✓ Registered{% endif %}
+        </span>
+        {% if reg.status == 'pending' %}
+            <p class="er-owe">Please pay <b>{{ event.price_display }}</b> to confirm your spot.</p>
+            {% if event.payment_instructions %}<p class="er-how">{{ event.payment_instructions|linebreaksbr }}</p>{% endif %}
+        {% endif %}
+        {% if reg.can_member_cancel %}
+        <form method="post" action="{% url 'event_cancel' event.pk %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="er-link">Cancel registration</button>
+        </form>
+        {% endif %}
+    </div>
+{% elif event.registration_open %}
+    {% if event.spots_left == 0 %}
+        <span class="er-closed">Event full</span>
+    {% else %}
+    <form method="post" action="{% url 'event_register' event.pk %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="er-btn">Register <span>· {{ event.price_display }}</span></button>
+        {% if event.spots_left is not None %}<small class="er-left">{{ event.spots_left }} spot{{ event.spots_left|pluralize }} left</small>{% endif %}
+    </form>
+    {% endif %}
+{% elif event.is_upcoming %}
+    <span class="er-closed">Registration closed</span>
+{% endif %}
+</div>

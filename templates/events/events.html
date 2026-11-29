@@ -1,0 +1,148 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Events | SMPR Community{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/events.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- EVENTS HERO -->
+<section class="events-hero">
+    <div class="events-hero-content">
+        <span class="section-label">THE SMPR EXPERIENCE</span>
+        <h1>GOOD TIMES.<br><span>GREAT PEOPLE.</span></h1>
+        <p>
+            From cinema outings to spontaneous hangouts,
+            there's always something happening with SMPR.
+        </p>
+        <a href="#upcoming-events" class="events-hero-btn">
+            Explore events <span>↗</span>
+        </a>
+    </div>
+
+    <div class="events-hero-visual">
+        <!-- Event image placeholder -->
+        <div class="events-hero-image">
+            <span>SMPR EVENT PHOTO</span>
+        </div>
+        <div class="events-hero-sticker">GOOD<br>ENERGY ✳</div>
+    </div>
+</section>
+
+<!-- FEATURED EVENT -->
+<section class="featured-event-section">
+    <div class="section-heading">
+        <span class="section-label">DON'T MISS OUT</span>
+        <h2>UP NEXT <span>↗</span></h2>
+    </div>
+
+    <div class="featured-event-card">
+        <div class="featured-event-image">
+            <img src="{% static 'images/dinner.jpg' %}" alt="SMPR Dinner and Award Night">
+        </div>
+    
+        <div class="featured-event-content">
+            <span class="event-tag">FEATURED EVENT</span>
+            <h3>SMPR Dinner and Award Night.</h3>
+            <p>
+                An unforgettable evening of celebration, recognition, and connection.
+                Join us as we celebrate achievements, honour outstanding individuals, and create lasting memories at the SMPR Dinner and Award Night..
+            </p>
+    
+            <div class="event-meta">
+                <span>📅 Coming soon</span>
+                <span>📍 Location TBA</span>
+            </div>
+    
+            <a href="#upcoming-events" class="event-link">
+                Discover events <span>↗</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- UPCOMING EVENTS -->
+<section class="upcoming-events-section" id="upcoming-events">
+    <div class="section-heading">
+        <span class="section-label">MAKE PLANS WITH US</span>
+        <h2>WHAT'S <span>HAPPENING?</span></h2>
+        <p>Good people, great activities, unforgettable moments.</p>
+    </div>
+
+    <div class="events-grid">
+
+        <article class="event-card">
+            <div class="event-card-image">
+                <img src="{% static 'images/Cinema.jpg' %}" alt="Movie Night">
+                <span class="event-category">CINEMA</span>
+            </div>
+            <div class="event-card-content">
+                <span class="event-date">DATE TBA</span>
+                <h3>Movie Night</h3>
+                <p>Big screens, good company and all the movie vibes.</p>
+                <a href="{% url 'auth' %}" class="event-link">Event details <span>↗</span></a>
+            </div>
+        </article>
+
+        <article class="event-card">
+            <div class="event-card-image">
+                <img src="{% static 'images/CmHangout.jpg' %}" alt="Community Hangout">
+                <span class="event-category">HANGOUT</span>
+            </div>
+            <div class="event-card-content">
+                <span class="event-date">DATE TBA</span>
+                <h3>Community Hangout</h3>
+                <p>Meet new people, catch up and just enjoy the moment.</p>
+                <a href="{% url 'auth' %}" class="event-link">Event details <span>↗</span></a>
+            </div>
+        </article>
+
+        <article class="event-card">
+            <div class="event-card-image">
+                <img src="{% static 'images/Games.jpg' %}" alt="Games Day">
+                <span class="event-category">GAMES</span>
+            </div>
+            <div class="event-card-content">
+                <span class="event-date">DATE TBA</span>
+                <h3>Games Day</h3>
+                <p>Friendly competition, laughter and plenty of energy.</p>
+                <a href="{% url 'auth' %}" class="event-link">Event details <span>↗</span></a>
+            </div>
+        </article>
+
+    </div>
+</section>
+
+<!-- PAST EVENTS -->
+<section class="past-events-section">
+    <div class="past-events-content">
+        <span class="section-label">THE MEMORIES</span>
+        <h2>WE'VE BEEN<br><span>OUTSIDE.</span></h2>
+        <p>
+            Every outing leaves us with stories worth telling.
+            Here's to the moments we've shared and many more ahead.
+        </p>
+        <a href="{% url 'gallery' %}" class="event-link">
+            Explore our gallery <span>↗</span>
+        </a>
+    </div>
+
+    <div class="past-events-visual">
+        <span>PAST EVENT PHOTOS</span>
+    </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="events-final-cta">
+    <span class="section-label">YOUR PEOPLE ARE HERE</span>
+    <h2>DON'T JUST<br><span>HEAR ABOUT IT.</span></h2>
+    <a href="{% url 'auth' %}" class="events-cta-btn">
+        Be part of SMPR <span>↗</span>
+    </a>
+</section>
+
+{% endblock %}

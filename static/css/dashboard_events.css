@@ -1,0 +1,1375 @@
+/* DASHBOARD EVENTS */
+
+.dashboard-events-intro {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    overflow: hidden;
+    background: #171923;
+    color: #f5f3ed;
+    border-radius: 22px;
+    padding: 35px;
+    margin-bottom: 32px;
+}
+
+.events-kicker {
+    color: #d8ff65;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.dashboard-events-intro h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.15;
+    margin: 14px 0;
+}
+
+.dashboard-events-intro h2 span {
+    color: #d8ff65;
+}
+
+.dashboard-events-intro p {
+    color: #b7b7c3;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 430px;
+}
+
+.events-intro-decoration {
+    font-size: 110px;
+    color: #7968f5;
+    transform: rotate(-15deg);
+    animation: dashboard-event-float 4s ease-in-out infinite;
+}
+
+.dashboard-events-section {
+    margin-bottom: 40px;
+}
+
+.dashboard-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.dashboard-page-heading h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 23px;
+    margin-top: 7px;
+    color: #171923;
+}
+
+.events-count {
+    font-size: 11px;
+    font-weight: 700;
+    background: #e9e5ff;
+    color: #7968f5;
+    padding: 9px 13px;
+    border-radius: 30px;
+}
+
+.dashboard-events-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 22px;
+}
+
+.event-filter {
+    border: 1px solid #e6e4ec;
+    background: #fff;
+    color: #555565;
+    border-radius: 30px;
+    padding: 10px 17px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.event-filter:hover {
+    border-color: #7968f5;
+    color: #7968f5;
+    transform: translateY(-2px);
+}
+
+.event-filter.active {
+    background: #7968f5;
+    color: #fff;
+    border-color: #7968f5;
+}
+
+.dashboard-events-empty {
+    text-align: center;
+    padding: 55px 25px;
+    background: #fff;
+    border: 1px dashed #d9d6e5;
+    border-radius: 18px;
+}
+
+.events-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 18px;
+    background: #eeebff;
+    color: #7968f5;
+    border-radius: 16px;
+    font-size: 25px;
+}
+
+.dashboard-events-empty h3 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 18px;
+    color: #171923;
+    margin-bottom: 10px;
+}
+
+.dashboard-events-empty p {
+    font-size: 13px;
+    color: #777786;
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto 18px;
+}
+
+.dashboard-events-link {
+    color: #7968f5;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.dashboard-events-link:hover {
+    color: #5140d6;
+}
+
+.dashboard-events-past-empty {
+    background: #eae8e2;
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    color: #777786;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.dashboard-events-cta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+    border-radius: 20px;
+    background: #d8ff65;
+    color: #171923;
+}
+
+.dashboard-events-cta span {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.dashboard-events-cta h2 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 25px;
+    margin-top: 10px;
+    line-height: 1.2;
+}
+
+.dashboard-events-cta a {
+    display: inline-block;
+    background: #171923;
+    color: #fff;
+    text-decoration: none;
+    padding: 13px 18px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.dashboard-events-cta a:hover {
+    background: #7968f5;
+    transform: translateY(-3px);
+}
+
+@keyframes dashboard-event-float {
+    0%, 100% {
+        transform: rotate(-15deg) translateY(0);
+    }
+    50% {
+        transform: rotate(-5deg) translateY(-10px);
+    }
+}
+
+@media (max-width: 768px) {
+    .dashboard-events-intro {
+        padding: 25px;
+    }
+
+    .events-intro-decoration {
+        font-size: 65px;
+    }
+
+    .dashboard-events-cta {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    .events-intro-decoration {
+        display: none;
+    }
+
+    .dashboard-events-intro h2 {
+        font-size: 27px;
+    }
+
+    .dashboard-page-heading h2 {
+        font-size: 20px;
+    }
+
+    .dashboard-events-empty {
+        padding: 40px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .events-intro-decoration {
+        animation: none;
+    }
+
+    .event-filter,
+    .dashboard-events-cta a {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   SMPR - Dashboard Events
+   File: static/css/dashboard_events.css
+   (matches the <link> in dashboard_events.html)
+   ========================================================= */
+
+.dashboard-topbar,
+.dashboard-events-intro,
+.dashboard-events-section,
+.dashboard-events-cta {
+    --ev-bg: #F5F3EE;
+    --ev-card: #FFFFFF;
+    --ev-dark: #1E1F2B;
+    --ev-text: #2A2C3A;
+    --ev-text-light: #F5F3EE;
+    --ev-muted: #8A8A9A;
+    --ev-muted-light: #A0A0B0;
+    --ev-purple: #8B7CF6;
+    --ev-purple-deep: #7C69F5;
+    --ev-lime: #D4FF4F;
+    --ev-lavender: #ECEAF2;
+    --ev-line: rgba(30, 31, 43, 0.08);
+
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.dashboard-topbar button,
+.dashboard-events-section button {
+    font-family: inherit;
+}
+
+/* =========================================================
+   TOP BAR
+   ========================================================= */
+
+.dashboard-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dashboard-topbar .dashboard-date {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ev-purple-deep);
+}
+
+.dashboard-topbar h1 {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ev-dark);
+}
+
+.dashboard-topbar h1 span {
+    display: inline-block;
+    color: var(--ev-purple);
+}
+
+.dashboard-topbar .dashboard-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dashboard-topbar .back-to-site {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    color: var(--ev-dark);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.dashboard-topbar .back-to-site:hover {
+    background: var(--ev-dark);
+    border-color: var(--ev-dark);
+    color: var(--ev-lime);
+    transform: translateX(-3px);
+}
+
+.dashboard-topbar .topbar-avatar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ev-purple);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 700;
+    animation: evAvatarGlow 2.8s ease-out infinite;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dashboard-topbar .topbar-avatar:hover {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+/* =========================================================
+   INTRO (dark)
+   ========================================================= */
+
+.dashboard-events-intro {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 38px 40px;
+    margin-bottom: 40px;
+    background: var(--ev-dark);
+    border-radius: 28px;
+}
+
+.dashboard-events-intro > div:first-child {
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-events-intro .events-kicker {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ev-lime);
+}
+
+.dashboard-events-intro h2 {
+    margin: 0 0 14px;
+    font-size: clamp(28px, 3.8vw, 42px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--ev-text-light);
+}
+
+.dashboard-events-intro h2 span {
+    color: #A598FF;
+}
+
+.dashboard-events-intro p {
+    max-width: 440px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ev-muted-light);
+}
+
+/* Big spinning star with a dashed ring */
+.dashboard-events-intro .events-intro-decoration {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    font-size: 78px;
+    line-height: 1;
+    color: var(--ev-lime);
+    text-shadow: 0 0 40px rgba(212, 255, 79, 0.45);
+}
+
+.dashboard-events-intro .events-intro-decoration::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px dashed rgba(212, 255, 79, 0.4);
+    border-radius: 50%;
+    animation: evSpin 24s linear infinite reverse;
+}
+
+.dashboard-events-intro .events-intro-decoration::after {
+    content: "";
+    position: absolute;
+    inset: 22px;
+    border: 1px solid rgba(139, 124, 246, 0.35);
+    border-radius: 50%;
+    animation: evPulseRing 3.2s ease-in-out infinite;
+}
+
+/* =========================================================
+   SECTIONS
+   ========================================================= */
+
+.dashboard-events-section {
+    margin-bottom: 40px;
+}
+
+.dashboard-events-section .dashboard-page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.dashboard-events-section .section-kicker {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ev-purple-deep);
+}
+
+.dashboard-events-section .dashboard-page-heading h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ev-dark);
+}
+
+.dashboard-events-section .events-count {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ev-dark);
+    color: var(--ev-lime);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+/* Shared pill link (used in the empty state and the past events header) */
+.dashboard-events-section .dashboard-events-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    color: var(--ev-dark);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.dashboard-events-section .dashboard-events-link:hover {
+    background: var(--ev-dark);
+    border-color: var(--ev-dark);
+    color: var(--ev-lime);
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   FILTERS
+   ========================================================= */
+
+.dashboard-events-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.dashboard-events-filters .event-filter {
+    padding: 8px 18px;
+    border: 1px solid rgba(30, 31, 43, 0.14);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ev-dark);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.2s ease;
+}
+
+.dashboard-events-filters .event-filter:hover {
+    background: rgba(30, 31, 43, 0.06);
+}
+
+.dashboard-events-filters .event-filter:active {
+    transform: scale(0.95);
+}
+
+.dashboard-events-filters .event-filter.active {
+    background: var(--ev-dark);
+    border-color: var(--ev-dark);
+    color: var(--ev-lime);
+}
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.dashboard-events-empty {
+    padding: 52px 24px;
+    border: 1px dashed rgba(30, 31, 43, 0.2);
+    border-radius: 24px;
+    text-align: center;
+    transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.dashboard-events-empty:hover {
+    border-color: rgba(139, 124, 246, 0.55);
+    background: rgba(139, 124, 246, 0.04);
+}
+
+.dashboard-events-empty .events-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 18px;
+    border-radius: 18px;
+    background: var(--ev-lavender);
+    color: var(--ev-purple-deep);
+    font-size: 26px;
+    animation: evFloat 4s ease-in-out infinite;
+}
+
+.dashboard-events-empty h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ev-dark);
+}
+
+.dashboard-events-empty p {
+    max-width: 380px;
+    margin: 0 auto 22px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ev-muted);
+}
+
+/* =========================================================
+   PAST EVENTS (empty bar)
+   ========================================================= */
+
+.dashboard-events-past-empty {
+    padding: 30px 24px;
+    border: 1px dashed rgba(30, 31, 43, 0.2);
+    border-radius: 20px;
+    text-align: center;
+    background:
+        linear-gradient(100deg, transparent 30%, rgba(139, 124, 246, 0.07) 50%, transparent 70%)
+        0 0 / 250% 100% no-repeat;
+    animation: evShimmer 5s ease-in-out infinite;
+}
+
+.dashboard-events-past-empty span {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ev-muted);
+}
+
+/* =========================================================
+   CTA (purple)
+   ========================================================= */
+
+.dashboard-events-cta {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 38px 40px;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #5B49D6, #7B68EE);
+    border-radius: 28px;
+}
+
+.dashboard-events-cta > div {
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-events-cta > div > span {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ev-lime);
+}
+
+.dashboard-events-cta h2 {
+    margin: 0;
+    font-size: clamp(24px, 3.2vw, 34px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+}
+
+.dashboard-events-cta > a {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--ev-lime);
+    color: var(--ev-dark);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dashboard-events-cta > a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* Decorative rings behind the CTA */
+.dashboard-events-cta::before,
+.dashboard-events-cta::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.dashboard-events-cta::before {
+    top: -110px;
+    right: 6%;
+    width: 260px;
+    height: 260px;
+    animation: evSpin 40s linear infinite;
+}
+
+.dashboard-events-cta::after {
+    bottom: -140px;
+    right: 26%;
+    width: 300px;
+    height: 300px;
+}
+
+/* =========================================================
+   EVENT CARDS
+   Ready for when your events come from the database.
+   Markup:  .dashboard-events-grid > article.event-card
+              > .event-card-date + .event-card-body
+   ========================================================= */
+
+.dashboard-events-section .dashboard-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.dashboard-events-section .event-card {
+    display: flex;
+    gap: 18px;
+    padding: 22px;
+    background: var(--ev-card);
+    border: 1px solid var(--ev-line);
+    border-radius: 22px;
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+}
+
+.dashboard-events-section .event-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(139, 124, 246, 0.4);
+    box-shadow: 0 16px 36px rgba(30, 31, 43, 0.1);
+}
+
+.dashboard-events-section .event-card[hidden] {
+    display: none;
+}
+
+.dashboard-events-section .event-card-date {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 70px;
+    border-radius: 16px;
+    background: var(--ev-dark);
+    color: var(--ev-lime);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dashboard-events-section .event-card:hover .event-card-date {
+    transform: rotate(-6deg) scale(1.06);
+}
+
+.dashboard-events-section .event-card-date strong {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dashboard-events-section .event-card-date span {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ev-text-light);
+}
+
+.dashboard-events-section .event-card-body {
+    min-width: 0;
+}
+
+.dashboard-events-section .event-card-tag {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ev-lavender);
+    color: var(--ev-purple-deep);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.dashboard-events-section .event-card h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ev-dark);
+}
+
+.dashboard-events-section .event-card-meta {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--ev-muted);
+}
+
+.dashboard-events-section .event-card-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #4A4C5C;
+}
+
+/* =========================================================
+   FOCUS STYLES (keyboard users)
+   ========================================================= */
+
+.dashboard-topbar a:focus-visible,
+.dashboard-events-section a:focus-visible,
+.dashboard-events-section button:focus-visible,
+.dashboard-events-cta a:focus-visible {
+    outline: 2px solid var(--ev-purple);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes evFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes evSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes evFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+}
+
+@keyframes evDotBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+}
+
+@keyframes evSweep {
+    0%        { left: -60%; }
+    35%, 100% { left: 130%; }
+}
+
+@keyframes evPulseRing {
+    0%, 100% { transform: scale(1);    opacity: 0.8; }
+    50%      { transform: scale(1.12); opacity: 0.2; }
+}
+
+@keyframes evShimmer {
+    0%   { background-position: 130% 0; }
+    100% { background-position: -30% 0; }
+}
+
+@keyframes evAvatarGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(139, 124, 246, 0.45); }
+    50%      { box-shadow: 0 0 0 8px rgba(139, 124, 246, 0); }
+}
+
+/* Everything rises in one after another on load */
+.dashboard-topbar,
+.dashboard-events-intro,
+.dashboard-events-section,
+.dashboard-events-cta {
+    animation: evFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dashboard-topbar         { animation-delay: 0.05s; }
+.dashboard-events-intro   { animation-delay: 0.16s; }
+.dashboard-events-section { animation-delay: 0.3s; }
+.dashboard-events-section + .dashboard-events-section { animation-delay: 0.42s; }
+.dashboard-events-cta     { animation-delay: 0.54s; }
+
+/* Title dot bounces */
+.dashboard-topbar h1 span {
+    animation: evDotBounce 2s ease-in-out infinite;
+}
+
+/* Intro: soft light sweep */
+.dashboard-events-intro::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: skewX(-20deg);
+    animation: evSweep 7s ease-in-out 1.5s infinite;
+    pointer-events: none;
+}
+
+/* Star slowly rotates and breathes */
+.dashboard-events-intro .events-intro-decoration {
+    animation: evSpin 30s linear infinite;
+}
+
+/* The star text rotates, so keep the ring decorations steady on top */
+.dashboard-events-intro .events-intro-decoration::before {
+    animation-direction: reverse;
+}
+
+/* Filter buttons pop in */
+.dashboard-events-filters .event-filter {
+    animation: evFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dashboard-events-filters .event-filter:nth-child(1) { animation-delay: 0.45s; }
+.dashboard-events-filters .event-filter:nth-child(2) { animation-delay: 0.52s; }
+.dashboard-events-filters .event-filter:nth-child(3) { animation-delay: 0.59s; }
+.dashboard-events-filters .event-filter:nth-child(4) { animation-delay: 0.66s; }
+
+/* Event cards cascade in (when you add them) */
+.dashboard-events-section .event-card {
+    animation: evFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dashboard-events-section .event-card:nth-child(1) { animation-delay: 0.45s; }
+.dashboard-events-section .event-card:nth-child(2) { animation-delay: 0.53s; }
+.dashboard-events-section .event-card:nth-child(3) { animation-delay: 0.61s; }
+.dashboard-events-section .event-card:nth-child(n+4) { animation-delay: 0.69s; }
+
+/* ---------------------------------------------------------
+   Browsers with scroll-driven animations (Chrome, Edge,
+   Safari 26+): the sections below reveal as you scroll.
+   Uses `translate`, so hover transforms keep working.
+   --------------------------------------------------------- */
+@keyframes evScrollIn {
+    from { opacity: 0; translate: 0 28px; }
+    to   { opacity: 1; translate: 0 0; }
+}
+
+@supports (animation-timeline: view()) {
+
+    .dashboard-events-section + .dashboard-events-section,
+    .dashboard-events-cta {
+        animation: evScrollIn linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 800px) {
+    .dashboard-events-intro {
+        padding: 30px 26px;
+    }
+
+    .dashboard-events-intro .events-intro-decoration {
+        width: 110px;
+        height: 110px;
+        font-size: 56px;
+    }
+
+    .dashboard-events-cta {
+        padding: 30px 26px;
+    }
+}
+
+@media (max-width: 560px) {
+    .dashboard-events-intro .events-intro-decoration {
+        display: none;
+    }
+
+    .dashboard-topbar .dashboard-topbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .dashboard-events-cta > a {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .dashboard-events-section .dashboard-events-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-topbar,
+    .dashboard-topbar *,
+    .dashboard-topbar *::before,
+    .dashboard-topbar *::after,
+    .dashboard-events-intro,
+    .dashboard-events-intro *,
+    .dashboard-events-intro *::before,
+    .dashboard-events-intro *::after,
+    .dashboard-events-section,
+    .dashboard-events-section *,
+    .dashboard-events-section *::before,
+    .dashboard-events-section *::after,
+    .dashboard-events-cta,
+    .dashboard-events-cta *,
+    .dashboard-events-cta *::before,
+    .dashboard-events-cta *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* =========================================================
+   KINETIC MARQUEE + VISUAL POSTER CARDS
+   ========================================================= */
+
+.events-marquee {
+    overflow: hidden;
+    margin: -18px 0 36px;
+    width: 100%;
+    max-width: 100%;
+    padding: 13px 0;
+    border-radius: 999px;
+    background: var(--ev-lime, #D4FF4F);
+    color: var(--ev-dark, #1E1F2B);
+    box-shadow: 0 10px 26px rgba(30, 31, 43, 0.08);
+}
+
+.events-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 34px;
+    animation: evMarqueeScroll 26s linear infinite;
+}
+
+.events-marquee:hover .events-marquee-track {
+    animation-play-state: paused;
+}
+
+.events-marquee-track span {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+}
+
+@keyframes evMarqueeScroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+/* Carousel Heading Controls */
+.ev-heading-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ev-carousel-btns {
+    display: flex;
+    gap: 6px;
+}
+
+.ev-nav-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(30, 31, 43, 0.16);
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #1E1F2B;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+}
+
+.ev-nav-btn:hover {
+    background: #1E1F2B;
+    color: #D4FF4F;
+    transform: scale(1.08);
+}
+
+/* Upcoming Poster Cards (Horizontal Snap Track / Grid) */
+.ev-showcase-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(340px, 420px);
+    gap: 22px;
+    overflow-x: auto;
+    padding: 6px 4px 18px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.ev-showcase-track::-webkit-scrollbar {
+    display: none;
+}
+
+.ev-poster-card {
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid rgba(30, 31, 43, 0.08);
+    border-radius: 26px;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+}
+
+.ev-poster-card[hidden] {
+    display: none;
+}
+
+.ev-poster-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(139, 124, 246, 0.5);
+    box-shadow: 0 24px 48px rgba(30, 31, 43, 0.14);
+}
+
+.ev-poster-media {
+    position: relative;
+    height: 220px;
+    overflow: hidden;
+    background: #1E1F2B;
+}
+
+.ev-poster-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ev-poster-card:hover .ev-poster-media img {
+    transform: scale(1.08);
+}
+
+.ev-poster-fallback {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(139, 124, 246, 0.7), transparent 55%),
+        #1E1F2B;
+    color: #D4FF4F;
+    font-size: 56px;
+}
+
+.ev-floating-date {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 64px;
+    border-radius: 16px;
+    background: rgba(30, 31, 43, 0.92);
+    backdrop-filter: blur(8px);
+    color: #D4FF4F;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ev-poster-card:hover .ev-floating-date {
+    transform: rotate(-6deg) scale(1.08);
+}
+
+.ev-floating-date strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ev-floating-date span {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #F5F3EE;
+}
+
+.ev-countdown-pill {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #D4FF4F;
+    color: #1E1F2B;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.ev-poster-body {
+    padding: 22px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.ev-poster-tags {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.ev-time-chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8A8A9A;
+}
+
+.ev-poster-body h3 {
+    margin: 0 0 8px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1E1F2B;
+}
+
+.ev-location {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #7C69F5;
+}
+
+.ev-desc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #4A4C5C;
+}
+
+/* Past Events Filmstrip Grid */
+.ev-past-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+}
+
+.ev-past-card {
+    overflow: hidden;
+    background: #FFFFFF;
+    border: 1px solid rgba(30, 31, 43, 0.08);
+    border-radius: 22px;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.ev-past-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(30, 31, 43, 0.09);
+}
+
+.ev-past-thumb {
+    position: relative;
+    height: 150px;
+    background: #ECEAF2;
+    overflow: hidden;
+}
+
+.ev-past-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85);
+    transition: transform 0.5s ease, filter 0.4s ease;
+}
+
+.ev-past-card:hover .ev-past-thumb img {
+    transform: scale(1.06);
+    filter: saturate(1.1);
+}
+
+.ev-past-date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #1E1F2B;
+    color: #D4FF4F;
+}
+
+.ev-past-date-box strong {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.ev-past-date-box span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #F5F3EE;
+}
+
+.ev-past-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(30, 31, 43, 0.85);
+    color: #D4FF4F;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+}
+
+.ev-past-body {
+    padding: 18px 20px 20px;
+}
+
+.ev-past-body small {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #8A8A9A;
+}
+
+.ev-past-body h3 {
+    margin: 0 0 6px;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 17px;
+    color: #1E1F2B;
+}
+
+.ev-past-body p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #5A5C6E;
+}
+
+@media (max-width: 560px) {
+    .ev-showcase-track {
+        grid-auto-columns: 86%;
+    }
+}

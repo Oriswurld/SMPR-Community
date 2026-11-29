@@ -1,0 +1,61 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+
+{% block title %}Notifications | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="nt-page">
+    <div class="nt-page-head">
+        <div>
+            <span class="dashboard-eyebrow">YOUR UPDATES</span>
+            <h1>Notifications<span>.</span></h1>
+            <p>Events, polls, new photos and replies to your posts, all in one place.</p>
+        </div>
+        {% if unread_notifications %}
+        <form method="post" action="{% url 'notifications:read_all' %}">
+            {% csrf_token %}
+            <button class="nt-pill" type="submit">Mark all as read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <nav class="nt-tabs" aria-label="Filter notifications">
+        <a href="?" class="{% if not only_unread %}is-active{% endif %}">All</a>
+        <a href="?show=unread" class="{% if only_unread %}is-active{% endif %}">Unread{% if unread_notifications %} <b>{{ unread_notifications }}</b>{% endif %}</a>
+    </nav>
+
+    {% if page_obj.object_list %}
+    <div class="nt-card">
+        {% for n in page_obj %}
+        <a class="nt-item{% if not n.is_read %} is-unread{% endif %}" data-kind="{{ n.kind }}" href="{% url 'notifications:open' n.pk %}" style="--i: {{ forloop.counter0 }}">
+            <span class="nt-ico" aria-hidden="true">{{ n.glyph }}</span>
+            <span class="nt-text">
+                <strong>{{ n.title }}</strong>
+                {% if n.body %}<span>{{ n.body }}</span>{% endif %}
+                <time datetime="{{ n.created_at|date:'c' }}">{{ n.ago }}</time>
+            </span>
+            {% if not n.is_read %}<i class="nt-dot" aria-label="Unread"></i>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="nt-pager">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if only_unread %}&show=unread{% endif %}">&larr; Newer</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if only_unread %}&show=unread{% endif %}">Older &rarr;</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="nt-empty">
+        <i>✳</i>
+        <h3>{% if only_unread %}You're all caught up{% else %}Nothing here yet{% endif %}</h3>
+        <p>{% if only_unread %}No unread notifications right now.{% else %}New events, polls and replies will show up here.{% endif %}</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

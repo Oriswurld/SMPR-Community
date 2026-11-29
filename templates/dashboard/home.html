@@ -1,0 +1,205 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Admin Hub | SMPR{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/dashboard_home_admin.css' %}">
+
+<!-- TOPBAR -->
+<header class="dashboard-topbar">
+    <div>
+        <span class="dashboard-date">SMPR COMMAND CENTER</span>
+        <h1>Admin Hub<span>.</span></h1>
+    </div>
+
+    <div class="dashboard-topbar-right">
+        <a href="{% url 'community' %}" class="back-to-site">
+            Live Community ↗
+        </a>
+
+        <a href="{% url 'profile' %}" class="topbar-avatar" title="Your Profile">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" style="width:100%; height:100%; object-fit:cover; border-radius:inherit;">
+            {% else %}
+                {{ user.first_name|default:user.username|first|upper }}
+            {% endif %}
+        </a>
+    </div>
+</header>
+
+
+<!-- WELCOME BANNER -->
+<section class="dashboard-welcome">
+    <div class="welcome-content">
+        <span class="welcome-label">ADMIN CONTROL · FULL ACCESS</span>
+
+        <h2>
+            Hey, {{ user.first_name|default:user.username }}!<br>
+            <span>Run the vibe.</span>
+        </h2>
+
+        <p>
+            Manage members, drop new events, pin announcements, curate gallery albums,
+            and keep the SMPR community thriving—all from one place.
+        </p>
+
+        <div class="ahm-welcome-actions">
+            <a href="{% url 'dashboard:event_create' %}" class="welcome-button">
+                + Create Event <span>→</span>
+            </a>
+            <a href="{% url 'dashboard:announcement_create' %}" class="welcome-button ahm-light">
+                + New Announcement <span>→</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="welcome-decoration">
+        <span class="welcome-star">✳</span>
+        <span class="welcome-circle"></span>
+        <span class="welcome-smile">:)</span>
+    </div>
+</section>
+
+
+<!-- PRIMARY STAT CARDS (Same 3-column brutalist cards as user dashboard) -->
+<section class="dashboard-stats">
+
+    <a href="{% url 'dashboard:member_list' %}" class="ahm-statlink">
+        <div class="dashboard-stat-card">
+            <div class="stat-card-top">
+                <span>TOTAL MEMBERS</span>
+                <span class="stat-icon purple-icon">✦</span>
+            </div>
+            <h3>{{ total_members }}</h3>
+            <p>{{ admins }} admin{{ admins|pluralize }} · {{ suspended }} suspended</p>
+        </div>
+    </a>
+
+    <a href="{% url 'dashboard:event_list' %}" class="ahm-statlink">
+        <div class="dashboard-stat-card">
+            <div class="stat-card-top">
+                <span>UPCOMING EVENTS</span>
+                <span class="stat-icon lime-icon">▦</span>
+            </div>
+            <h3>{{ upcoming_events }}</h3>
+            <p>{{ drafts }} unpublished draft{{ drafts|pluralize }}</p>
+        </div>
+    </a>
+
+    <a href="{% url 'dashboard:post_list' %}" class="ahm-statlink">
+        <div class="dashboard-stat-card">
+            <div class="stat-card-top">
+                <span>COMMUNITY PULSE</span>
+                <span class="stat-icon coral-icon">♡</span>
+            </div>
+            <h3>{{ posts }} Posts</h3>
+            <p>{{ comments }} comments · {{ active_polls }} active poll{{ active_polls|pluralize }}</p>
+        </div>
+    </a>
+
+</section>
+
+
+<!-- QUICK MANAGEMENT STRIP -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">SHORTCUTS</span>
+            <h2>Quick Actions</h2>
+        </div>
+        <a href="{% url 'dashboard:media_list' %}" class="dashboard-text-link">
+            {{ total_media|default:media }} gallery items →
+        </a>
+    </div>
+
+    <div class="ahm-actions">
+        <a href="{% url 'dashboard:media_upload' %}" class="ahm-btn ahm-btn-primary"><i>＋</i> Upload photos / videos</a>
+        <a href="{% url 'dashboard:poll_create' %}" class="ahm-btn"><i>◈</i> Create poll</a>
+        <a href="{% url 'dashboard:album_create' %}" class="ahm-btn"><i>▧</i> Create album</a>
+        <a href="{% url 'dashboard:member_list' %}?filter=pending" class="ahm-btn"><i>✦</i> Review pending members</a>
+        <a href="{% url 'dashboard:comment_list' %}" class="ahm-btn"><i>◉</i> Moderate comments</a>
+        <span class="ahm-chip"><b>{{ pending_nominations }}</b> pending nomination{{ pending_nominations|pluralize }}</span>
+    </div>
+</section>
+
+
+<!-- NEWEST MEMBERS -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">LATEST SIGNUPS</span>
+            <h2>Newest Members</h2>
+        </div>
+        <a href="{% url 'dashboard:member_list' %}" class="dashboard-text-link">
+            View all members →
+        </a>
+    </div>
+
+    <div class="ahm-card">
+        <table class="ahm-table">
+            <thead>
+                <tr><th>Member</th><th>Email</th><th>Joined</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for u in recent_members %}
+                <tr>
+                    <td data-label="Member">
+                        <a class="ahm-person" href="{% url 'dashboard:member_detail' u.pk %}">
+                            <span class="ahm-avatar">{{ u.first_name|default:u.username|first|upper }}</span>
+                            <span><strong>{{ u.get_full_name|default:u.username }}</strong><small>@{{ u.username }}</small></span>
+                        </a>
+                    </td>
+                    <td data-label="Email">{{ u.email|default:"—" }}</td>
+                    <td data-label="Joined">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td data-label="Status">
+                        {% if not u.is_active %}<span class="ahm-badge is-bad">Suspended</span>
+                        {% elif u.is_superuser %}<span class="ahm-badge is-owner">Superuser</span>
+                        {% elif u.is_staff %}<span class="ahm-badge is-admin">Admin</span>
+                        {% else %}<span class="ahm-badge is-ok">Active</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="ahm-empty"><td colspan="4">No members yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+
+<!-- RECENT ADMIN ACTIVITY -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-kicker">AUDIT TRAIL</span>
+            <h2>Recent Admin Activity</h2>
+        </div>
+        <a href="{% url 'dashboard:logs' %}" class="dashboard-text-link">
+            Full activity log →
+        </a>
+    </div>
+
+    <div class="ahm-card">
+        <table class="ahm-table">
+            <thead>
+                <tr><th>Admin</th><th>Action</th><th>Target</th><th>When</th></tr>
+            </thead>
+            <tbody>
+                {% for l in recent_actions %}
+                <tr>
+                    <td data-label="Admin"><strong>{{ l.admin|default:"System" }}</strong></td>
+                    <td data-label="Action">{{ l.action }}</td>
+                    <td data-label="Target">{{ l.target|default:"—" }}</td>
+                    <td data-label="When"><small>{{ l.created_at|timesince }} ago</small></td>
+                </tr>
+                {% empty %}
+                <tr class="ahm-empty"><td colspan="4">No admin activity recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

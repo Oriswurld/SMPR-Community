@@ -1,0 +1,255 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Activity Log{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-logs-page {
+        --al-dark: #1E1F2B;
+        --al-card: #FFFFFF;
+        --al-text: #2A2C3A;
+        --al-muted: #8A8A9A;
+        --al-purple: #8B7CF6;
+        --al-purple-deep: #7C69F5;
+        --al-lime: #D4FF4F;
+        --al-lavender: #ECEAF2;
+        --al-line: rgba(30, 31, 43, 0.08);
+    }
+
+    .admin-logs-page .al-topbar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+        animation: alFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    .admin-logs-page .al-kicker {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--al-purple-deep);
+    }
+
+    .admin-logs-page .al-topbar h1 {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(30px, 4vw, 44px);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+        color: var(--al-dark);
+    }
+
+    .admin-logs-page .al-topbar h1 span {
+        display: inline-block;
+        color: var(--al-purple);
+        animation: alDotBounce 2s ease-in-out infinite;
+    }
+
+    .admin-logs-page .al-count-pill {
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: var(--al-dark);
+        color: var(--al-lime);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .admin-logs-page .al-card {
+        background: var(--al-card);
+        border: 1px solid var(--al-line);
+        border-radius: 24px;
+        padding: 22px 24px;
+        overflow-x: auto;
+        box-shadow: 0 12px 30px rgba(30, 31, 43, 0.05);
+        animation: alFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+    }
+
+    .admin-logs-page .al-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .admin-logs-page .al-table th {
+        text-align: left;
+        padding: 11px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--al-muted);
+        border-bottom: 1px solid var(--al-line);
+    }
+
+    .admin-logs-page .al-table td {
+        padding: 15px 14px;
+        border-bottom: 1px solid var(--al-line);
+        vertical-align: middle;
+        font-size: 14px;
+        color: var(--al-text);
+        transition: background 0.2s ease;
+    }
+
+    .admin-logs-page .al-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .admin-logs-page .al-table tbody tr:hover td {
+        background: rgba(139, 124, 246, 0.045);
+    }
+
+    .admin-logs-page .al-time {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--al-muted);
+        white-space: nowrap;
+    }
+
+    .admin-logs-page .al-admin-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: var(--al-dark);
+    }
+
+    .admin-logs-page .al-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--al-dark);
+        color: var(--al-lime);
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .admin-logs-page .al-action {
+        font-weight: 500;
+        color: var(--al-dark);
+    }
+
+    .admin-logs-page .al-target-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--al-lavender);
+        color: var(--al-purple-deep);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .admin-logs-page .al-empty {
+        padding: 48px 24px;
+        text-align: center;
+    }
+
+    .admin-logs-page .al-empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 12px;
+        border-radius: 16px;
+        background: var(--al-lavender);
+        color: var(--al-purple-deep);
+        font-size: 22px;
+    }
+
+    .admin-logs-page .al-empty h3 {
+        margin: 0 0 6px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 18px;
+        color: var(--al-dark);
+    }
+
+    .admin-logs-page .al-empty p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--al-muted);
+    }
+
+    @keyframes alFadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes alDotBounce {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-4px); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-logs-page">
+
+    <header class="al-topbar">
+        <div>
+            <span class="al-kicker">SECURITY & AUDIT TRAIL</span>
+            <h1>Activity Log<span>.</span></h1>
+        </div>
+        {% if page_obj %}
+            <span class="al-count-pill">{{ page_obj.paginator.count }} RECORD{{ page_obj.paginator.count|pluralize|upper }}</span>
+        {% endif %}
+    </header>
+
+    <div class="al-card">
+        <table class="al-table">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Admin</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in logs %}
+                <tr>
+                    <td class="al-time">{{ l.created_at|date:"M d, Y · H:i" }}</td>
+                    <td>
+                        <span class="al-admin-cell">
+                            <span class="al-avatar">
+                                {{ l.admin.username|default:"S"|first|upper }}
+                            </span>
+                            {{ l.admin.get_full_name|default:l.admin.username|default:"System" }}
+                        </span>
+                    </td>
+                    <td class="al-action">{{ l.action }}</td>
+                    <td>
+                        <span class="al-target-badge">{{ l.target|default:"—" }}</span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        <div class="al-empty">
+                            <div class="al-empty-icon">⚡</div>
+                            <h3>No activity recorded yet.</h3>
+                            <p>Admin actions across members, events, and polls will appear here automatically.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% include 'dashboard/pagination.html' %}
+
+</div>
+{% endblock %}

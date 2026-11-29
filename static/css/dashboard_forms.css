@@ -1,0 +1,333 @@
+/* =========================================================
+   SMPR - Dashboard generic form page (templates/dashboard/form.html)
+   File: static/css/dashboard_forms.css
+
+   Used by every form that renders through form.html: events, announcements,
+   membership, categories, media edit. Scoped to .fm-page.
+   ========================================================= */
+
+   .fm-page {
+    --fm-ink: #1E1F2B;
+    --fm-lime: #D4FF4F;
+    --fm-purple: #7C69F5;
+    --fm-soft: #8B7CF6;
+    --fm-wash: #F4F2FB;
+    --fm-muted: #6B6D7C;
+    --fm-danger: #B42318;
+    --fm-line: rgba(30, 31, 43, 0.1);
+    --fm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    max-width: 720px;
+}
+
+/* ---------- Top bar and buttons ---------- */
+
+.fm-page .admin-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    margin-bottom: 24px;
+    animation: fmRise 0.6s var(--fm-ease) both;
+}
+
+.fm-page .admin-topbar h1 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(28px, 4.4vw, 42px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--fm-ink);
+}
+.fm-page .admin-topbar h1 span { color: var(--fm-soft); }
+
+@keyframes fmRise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.fm-page .ah-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border: 1.5px solid rgba(30, 31, 43, 0.16);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    background: #fff;
+    color: var(--fm-ink);
+    transition: transform 0.25s var(--fm-ease), border-color 0.2s ease;
+}
+.fm-page .ah-btn:hover { transform: translateY(-2px); border-color: var(--fm-ink); }
+.fm-page .ah-btn:active { transform: scale(0.97); }
+.fm-page .ah-btn:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+
+/* ---------- Card ---------- */
+
+.fm-card {
+    padding: 32px;
+    border-radius: 26px;
+    background: #fff;
+    border: 1px solid var(--fm-line);
+    box-shadow: 0 24px 48px -32px rgba(30, 31, 43, 0.3);
+    animation: fmRise 0.6s var(--fm-ease) 0.06s both;
+}
+
+.fm-errors {
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #FDE7E3;
+    border: 1px solid #F8B4A8;
+    color: #A22714;
+}
+.fm-errors ul { margin: 0; padding-left: 18px; }
+
+/* the item you are editing (gallery) */
+.fm-preview {
+    margin-bottom: 26px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #0C0D12;
+}
+.fm-preview img, .fm-preview video { display: block; width: 100%; max-height: 340px; object-fit: contain; }
+
+/* ---------- Fields ---------- */
+
+.fm-field { margin-bottom: 22px; }
+
+.fm-label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--fm-ink); }
+.fm-optional { font-weight: 400; color: var(--fm-muted); }
+.fm-help { margin: 7px 0 0; font-size: 13px; line-height: 1.5; color: var(--fm-muted); }
+
+.fm-error { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--fm-danger); animation: fmShake 0.4s ease; }
+@keyframes fmShake { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+.fm-page .fm-field input[type="text"],
+.fm-page .fm-field input[type="email"],
+.fm-page .fm-field input[type="url"],
+.fm-page .fm-field input[type="number"],
+.fm-page .fm-field input[type="date"],
+.fm-page .fm-field input[type="datetime-local"],
+.fm-page .fm-field input[type="time"],
+.fm-page .fm-field select,
+.fm-page .fm-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    font: inherit;
+    font-size: 15px;
+    color: var(--fm-ink);
+    background: var(--fm-wash);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.fm-page .fm-field textarea { min-height: 130px; resize: vertical; line-height: 1.55; }
+.fm-page .fm-field select { cursor: pointer; }
+
+.fm-page .fm-field input:hover,
+.fm-page .fm-field select:hover,
+.fm-page .fm-field textarea:hover { border-color: rgba(124, 105, 245, 0.35); }
+
+.fm-page .fm-field input:focus,
+.fm-page .fm-field select:focus,
+.fm-page .fm-field textarea:focus {
+    outline: none;
+    background: #fff;
+    border-color: var(--fm-soft);
+    box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.2);
+}
+
+/* file inputs (including Django's "Currently: ... Clear" markup) */
+.fm-type-clearablefile,
+.fm-type-file {
+    padding: 16px;
+    border-radius: 16px;
+    border: 1.5px dashed rgba(30, 31, 43, 0.22);
+    background: var(--fm-wash);
+    font-size: 14px;
+    color: var(--fm-muted);
+}
+.fm-type-clearablefile .fm-label,
+.fm-type-file .fm-label { color: var(--fm-ink); }
+.fm-type-clearablefile a { color: var(--fm-purple); font-weight: 600; }
+.fm-type-clearablefile input[type="checkbox"] { width: 16px; height: 16px; margin: 0 4px 0 8px; accent-color: var(--fm-danger); vertical-align: -3px; }
+.fm-type-clearablefile input[type="file"],
+.fm-type-file input[type="file"] { display: block; margin-top: 10px; max-width: 100%; font: inherit; font-size: 14px; }
+
+.fm-page input[type="file"]::file-selector-button {
+    margin-right: 12px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--fm-ink);
+    color: var(--fm-lime);
+    transition: transform 0.2s ease;
+}
+.fm-page input[type="file"]::file-selector-button:hover { transform: translateY(-1px); }
+
+/* ---------- Switches (checkboxes) ---------- */
+
+.fm-switch {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    cursor: pointer;
+    background: var(--fm-wash);
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.25s ease;
+}
+.fm-switch:hover { border-color: rgba(124, 105, 245, 0.4); }
+.fm-switch:has(input:checked) { background: #fff; border-color: var(--fm-purple); box-shadow: 0 14px 28px -20px rgba(124, 105, 245, 0.6); }
+.fm-switch:has(input:focus-visible) { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+
+.fm-switch strong { display: block; font-size: 15px; color: var(--fm-ink); }
+.fm-switch small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--fm-muted); }
+
+.fm-switch input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 46px;
+    height: 26px;
+    margin: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    background: rgba(30, 31, 43, 0.22);
+    transition: background 0.25s ease;
+}
+.fm-switch input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(30, 31, 43, 0.25);
+    transition: transform 0.3s var(--fm-ease), background 0.2s ease;
+}
+.fm-switch input[type="checkbox"]:checked { background: var(--fm-ink); }
+.fm-switch input[type="checkbox"]:checked::before { transform: translateX(20px); background: var(--fm-lime); }
+
+/* ---------- Radio choices and colour swatches ---------- */
+
+.fm-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.fm-choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--fm-ink);
+    background: var(--fm-wash);
+    border: 1.5px solid transparent;
+    transition: transform 0.25s var(--fm-ease), border-color 0.2s ease, background 0.2s ease, box-shadow 0.25s ease;
+}
+.fm-choice:hover { transform: translateY(-2px); }
+.fm-choice input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
+.fm-choice:has(input:checked) { background: #fff; border-color: var(--fm-purple); box-shadow: 0 10px 22px -14px rgba(124, 105, 245, 0.7); }
+.fm-choice:has(input:focus-visible) { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+
+.fm-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--c, #7C69F5);
+    box-shadow: inset 0 0 0 1px rgba(30, 31, 43, 0.18);
+    transition: transform 0.3s var(--fm-ease);
+}
+.fm-choice:has(input:checked) .fm-swatch { transform: scale(1.2); }
+
+/* ---------- Subheading and poll option rows (kept for formset forms) ---------- */
+
+.fm-subhead { margin: 28px 0 14px; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: var(--fm-ink); }
+
+.fm-option-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+.fm-option-row input[type="text"] {
+    flex: 1 1 200px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    font: inherit;
+    font-size: 15px;
+    background: var(--fm-wash);
+}
+.fm-option-row input[type="text"]:focus { outline: none; background: #fff; border-color: var(--fm-soft); box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.2); }
+.fm-remove { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--fm-danger); cursor: pointer; }
+
+/* ---------- Save bar ---------- */
+
+.fm-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 30px -32px -32px;
+    padding: 18px 32px;
+    border-radius: 0 0 26px 26px;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--fm-line);
+}
+
+.fm-save {
+    padding: 14px 30px;
+    border: 0;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--fm-ink);
+    color: var(--fm-lime);
+    transition: transform 0.25s var(--fm-ease), box-shadow 0.25s ease;
+}
+.fm-save:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(30, 31, 43, 0.6); }
+.fm-save:active { transform: scale(0.97); }
+.fm-save:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 3px; }
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+    .fm-card { padding: 22px 18px; border-radius: 22px; }
+    .fm-actions { margin: 26px -18px -22px; padding: 14px 18px; border-radius: 0 0 22px 22px; }
+    .fm-actions .fm-save, .fm-actions .ah-btn { flex: 1; }
+    .fm-page .admin-topbar-actions, .fm-page .admin-topbar .ah-btn { width: 100%; }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .fm-page *, .fm-page *::before, .fm-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
