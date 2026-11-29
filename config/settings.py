@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,12 +23,28 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-%q&p@$3i#qt0q9*hus60dv(1$80+_m#(12(mq1e3w8xn290f=f'
+# On Render, set a SECRET_KEY environment variable. The fallback below is for
+# local development only and must never be used in production.
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY',
+    'django-insecure-%q&p@$3i#qt0q9*hus60dv(1$80+_m#(12(mq1e3w8xn290f=f',
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Locally this defaults to True. On Render, set DEBUG=False.
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+
+# Render provides this automatically (e.g. smpr-community.onrender.com)
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS = [f'https://{RENDER_EXTERNAL_HOSTNAME}']
+
+# Optional: extra hosts (e.g. a custom domain), comma separated
+_extra_hosts = os.environ.get('EXTRA_ALLOWED_HOSTS', '')
+ALLOWED_HOSTS += [h.strip() for h in _extra_hosts.split(',') if h.strip()]
 
 
 # Application definition
@@ -48,6 +67,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves static files in production
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -80,12 +100,14 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
+# Uses the DATABASE_URL environment variable when set (e.g. Render Postgres),
+# otherwise falls back to the local SQLite file.
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
+        conn_max_age=600,
+    )
 }
 
 
@@ -125,6 +147,24 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# collectstatic copies everything here; WhiteNoise serves it in production
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        # Non-manifest version: won't crash the build if a {% static %}
+        # reference points to a missing/misspelled file.
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -135,14 +175,22 @@ MAILERS = {
     },
 }
 
-STATIC_URL = 'static/'
 
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
+# Media (user uploads)
+# NOTE: on Render's free tier the disk is wiped on every deploy/restart,
+# so uploaded files will not persist.
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-LOGIN_URL = '/auth/' 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 60 * 1024 * 1024 
-CURRENCY_SYMBOL = '₦' 
+LOGIN_URL = '/auth/'
+DATA_UPLOAD_MAX_MEMORY_SIZE = 60 * 1024 * 1024
+CURRENCY_SYMBOL = '₦'
+
+
+# Production security (only when DEBUG is off, i.e. on Render)
+
+if not DEBUG:
+    # Render terminates HTTPS at its proxy and forwards this header
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
