@@ -564,7 +564,7 @@
     .team-group[aria-hidden="true"] { display: none; }
 }
 
-//* =========================================================
+/* =========================================================
    SMPR - phone layout for the public home page
    Put this at the END of static/css/home.css (replace the earlier home_mobile_fixes.css).
    Only affects screens 760px wide and smaller; the desktop page is untouched.
