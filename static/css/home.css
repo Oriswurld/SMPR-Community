@@ -564,54 +564,86 @@
     .team-group[aria-hidden="true"] { display: none; }
 }
 
-/* =========================================================
-   SMPR - phone fixes for the public home page
-   Put this at the END of static/css/home.css
+//* =========================================================
+   SMPR - phone layout for the public home page
+   Put this at the END of static/css/home.css (replace the earlier home_mobile_fixes.css).
+   Only affects screens 760px wide and smaller; the desktop page is untouched.
    ========================================================= */
 
-/* iPhone Safari: 100vh includes the address bar, so the hero is taller than the screen */
+/* iPhone Safari: 100vh includes the address bar, so the hero ran taller than the screen */
 .hero { min-height: 100vh; min-height: 100svh; }
 
-/* keep arrows/stars as plain text where the browser supports it (text-glyphs.js covers iPhone) */
+/* keep arrows/stars as plain text where supported (text-glyphs.js covers iPhone) */
 .hero, .section-padding, .primary-button, .secondary-button, .eyebrow { font-variant-emoji: text; }
 
-@media (max-width: 960px) {
-    /* the sticker covered the coral card; give the three hero pieces their own corners */
-    .hero-visual { min-height: 420px; }
-    .visual-sticker { width: 108px; height: 108px; left: 2%; bottom: 6px; font-size: .9rem; }
-    .card-two { bottom: 56px; }
-}
-
 @media (max-width: 760px) {
-    /* THE TEAM ROW: auto-scrolling names are hard to read and tap on a phone.
-       On phones it becomes a swipe row that snaps one card at a time. */
-    .team-marquee {
-        overflow-x: auto;
-        padding: 24px clamp(20px, 6vw, 80px);
-        scroll-snap-type: x mandatory;
-        scroll-padding-inline: clamp(20px, 6vw, 80px);
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-        -webkit-mask-image: none;
-                mask-image: none;
-    }
-    .team-marquee::-webkit-scrollbar { display: none; }
-    .team-track { animation: none; }
-    .team-group[aria-hidden="true"] { display: none; }
-    .team-card { scroll-snap-align: start; rotate: none; }
-    .team-card:hover { transform: none; }
-}
-
-@media (max-width: 560px) {
-    .hero { padding-top: 96px; padding-bottom: 72px; }
+    /* ---- hero ---- */
+    .hero { min-height: 0; gap: 32px; padding: 96px 22px 56px; }
+    .hero h1 { font-size: clamp(2.7rem, 13vw, 3.6rem); margin-bottom: 20px; }
+    .hero-content p { margin-bottom: 28px; font-size: 1.02rem; }
+    .hero-actions { gap: 12px; }
     .hero-actions .primary-button,
-    .hero-actions .secondary-button { flex: 1 1 100%; text-align: center; }
+    .hero-actions .secondary-button { flex: 1 1 100%; padding: 15px 24px; text-align: center; }
 
-    /* gallery: one big tile, then two across, instead of five equal boxes */
-    .gallery-grid { grid-auto-rows: 150px; gap: 12px; }
+    /* the three floating pieces: each gets its own corner so no text is covered */
+    .hero-visual { min-height: 0; height: 330px; }
+    .visual-card { width: 58%; padding: 20px; }
+    .visual-card h3 { font-size: 1.45rem; margin-top: 8px; }
+    .card-one { top: 0; left: 0; }
+    .card-one span { font-size: 1.9rem; }
+    .card-two { right: 0; bottom: 30px; }
+    .visual-sticker { width: 96px; height: 96px; left: 6%; bottom: 0; font-size: .85rem; }
+    .hero-bottom { margin-top: 8px; font-size: .68rem; }
+
+    /* ---- every section: less padding, smaller headings, tighter text ---- */
+    .section-padding { padding: 56px 22px; }
+    .section-padding h2 { font-size: clamp(1.9rem, 9vw, 2.5rem); margin-bottom: 16px; }
+    .section-padding p { font-size: 1rem; line-height: 1.6; }
+    .section-label { margin-bottom: 14px; font-size: .72rem; }
+    .section-intro { margin-bottom: 28px; }
+
+    /* ---- activity cards: no big empty space under the text ---- */
+    .activity-grid { gap: 14px; }
+    .activity-card { min-height: 0; padding: 24px 22px; border-radius: 22px; }
+    .activity-card h3 { margin: 18px 0 10px; font-size: 1.7rem; }
+    .activity-card:hover, .activity-card:nth-child(2):hover { transform: none; }
+
+    /* ---- events ---- */
+    .event-grid { gap: 16px; }
+    .placeholder-image { height: 170px; }
+    .event-info { padding: 22px; }
+    .event-info h3 { margin: 12px 0 8px; font-size: 1.4rem; }
+
+    /* ---- gallery: one wide tile, then two across ---- */
+    .gallery-grid { grid-auto-rows: 140px; gap: 12px; }
     .gallery-large { grid-column: span 2; grid-row: span 1; }
+    .gallery-placeholder { border-radius: 18px; font-size: .7rem; }
 
-    .event-info h3 { font-size: 1.5rem; }
-    .placeholder-image { height: 190px; }
-    .team-card h3 { word-break: break-word; }
+    /* ---- values ---- */
+    .values-grid { gap: 14px; margin-top: 24px; }
+    .value-card { padding: 22px; border-radius: 22px; }
+    .value-card h3 { margin: 16px 0 8px; font-size: 1.5rem; }
+    .value-card:hover { transform: none; }
+
+    /* ---- team: keeps moving on its own, like on the computer ---- */
+    .team-section { padding-inline: 0; }       /* the row runs edge to edge; headings get their own margin */
+    .team-section .section-label,
+    .team-section h2,
+    .team-section .section-intro { margin-inline: 22px; }
+    .team-marquee {
+        padding: 16px 0;
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+                mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    }
+    .team-track { animation-duration: 24s; }
+    .team-marquee:active .team-track { animation-play-state: paused; }   /* touch and hold to pause */
+    .team-card { width: 240px; padding: 16px; border-radius: 22px; }
+    .team-photo-placeholder { height: 210px; margin-bottom: 14px; }
+    .team-card h3 { margin: 8px 0 6px; font-size: 2rem; }
+    .team-info p { font-size: .88rem; }
+    .team-card:hover { transform: none; }
+
+    /* ---- final call to action ---- */
+    .final-cta h2 { font-size: clamp(1.9rem, 9vw, 2.5rem); }
+    .final-cta p { margin-bottom: 26px; }
 }
