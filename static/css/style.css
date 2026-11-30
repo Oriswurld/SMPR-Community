@@ -472,3 +472,117 @@ a {
         text-align: left;
     }
 }
+/* =========================================================
+   SMPR - public navigation, phone menu
+   Put this at the END of static/css/style.css
+   ========================================================= */
+
+   .navbar { position: relative; z-index: 50; }
+   .nav-join { display: none; }                       /* only used inside the phone menu */
+   
+   /* hamburger: three lines that turn into a cross */
+   .menu-toggle {
+       position: relative;
+       width: 46px;
+       height: 46px;
+       padding: 0;
+       border-radius: 50%;
+       background: var(--dark);
+       color: var(--lime);
+       transition: background .25s ease, transform .25s ease;
+   }
+   .menu-toggle span {
+       position: absolute;
+       left: 13px;
+       right: 13px;
+       height: 2px;
+       border-radius: 2px;
+       background: currentColor;
+       transition: transform .3s cubic-bezier(.2, .8, .2, 1), top .3s cubic-bezier(.2, .8, .2, 1), opacity .2s ease;
+   }
+   .menu-toggle span:nth-child(1) { top: 16px; }
+   .menu-toggle span:nth-child(2) { top: 22px; }
+   .menu-toggle span:nth-child(3) { top: 28px; }
+   .menu-toggle[aria-expanded="true"] { background: var(--purple); color: #fff; }
+   .menu-toggle[aria-expanded="true"] span:nth-child(1) { top: 22px; transform: rotate(45deg); }
+   .menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+   .menu-toggle[aria-expanded="true"] span:nth-child(3) { top: 22px; transform: rotate(-45deg); }
+   .menu-toggle:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+   
+   @media (max-width: 650px) {
+       .logo img { height: 64px; }
+   
+       /* the panel: always in the page, so it can fade and slide instead of snapping */
+       .nav-links {
+           display: flex;
+           top: calc(100% - 4px);
+           left: 5%;
+           right: 5%;
+           gap: 0;
+           padding: 10px;
+           border-radius: 24px;
+           background: var(--dark);
+           box-shadow: 0 24px 50px -12px rgba(23, 25, 35, .55);
+           visibility: hidden;
+           opacity: 0;
+           transform: translateY(-10px) scale(.98);
+           transform-origin: top right;
+           pointer-events: none;
+           transition: opacity .25s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .3s;
+       }
+       .nav-links.active {
+           visibility: visible;
+           opacity: 1;
+           transform: none;
+           pointer-events: auto;
+           transition-delay: 0s;
+       }
+   
+       .nav-links a {
+           display: flex;
+           align-items: center;
+           justify-content: space-between;
+           padding: 15px 16px;
+           border-radius: 16px;
+           font-family: 'Space Grotesk', sans-serif;
+           font-size: 22px;
+           font-weight: 600;
+           color: #fff;
+       }
+       .nav-links a + a:not(.nav-join):not(.active) {
+           background: linear-gradient(rgba(255, 255, 255, .09), rgba(255, 255, 255, .09)) top center / calc(100% - 32px) 1px no-repeat;
+       }
+       .nav-links a:hover { color: var(--lime); }
+       .nav-links a.active { background: var(--lime); color: var(--dark); }
+       .nav-links a.active + a { background-image: none; }
+   
+       /* Join SMPR was hidden on phones, the most important button on the site. It lives in the menu now. */
+       .nav-links a.nav-join {
+           display: flex;
+           justify-content: center;
+           margin-top: 10px;
+           padding: 16px;
+           border: 0;
+           border-radius: 999px;
+           background: var(--lime);
+           color: var(--dark);
+           font-family: 'DM Sans', sans-serif;
+           font-size: 16px;
+           font-weight: 700;
+       }
+       .nav-links a.nav-join:hover { background: #fff; color: var(--dark); }
+   
+       /* links slide in one after another */
+       .nav-links.active a { animation: navLink .4s cubic-bezier(.2, .8, .2, 1) both; }
+       .nav-links.active a:nth-child(1) { animation-delay: .03s; }
+       .nav-links.active a:nth-child(2) { animation-delay: .07s; }
+       .nav-links.active a:nth-child(3) { animation-delay: .11s; }
+       .nav-links.active a:nth-child(4) { animation-delay: .15s; }
+       .nav-links.active a:nth-child(5) { animation-delay: .19s; }
+       .nav-links.active a:nth-child(6) { animation-delay: .24s; }
+   }
+   @keyframes navLink { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+   
+   @media (prefers-reduced-motion: reduce) {
+       .nav-links, .nav-links.active a, .menu-toggle, .menu-toggle span { animation: none !important; transition: none !important; }
+   }

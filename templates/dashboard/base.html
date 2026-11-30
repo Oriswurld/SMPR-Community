@@ -107,6 +107,7 @@
                 <span class="nav-icon">◉</span>
                 Community
             </a>
+            
             <span class="sidebar-label">CONTENT</span>
 
             <a href="{% url 'dashboard:media_list' %}" class="dashboard-nav-link {% if 'media' in request.resolver_match.url_name or 'album' in request.resolver_match.url_name or 'category' in request.resolver_match.url_name %}active{% endif %}">
@@ -251,6 +252,6 @@
 </script>
 {% include 'inbox/_fab.html' %}
 {% block extra_js %}{% endblock %}
-
+<script src="{% static 'js/text-glyphs.js' %}"></script>
 </body>
 </html>

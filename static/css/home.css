@@ -563,3 +563,55 @@
     .team-marquee { overflow-x: auto; }
     .team-group[aria-hidden="true"] { display: none; }
 }
+
+/* =========================================================
+   SMPR - phone fixes for the public home page
+   Put this at the END of static/css/home.css
+   ========================================================= */
+
+/* iPhone Safari: 100vh includes the address bar, so the hero is taller than the screen */
+.hero { min-height: 100vh; min-height: 100svh; }
+
+/* keep arrows/stars as plain text where the browser supports it (text-glyphs.js covers iPhone) */
+.hero, .section-padding, .primary-button, .secondary-button, .eyebrow { font-variant-emoji: text; }
+
+@media (max-width: 960px) {
+    /* the sticker covered the coral card; give the three hero pieces their own corners */
+    .hero-visual { min-height: 420px; }
+    .visual-sticker { width: 108px; height: 108px; left: 2%; bottom: 6px; font-size: .9rem; }
+    .card-two { bottom: 56px; }
+}
+
+@media (max-width: 760px) {
+    /* THE TEAM ROW: auto-scrolling names are hard to read and tap on a phone.
+       On phones it becomes a swipe row that snaps one card at a time. */
+    .team-marquee {
+        overflow-x: auto;
+        padding: 24px clamp(20px, 6vw, 80px);
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: clamp(20px, 6vw, 80px);
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: none;
+                mask-image: none;
+    }
+    .team-marquee::-webkit-scrollbar { display: none; }
+    .team-track { animation: none; }
+    .team-group[aria-hidden="true"] { display: none; }
+    .team-card { scroll-snap-align: start; rotate: none; }
+    .team-card:hover { transform: none; }
+}
+
+@media (max-width: 560px) {
+    .hero { padding-top: 96px; padding-bottom: 72px; }
+    .hero-actions .primary-button,
+    .hero-actions .secondary-button { flex: 1 1 100%; text-align: center; }
+
+    /* gallery: one big tile, then two across, instead of five equal boxes */
+    .gallery-grid { grid-auto-rows: 150px; gap: 12px; }
+    .gallery-large { grid-column: span 2; grid-row: span 1; }
+
+    .event-info h3 { font-size: 1.5rem; }
+    .placeholder-image { height: 190px; }
+    .team-card h3 { word-break: break-word; }
+}

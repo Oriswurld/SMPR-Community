@@ -23,22 +23,25 @@
         <a href="{% url 'home' %}" class="logo">
             <img src="{% static 'images/logo.png' %}" alt="SMPR Logo">
         </a>
-
-        <nav class="nav-links">
-            <a href="{% url 'home' %}">Home</a>
-            <a href="{% url 'about' %}">About</a>
-            <a href="{% url 'events' %}">Events</a>
-            <a href="{% url 'gallery' %}">Gallery</a>
-            <a href="{% url 'community' %}">Community</a>
+    
+        <nav class="nav-links" id="siteMenu" aria-label="Main">
+            <a href="{% url 'home' %}"      class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+            <a href="{% url 'about' %}"     class="{% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a>
+            <a href="{% url 'events' %}"    class="{% if request.resolver_match.url_name == 'events' %}active{% endif %}">Events</a>
+            <a href="{% url 'gallery' %}"   class="{% if request.resolver_match.url_name == 'gallery' %}active{% endif %}">Gallery</a>
+            <a href="{% url 'community' %}" class="{% if request.resolver_match.url_name == 'community' %}active{% endif %}">Community</a>
+            <a href="{% url 'auth' %}" class="nav-join">Join SMPR <span>↗</span></a>
         </nav>
-        
+    
         <a href="{% url 'auth' %}" class="nav-button">Join SMPR <span>↗</span></a>
-            
-        <button class="menu-toggle" aria-label="Toggle navigation">
-            ☰
+    
+        <button class="menu-toggle" type="button" aria-label="Menu" aria-controls="siteMenu" aria-expanded="false">
+            <span></span><span></span><span></span>
         </button>
     </header>
     {% endif %}
+    
+    
 
     <main>
         {% block content %}
@@ -58,5 +61,7 @@
 
     <script src="{% static 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
+    <script src="{% static 'js/text-glyphs.js' %}"></script>
+    <script src="{% static 'js/nav-extras.js' %}"></script>
 </body>
 </html>
