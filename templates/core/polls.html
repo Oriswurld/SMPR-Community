@@ -8,7 +8,11 @@
 
 <section class="polls-page">
 
+  {% if request.user.is_staff %}
+  <a href="/smpr-admin/" class="polls-back">← Back to dashboard</a>
+{% else %}
   <a href="{% url 'dashboard' %}" class="polls-back">← Back to dashboard</a>
+{% endif %}
 
   <span class="dashboard-eyebrow">COMMUNITY POLLS</span>
   <h1>Make your voice heard.</h1>
