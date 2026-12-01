@@ -938,3 +938,75 @@ body {
 
 /* 7. keep arrows and symbols as plain text instead of colour emoji (works where supported) */
 body { font-variant-emoji: text; }
+
+/* =========================================================
+   SMPR - logged-in member area on phones
+   Put this at the END of static/css/dashboard.css
+   Only affects screens 960px wide and smaller; desktop is unchanged.
+   ========================================================= */
+
+   @media (max-width: 960px) {
+    /* 1. THE PAGE WIDTH FIX: "1fr" let the whole page grow as wide as the scrolling menu row */
+    .dashboard-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .dashboard-sidebar, .dashboard-main { min-width: 0; max-width: 100%; }
+
+    /* 2. compact top bar that stays on screen: logo on the left, bell + avatar on the right,
+          the menu pills underneath. (Before: a tall block that scrolled away on every page.) */
+    .dashboard-sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 12px;
+        height: auto;
+        padding: 10px 14px 8px;
+        overflow: visible;
+        box-shadow: 0 10px 24px -14px rgba(28, 15, 63, .7);
+    }
+    .dashboard-brand { grid-column: 1; grid-row: 1; padding: 0; font-size: 1.45rem; }
+    .dashboard-sidebar > .sidebar-profile {
+        grid-column: 2; grid-row: 1; order: 0;
+        padding: 0; gap: 10px; border: 0; background: none;
+    }
+    .sidebar-profile > div:has(> strong) { display: none; }       /* name and "SMPR Community": the avatar is enough */
+    .profile-avatar { flex-basis: 38px; width: 38px; height: 38px; font-size: 1.05rem; }
+
+    .dashboard-nav {
+        grid-column: 1 / -1; grid-row: 2;
+        flex: none; min-width: 0;
+        flex-direction: row; align-items: center; gap: 8px;
+        padding: 2px 0 6px;
+        overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent);
+                mask-image: linear-gradient(90deg, #000 90%, transparent);
+    }
+    .dashboard-nav::-webkit-scrollbar { display: none; }
+    .dashboard-nav-link { padding: 9px 15px; font-size: .9rem; line-height: 1.2; align-self: center; }
+    .dashboard-nav-link.active { background: var(--lime); color: var(--ink); }
+    .sidebar-label, .sidebar-bottom { display: none; }
+
+    /* 3. content area: phone-sized padding, room at the bottom for the floating mail buttons */
+    .dashboard-main { padding: 18px 16px calc(110px + env(safe-area-inset-bottom)); overflow-wrap: anywhere; }
+    .dashboard-main img, .dashboard-main video { max-width: 100%; }
+
+    /* 4. page headings */
+    .dashboard-topbar { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+    .dashboard-topbar h1 { font-size: 1.9rem; }
+    .dashboard-topbar .topbar-avatar { display: none; }           /* already shown in the top bar */
+    .dashboard-topbar-right { gap: 10px; }
+    .back-to-site { padding: 9px 16px; font-size: .88rem; }
+    .dashboard-welcome { padding: 22px; border-radius: 22px; gap: 16px; }
+}
+
+@media (max-width: 600px) {
+    .notif-hide-mobile { display: none; }
+}
+
+/* Gallery hero stats: keep labels on one line */
+@media (max-width: 600px) {
+    .dg-stats { gap: 18px 22px; flex-wrap: wrap; }
+    .dg-stat { min-width: 0; }
+    .dg-stat span, .dg-stat small { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
+}

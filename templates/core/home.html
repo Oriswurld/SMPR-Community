@@ -183,40 +183,50 @@
 
 <!-- GALLERY SECTION -->
 <section id="gallery" class="gallery-section section-padding">
-
-    <span class="section-label">05 — OUR MEMORIES</span>
-
-    <h2>More memories.<br><span>More stories.</span></h2>
-
-    <p class="section-intro">
-        A look back at the moments, people and experiences
-        that make SMPR what it is.
-    </p>
-
-    <div class="gallery-grid">
-
-        <div class="gallery-placeholder gallery-large">
-            <span>SMPR PHOTO 01</span>
+    <div class="gallery-header">
+        <div>
+            <span class="section-label">05 — OUR MEMORIES</span>
+            <h2>More memories.<br><span>More stories.</span></h2>
+            <p class="section-intro">
+                A look back at the moments, people and experiences that make SMPR what it is.
+            </p>
         </div>
-
-        <div class="gallery-placeholder">
-            <span>SMPR PHOTO 02</span>
-        </div>
-
-        <div class="gallery-placeholder">
-            <span>SMPR PHOTO 03</span>
-        </div>
-
-        <div class="gallery-placeholder">
-            <span>SMPR PHOTO 04</span>
-        </div>
-
-        <div class="gallery-placeholder">
-            <span>SMPR PHOTO 05</span>
-        </div>
-
+        <a href="{% url 'auth' %}" class="secondary-button">Open Full Gallery ↗</a>
     </div>
 
+    <div class="bento-gallery">
+        <figure class="bento-card bento-hero">
+            <img src="{% static 'images/dinner.jpg' %}" alt="SMPR Award Night">
+            <figcaption>
+                <span class="bento-tag">FEATURED NIGHT</span>
+                <strong>SMPR Dinner &amp; Award Night</strong>
+            </figcaption>
+        </figure>
+
+        <figure class="bento-card bento-wide">
+            <img src="{% static 'images/community-hangout.jpg' %}" alt="Community Hangout">
+            <figcaption>
+                <span class="bento-tag">HANGOUT</span>
+                <strong>Abuja Weekend Linkup</strong>
+            </figcaption>
+        </figure>
+
+        <figure class="bento-card">
+            <img src="{% static 'images/movie-night.jpg' %}" alt="Cinema Night">
+            <figcaption>
+                <span class="bento-tag">CINEMA</span>
+                <strong>Movie Night</strong>
+            </figcaption>
+        </figure>
+
+        <figure class="bento-card">
+            <img src="{% static 'images/games-day.jpg' %}" alt="Games Day">
+            <figcaption>
+                <span class="bento-tag">GAMES</span>
+                <strong>Games &amp; Fun</strong>
+            </figcaption>
+        </figure>
+    </div>
 </section>
 
 
@@ -282,7 +292,7 @@
 
                 <div class="team-card">
                     <div class="team-photo-placeholder" style="overflow: hidden;">
-                        <img src="{% static 'images/mkay.jpg' %}"
+                        <img src="{% static 'images/Mkay.jpg' %}"
                              alt="Mkay — Founder / Leadership"
                              style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>
@@ -295,7 +305,7 @@
 
                 <div class="team-card">
                     <div class="team-photo-placeholder" style="overflow: hidden;">
-                        <img src="{% static 'images/chelsea.jpg' %}"
+                        <img src="{% static 'images/Chelsea.jpg' %}"
                              alt="Chelsea — H.R / Leadership"
                              style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>
@@ -321,7 +331,7 @@
 
                 <div class="team-card">
                     <div class="team-photo-placeholder" style="overflow: hidden;">
-                        <img src="{% static 'images/reni.jpg' %}"
+                        <img src="{% static 'images/Reni.jpg' %}"
                              alt="Reni — Data Analyst / Leadership"
                              style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>
@@ -350,7 +360,7 @@
 
                 <div class="team-card">
                     <div class="team-photo-placeholder" style="overflow: hidden;">
-                        <img src="{% static 'images/mkay.jpg' %}"
+                        <img src="{% static 'images/Mkay.jpg' %}"
                              alt="Mkay — Founder / Leadership"
                              style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>
@@ -363,7 +373,7 @@
 
                 <div class="team-card">
                     <div class="team-photo-placeholder" style="overflow: hidden;">
-                        <img src="{% static 'images/chelsea.jpg' %}"
+                        <img src="{% static 'images/Chelsea.jpg' %}"
                              alt="Chelsea — H.R / Leadership"
                              style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>
@@ -389,7 +399,7 @@
 
                 <div class="team-card">
                     <div class="team-photo-placeholder" style="overflow: hidden;">
-                        <img src="{% static 'images/reni.jpg' %}"
+                        <img src="{% static 'images/Reni.jpg' %}"
                              alt="Reni — Data Analyst / Leadership"
                              style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
                     </div>

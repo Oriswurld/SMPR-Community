@@ -111,6 +111,7 @@
     align-items: center;
     gap: 48px;
     min-height: 100vh;
+    min-height: 100svh;
     padding: 120px clamp(20px, 6vw, 80px) 100px;
     overflow: hidden;
     background:
@@ -151,7 +152,6 @@
     gap: 16px;
 }
 
-/* the one orchestrated page-load moment */
 .eyebrow, .hero h1, .hero-content p, .hero-actions {
     opacity: 0;
     animation: rise .8s cubic-bezier(.2, .8, .2, 1) forwards;
@@ -191,8 +191,6 @@
     color: var(--ink);
 }
 
-/* GOOD VIBES ONLY: pinned to the top of the lime card so the
-   coral card and the purple sticker never cover it */
 .hero .visual-card.card-one {
     display: flex;
     flex-direction: column;
@@ -363,19 +361,28 @@
 .community h2 { margin-inline: auto; }
 .community p  { margin: 0 auto 36px; color: #efe6ff; }
 
-/* ---------- GALLERY ---------- */
-.gallery-section { background: var(--ink); }
-
-.gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 200px;
-    gap: 16px;
+/* ---------- GALLERY (05 — OUR MEMORIES) ---------- */
+.gallery-section {
+    background: var(--ink);
+    height: auto;
+    overflow: hidden;
 }
 
-.gallery-placeholder {
+.gallery-section .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 200px;
+    gap: 16px;
+    height: auto;
+}
+
+.gallery-section .gallery-placeholder {
     display: grid;
     place-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
     border-radius: 22px;
     background-color: var(--ink-soft);
     background-image: repeating-linear-gradient(
@@ -384,19 +391,27 @@
     font-size: .8rem;
     font-weight: 700;
     letter-spacing: .12em;
+    overflow: hidden;
     transition: transform .3s ease, background-color .3s ease, color .3s ease;
 }
 
-.gallery-placeholder:hover {
+.gallery-section .gallery-placeholder:hover {
     transform: scale(1.03) rotate(-1deg);
     background-color: var(--purple);
     color: var(--paper);
 }
 
-.gallery-large { grid-column: span 2; grid-row: span 2; }
+.gallery-section .gallery-large {
+    grid-column: span 2;
+    grid-row: span 2;
+}
 
 /* ---------- WHY SMPR ---------- */
-.why-smpr { background: var(--ink-soft); }
+.why-smpr {
+    position: relative;
+    z-index: 1;
+    background: var(--ink-soft);
+}
 
 .values-grid {
     display: grid;
@@ -427,8 +442,8 @@
 
 /* ---------- TEAM: MOVING NAMES ---------- */
 .team-section {
-    overflow: hidden;           /* clips the scrolling track */
-    padding-inline: 0;          /* marquee runs edge to edge */
+    overflow: hidden;
+    padding-inline: 0;
     background: var(--ink);
 }
 
@@ -441,7 +456,6 @@
 .team-marquee {
     overflow: hidden;
     padding: 24px 0;
-    /* soft fade at both screen edges */
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
             mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
@@ -460,7 +474,7 @@
 .team-group {
     display: flex;
     gap: var(--gap);
-    padding-right: var(--gap);  /* keeps the loop seamless */
+    padding-right: var(--gap);
 }
 
 @keyframes marquee {
@@ -506,7 +520,7 @@
 
 .team-card h3 {
     margin: 10px 0 8px;
-    font-size: 3rem;            /* the names are the show */
+    font-size: 3rem;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -539,7 +553,7 @@
     .activity-grid,
     .values-grid,
     .event-grid { grid-template-columns: 1fr; }
-    .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-section .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hero-bottom { flex-direction: column; gap: 6px; position: static; margin-top: 24px; padding-inline: 0; }
 }
 
@@ -549,7 +563,7 @@
     .team-track { animation-duration: 22s; }
 }
 
-/* ---------- ACCESSIBILITY: respect reduced motion ---------- */
+/* ---------- ACCESSIBILITY ---------- */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: .01ms !important;
@@ -559,21 +573,10 @@
 
     .eyebrow, .hero h1, .hero-content p, .hero-actions { opacity: 1; }
 
-    /* let people scroll the team row by hand instead */
     .team-marquee { overflow-x: auto; }
     .team-group[aria-hidden="true"] { display: none; }
 }
 
-/* =========================================================
-   SMPR - phone layout for the public home page
-   Put this at the END of static/css/home.css (replace the earlier home_mobile_fixes.css).
-   Only affects screens 760px wide and smaller; the desktop page is untouched.
-   ========================================================= */
-
-/* iPhone Safari: 100vh includes the address bar, so the hero ran taller than the screen */
-.hero { min-height: 100vh; min-height: 100svh; }
-
-/* keep arrows/stars as plain text where supported (text-glyphs.js covers iPhone) */
 .hero, .section-padding, .primary-button, .secondary-button, .eyebrow { font-variant-emoji: text; }
 
 @media (max-width: 760px) {
@@ -585,24 +588,24 @@
     .hero-actions .primary-button,
     .hero-actions .secondary-button { flex: 1 1 100%; padding: 15px 24px; text-align: center; }
 
-    /* the three floating pieces: each gets its own corner so no text is covered */
-    .hero-visual { min-height: 0; height: 330px; }
-    .visual-card { width: 58%; padding: 20px; }
+    /* the three floating pieces: separated so coral card never covers lime card text */
+    .hero-visual { min-height: 0; height: 390px; }
+    .visual-card { width: 64%; padding: 20px; }
     .visual-card h3 { font-size: 1.45rem; margin-top: 8px; }
-    .card-one { top: 0; left: 0; }
+    .card-one { top: 0; left: 0; z-index: 1; }
     .card-one span { font-size: 1.9rem; }
-    .card-two { right: 0; bottom: 30px; }
-    .visual-sticker { width: 96px; height: 96px; left: 6%; bottom: 0; font-size: .85rem; }
+    .card-two { right: 0; bottom: 20px; z-index: 2; }
+    .visual-sticker { width: 92px; height: 92px; left: 4%; bottom: 0; z-index: 3; font-size: .8rem; }
     .hero-bottom { margin-top: 8px; font-size: .68rem; }
 
-    /* ---- every section: less padding, smaller headings, tighter text ---- */
+    /* ---- every section ---- */
     .section-padding { padding: 56px 22px; }
     .section-padding h2 { font-size: clamp(1.9rem, 9vw, 2.5rem); margin-bottom: 16px; }
     .section-padding p { font-size: 1rem; line-height: 1.6; }
     .section-label { margin-bottom: 14px; font-size: .72rem; }
     .section-intro { margin-bottom: 28px; }
 
-    /* ---- activity cards: no big empty space under the text ---- */
+    /* ---- activity cards ---- */
     .activity-grid { gap: 14px; }
     .activity-card { min-height: 0; padding: 24px 22px; border-radius: 22px; }
     .activity-card h3 { margin: 18px 0 10px; font-size: 1.7rem; }
@@ -614,10 +617,10 @@
     .event-info { padding: 22px; }
     .event-info h3 { margin: 12px 0 8px; font-size: 1.4rem; }
 
-    /* ---- gallery: one wide tile, then two across ---- */
-    .gallery-grid { grid-auto-rows: 140px; gap: 12px; }
-    .gallery-large { grid-column: span 2; grid-row: span 1; }
-    .gallery-placeholder { border-radius: 18px; font-size: .7rem; }
+    /* ---- gallery ---- */
+    .gallery-section .gallery-grid { grid-auto-rows: 140px; gap: 12px; }
+    .gallery-section .gallery-large { grid-column: span 2; grid-row: span 1; }
+    .gallery-section .gallery-placeholder { border-radius: 18px; font-size: .7rem; }
 
     /* ---- values ---- */
     .values-grid { gap: 14px; margin-top: 24px; }
@@ -625,8 +628,8 @@
     .value-card h3 { margin: 16px 0 8px; font-size: 1.5rem; }
     .value-card:hover { transform: none; }
 
-    /* ---- team: keeps moving on its own, like on the computer ---- */
-    .team-section { padding-inline: 0; }       /* the row runs edge to edge; headings get their own margin */
+    /* ---- team ---- */
+    .team-section { padding-inline: 0; }
     .team-section .section-label,
     .team-section h2,
     .team-section .section-intro { margin-inline: 22px; }
@@ -636,7 +639,7 @@
                 mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
     }
     .team-track { animation-duration: 24s; }
-    .team-marquee:active .team-track { animation-play-state: paused; }   /* touch and hold to pause */
+    .team-marquee:active .team-track { animation-play-state: paused; }
     .team-card { width: 240px; padding: 16px; border-radius: 22px; }
     .team-photo-placeholder { height: 210px; margin-bottom: 14px; }
     .team-card h3 { margin: 8px 0 6px; font-size: 2rem; }
@@ -646,4 +649,97 @@
     /* ---- final call to action ---- */
     .final-cta h2 { font-size: clamp(1.9rem, 9vw, 2.5rem); }
     .final-cta p { margin-bottom: 26px; }
+}
+
+/* ---------- GALLERY: OPTION 1 (BENTO SHOWCASE) ---------- */
+.gallery-section { background: var(--ink); }
+
+.gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 40px;
+}
+.gallery-header .section-intro { margin-bottom: 0; }
+
+.bento-gallery {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    grid-template-rows: 260px 240px;
+    gap: 18px;
+}
+
+.bento-card {
+    position: relative;
+    margin: 0;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--ink-soft);
+}
+
+.bento-hero { grid-row: span 2; }
+.bento-wide { grid-column: span 2; }
+
+.bento-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease;
+}
+
+.bento-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(28, 15, 63, .85) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+.bento-card:hover img { transform: scale(1.06); }
+
+.bento-card figcaption {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bento-tag {
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--ink);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+.bento-card figcaption strong {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    color: #fff;
+}
+
+@media (max-width: 900px) {
+    .bento-gallery {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: 280px 210px 210px;
+    }
+    .bento-hero { grid-column: span 2; grid-row: span 1; }
+}
+
+@media (max-width: 560px) {
+    .bento-gallery {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 220px);
+    }
+    .bento-hero, .bento-wide { grid-column: span 1; }
 }
