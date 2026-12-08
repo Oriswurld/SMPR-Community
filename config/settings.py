@@ -169,12 +169,6 @@ STORAGES = {
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-
 
 # Media (user uploads)
 # NOTE: on Render's free tier the disk is wiped on every deploy/restart,
@@ -211,6 +205,4 @@ else:
     }
 
 DEFAULT_FROM_EMAIL = "SMPR <onboarding@resend.dev>"   # change once your domain is verified
-
-DEFAULT_FROM_EMAIL = "SMPR <no-reply@yourdomain.com>"
 PASSWORD_RESET_TIMEOUT = 3600
