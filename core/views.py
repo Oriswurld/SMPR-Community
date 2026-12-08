@@ -33,6 +33,7 @@ User = get_user_model()
 MAX_NOMINATIONS_PER_USER = 3   # different names per poll; rejected ones don't count
 AUTO_APPROVE_NOMINATIONS = 3
 
+
 def home(request):
     return render(request, 'core/home.html')
 
@@ -362,6 +363,12 @@ def auth_page(request):
 
                 if authenticated_user is not None:
                     login(request, authenticated_user)
+                    if request.POST.get('remember_me'):
+                        # Stay logged in for 30 days
+                        request.session.set_expiry(60 * 60 * 24 * 30)
+                    else:
+                        # Log out automatically when the browser closes
+                        request.session.set_expiry(0)
                     return _post_auth_redirect(request, authenticated_user)
 
             messages.error(
@@ -419,9 +426,6 @@ def auth_page(request):
 def logout_view(request):
     logout(request)
     return redirect('home')
-
-
-
 
 
 @login_required
@@ -519,7 +523,7 @@ def polls_page(request):
         (u.get_full_name().strip() or u.username)
         for u in User.objects.filter(is_active=True)
     })
-    
+
     active_items = []
     closed_items = []
 
@@ -553,11 +557,6 @@ def polls_page(request):
 
     recent_closed_items = closed_items[:3]
     older_closed_items = closed_items[3:]
-
-    names = sorted({
-        (u.get_full_name() or u.username)
-        for u in User.objects.filter(is_active=True)
-    })
 
     base_template = (
         'dashboard/base.html'

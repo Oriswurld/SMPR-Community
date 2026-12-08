@@ -194,3 +194,23 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+if DEBUG:
+    # the reset email prints in your terminal
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        },
+    }
+else:
+    MAILERS = {
+        "default": {
+            "BACKEND": "core.mail.ResendEmailBackend",
+            "OPTIONS": {"api_key": os.environ["RESEND_API_KEY"]},
+        },
+    }
+
+DEFAULT_FROM_EMAIL = "SMPR <onboarding@resend.dev>"   # change once your domain is verified
+
+DEFAULT_FROM_EMAIL = "SMPR <no-reply@yourdomain.com>"
+PASSWORD_RESET_TIMEOUT = 3600

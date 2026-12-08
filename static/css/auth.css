@@ -467,6 +467,60 @@ body > footer,
     box-shadow: 0 0 0 100px #f3ecff inset;
 }
 
+/* FOR THE PASSWORD VISIBILITY TOGGLE */
+.password-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-input-wrap input {
+    width: 100%;
+    padding-right: 46px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: #171923;
+    background-color: rgba(23, 25, 35, 0.06);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--purple, #7968f5);
+    outline-offset: 2px;
+}
+
+.password-toggle .icon-eye-off {
+    display: none;
+}
+
+.password-toggle.is-visible .icon-eye {
+    display: none;
+}
+
+.password-toggle.is-visible .icon-eye-off {
+    display: block;
+}
+
 /* ---------- checkboxes ---------- */
 .auth-options {
     display: flex;
@@ -637,3 +691,4 @@ body > footer,
 
     .auth-visual-content > * { opacity: 1; }
 }
+.auth-section.auth-solo { grid-template-columns: minmax(0, 1fr); }
