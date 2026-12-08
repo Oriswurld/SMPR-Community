@@ -207,9 +207,9 @@
     <div class="leadership-grid">
 
         <article class="leader-card">
-            <div class="leader-photo">
+            <div class="leader-photo" style="position: relative; overflow: hidden;">
                 <span>SELBY'S PHOTO</span>
-                <small>01</small>
+                <small style="position: absolute; top: 14px; right: 16px; z-index: 2;">01</small>
             </div>
 
             <div class="leader-info">
@@ -222,9 +222,11 @@
         </article>
 
         <article class="leader-card">
-            <div class="leader-photo leader-photo-two">
-                <span>MKAY'S PHOTO</span>
-                <small>02</small>
+            <div class="leader-photo leader-photo-two" style="position: relative; overflow: hidden; padding: 0;">
+                <img src="{% static 'images/Mkay2.jpg' %}"
+                     alt="Mkay — Leadership"
+                     style="width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block;">
+                <small style="position: absolute; top: 14px; right: 16px; z-index: 2;">02</small>
             </div>
 
             <div class="leader-info">

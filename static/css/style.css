@@ -71,26 +71,47 @@ body:has(.navbar) main {
 
 .nav-links {
     display: flex;
-    gap: 32px;
+    align-items: center;
+    gap: 36px;
 }
 
 .nav-links a {
-    font-size: 14px;
-    font-weight: 600;
-    transition: color 0.3s;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    transition: color 0.25s ease;
 }
 
 .nav-links a:hover {
     color: var(--purple);
 }
 
+@media (min-width: 651px) {
+    .nav-links a.active {
+        position: relative;
+        color: var(--purple);
+    }
+
+    .nav-links a.active::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -7px;
+        transform: translateX(-50%);
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--purple);
+    }
+}
+
 .nav-button,
 .primary-button {
     background: var(--dark);
     color: white;
-    padding: 14px 23px;
+    padding: 14px 26px;
     border-radius: 30px;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     display: inline-block;
     transition: 0.3s;
@@ -387,7 +408,11 @@ body:has(.navbar) main {
 
 @media (max-width: 900px) {
     .nav-links {
-        gap: 15px;
+        gap: 18px;
+    }
+
+    .nav-links a {
+        font-size: 15px;
     }
 
     .hero {
@@ -530,6 +555,7 @@ body:has(.navbar) main {
     /* the panel: always in the page, so it can fade and slide instead of snapping */
     .nav-links {
         display: flex;
+        align-items: stretch;
         top: calc(100% - 4px);
         left: 5%;
         right: 5%;

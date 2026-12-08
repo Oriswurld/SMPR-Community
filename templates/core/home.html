@@ -133,25 +133,25 @@
 
     <div class="event-grid">
 
-        <div class="event-placeholder">
-            <div class="placeholder-image">
-                <span>EVENT IMAGE</span>
+        <div class="event-card">
+            <div class="event-media">
+                <img src="{% static 'images/Cinemaa.jpg' %}" alt="SMPR Cinema Outing">
+                <span class="event-status">UPCOMING EVENT</span>
             </div>
 
             <div class="event-info">
-                <span class="event-status">UPCOMING EVENT</span>
                 <h3>Something exciting is coming.</h3>
-                <p>Event details will be announced here.</p>
+                <p>Event details will be announced soon.</p>
             </div>
         </div>
 
-        <div class="event-placeholder">
-            <div class="placeholder-image second-placeholder">
-                <span>EVENT IMAGE</span>
+        <div class="event-card">
+            <div class="event-media">
+                <img src="{% static 'images/Dinner2.jpg' %}" alt="SMPR Dinner & Award Night">
+                <span class="event-status">UPCOMING EVENT</span>
             </div>
 
             <div class="event-info">
-                <span class="event-status">UPCOMING EVENT</span>
                 <h3>Get ready for the next one.</h3>
                 <p>Stay connected for upcoming SMPR activities.</p>
             </div>
@@ -196,15 +196,15 @@
 
     <div class="bento-gallery">
         <figure class="bento-card bento-hero">
-            <img src="{% static 'images/dinner.jpg' %}" alt="SMPR Award Night">
+            <img src="{% static 'images/Bowling1.jpg' %}" alt="SMPR Award Night">
             <figcaption>
                 <span class="bento-tag">FEATURED NIGHT</span>
-                <strong>SMPR Dinner &amp; Award Night</strong>
+                <strong>Bowling Days</strong>
             </figcaption>
         </figure>
 
         <figure class="bento-card bento-wide">
-            <img src="{% static 'images/community-hangout.jpg' %}" alt="Community Hangout">
+            <img src="{% static 'images/CmHangout.jpg' %}" alt="Community Hangout">
             <figcaption>
                 <span class="bento-tag">HANGOUT</span>
                 <strong>Abuja Weekend Linkup</strong>
@@ -212,7 +212,7 @@
         </figure>
 
         <figure class="bento-card">
-            <img src="{% static 'images/movie-night.jpg' %}" alt="Cinema Night">
+            <img src="{% static 'images/Cinema.jpg' %}" alt="Cinema Night">
             <figcaption>
                 <span class="bento-tag">CINEMA</span>
                 <strong>Movie Night</strong>
@@ -220,7 +220,7 @@
         </figure>
 
         <figure class="bento-card">
-            <img src="{% static 'images/games-day.jpg' %}" alt="Games Day">
+            <img src="{% static 'images/cards.jpg' %}" alt="Games Day">
             <figcaption>
                 <span class="bento-tag">GAMES</span>
                 <strong>Games &amp; Fun</strong>
@@ -429,7 +429,7 @@
         Come for the experiences. Stay for the people.
     </p>
 
-    <a href="#community" class="primary-button">
+    <a href="{% url 'auth' %}" class="primary-button">
         Discover SMPR ↗
     </a>
 

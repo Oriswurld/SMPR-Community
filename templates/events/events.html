@@ -19,15 +19,16 @@
             From cinema outings to spontaneous hangouts,
             there's always something happening with SMPR.
         </p>
-        <a href="#upcoming-events" class="events-hero-btn">
+        <a href="{% url 'auth' %}" class="events-hero-btn">
             Explore events <span>↗</span>
         </a>
     </div>
 
     <div class="events-hero-visual">
-        <!-- Event image placeholder -->
-        <div class="events-hero-image">
-            <span>SMPR EVENT PHOTO</span>
+        <div class="events-hero-image" style="overflow: hidden; padding: 0;">
+            <img src="{% static 'images/Bowling2.jpg' %}"
+                 alt="SMPR Monopoly Game Night"
+                 style="width: 100%; height: 100%; object-fit: cover; display: block;">
         </div>
         <div class="events-hero-sticker">GOOD<br>ENERGY ✳</div>
     </div>
@@ -131,8 +132,8 @@
         </a>
     </div>
 
-    <div class="past-events-visual">
-        <span>PAST EVENT PHOTOS</span>
+    <div class="past-events-visual" style="overflow: hidden;">
+        <img src="{% static 'images/Monopoly.jpg' %}" alt="SMPR Past Event" style="width: 100%; height: 100%; object-fit: cover; display: block;">
     </div>
 </section>
 
