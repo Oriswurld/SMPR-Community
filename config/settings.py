@@ -211,3 +211,24 @@ else:
 DEFAULT_FROM_EMAIL = "SMPR <onboarding@resend.dev>"   # change once your domain is verified
 PASSWORD_RESET_TIMEOUT = 3600
 
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "WARNING",
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}
