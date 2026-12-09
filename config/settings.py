@@ -204,11 +204,10 @@ else:
     MAILERS = {
         "default": {
             "BACKEND": "core.mail.ResendEmailBackend",
-            "OPTIONS": {"api_key": os.environ["RESEND_API_KEY"]},
+            "OPTIONS": {"api_key": os.environ.get("RESEND_API_KEY", "")}
         },
     }
 
 DEFAULT_FROM_EMAIL = "SMPR <onboarding@resend.dev>"   # change once your domain is verified
 PASSWORD_RESET_TIMEOUT = 3600
 
-"OPTIONS": {"api_key": os.environ.get("RESEND_API_KEY", "")},
