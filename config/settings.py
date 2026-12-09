@@ -232,3 +232,8 @@ LOGGING = {
         },
     },
 }
+
+SECRET_KEY = (
+    os.environ.get('SECRET_KEY')
+    or 'django-insecure-%q&p@$3i#qt0q9*hus60dv(1$80+_m#(12(mq1e3w8xn290f=f'
+)
