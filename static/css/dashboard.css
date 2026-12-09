@@ -1010,3 +1010,16 @@ body { font-variant-emoji: text; }
     .dg-stat { min-width: 0; }
     .dg-stat span, .dg-stat small { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
 }
+
+/* Admin/member sidebar: keep the unread badge inside the profile card */
+.dashboard-sidebar .sidebar-profile .nt-wrap {
+    margin-right: 12px;          /* space between the bell and the card edge */
+}
+.dashboard-sidebar .sidebar-profile .nt-bell {
+    position: relative;
+}
+.dashboard-sidebar .sidebar-profile .nt-badge {
+    top: -5px;
+    right: -5px;                 /* overhangs the bell by 5px, not more */
+    left: auto;
+}

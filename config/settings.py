@@ -35,17 +35,21 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+CSRF_TRUSTED_ORIGINS = []
 
-# Render provides this automatically (e.g. smpr-community.onrender.com)
-RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
-if RENDER_EXTERNAL_HOSTNAME:
-    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
-    CSRF_TRUSTED_ORIGINS = [f'https://{RENDER_EXTERNAL_HOSTNAME}']
+# Render and Railway each provide their own hostname automatically
+for _host in (
+    os.environ.get('RENDER_EXTERNAL_HOSTNAME'),   # e.g. smpr-community.onrender.com
+    os.environ.get('RAILWAY_PUBLIC_DOMAIN'),      # e.g. smpr-production.up.railway.app
+):
+    if _host:
+        ALLOWED_HOSTS.append(_host)
+        CSRF_TRUSTED_ORIGINS.append(f'https://{_host}')
 
-# Optional: extra hosts (e.g. a custom domain), comma separated
-_extra_hosts = os.environ.get('EXTRA_ALLOWED_HOSTS', '')
-ALLOWED_HOSTS += [h.strip() for h in _extra_hosts.split(',') if h.strip()]
-
+# Optional: extra hosts (e.g. your custom domain), comma separated
+for _h in [h.strip() for h in os.environ.get('EXTRA_ALLOWED_HOSTS', '').split(',') if h.strip()]:
+    ALLOWED_HOSTS.append(_h)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{_h}')
 
 # Application definition
 

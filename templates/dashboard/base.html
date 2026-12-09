@@ -1,5 +1,4 @@
 {% load static %}
-<link rel="stylesheet" href="{% static 'css/dashboard_selects.css' %}">
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,20 +12,28 @@
 
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard_selects.css' %}">
     <link rel="stylesheet" href="{% static 'css/admin_hub.css' %}">
 
     <style>
         .admin-badge-pill {
             display: inline-block;
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 999px;
             background: rgba(198, 242, 78, 0.16);
             color: var(--lime);
-            font-size: .68rem;
+            font-size: .62rem;
             font-weight: 700;
-            letter-spacing: .12em;
-            margin-top: 2px;
+            letter-spacing: .08em;
+            margin-top: 3px;
+            white-space: nowrap;
         }
+
+        .sidebar-profile {
+            padding-right: 36px;   /* room for the badge that overhangs the bell */
+            padding-top: 14px;     /* keeps the badge off the top edge */
+            overflow: visible;
+         }
 
         .dashboard-sidebar {
             gap: 16px;
@@ -82,6 +89,7 @@
                 <strong>{{ user.first_name|default:user.username }}</strong>
                 <span class="admin-badge-pill">{% if user.is_superuser %}SUPERUSER{% else %}ADMIN HUB{% endif %}</span>
             </div>
+            {% include 'notifications/_bell.html' %}
         </div>
 
         <nav class="dashboard-nav">
@@ -120,7 +128,6 @@
                 Polls &amp; Nominations
             </a>
 
-
             <a href="{% url 'dashboard:post_list' %}" class="dashboard-nav-link {% if 'post' in request.resolver_match.url_name or 'comment' in request.resolver_match.url_name %}active{% endif %}">
                 <span class="nav-icon">✎</span>
                 Moderation
@@ -132,8 +139,6 @@
                 <span class="nav-icon">⚡</span>
                 Activity Log
             </a>
-
-            
 
             <a href="{% url 'logout' %}" class="dashboard-nav-link logout-link">
                 <span class="nav-icon">↪</span>
