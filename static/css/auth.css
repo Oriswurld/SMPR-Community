@@ -692,3 +692,93 @@ body > footer,
     .auth-visual-content > * { opacity: 1; }
 }
 .auth-section.auth-solo { grid-template-columns: minmax(0, 1fr); }
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+main {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+.auth-page,
+.auth-wrapper,
+.auth-container {
+    min-height: 100vh;
+    min-height: 100svh;
+    margin-top: 0;
+}
+
+/* ======================================================
+   AUTH: PHONE / TABLET LAYOUT (dark branded backdrop)
+   ====================================================== */
+   @media (max-width: 960px) {
+    .auth-section {
+        min-height: 100vh;
+        min-height: 100svh;
+        background: var(--ink);
+    }
+
+    .auth-section .auth-form-side {
+        position: relative;
+        overflow: hidden;
+        justify-content: flex-start;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: calc(32px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+        background:
+            radial-gradient(110% 55% at 50% 0%, rgba(124, 58, 237, .55), transparent 70%),
+            radial-gradient(90% 40% at 10% 100%, rgba(124, 58, 237, .35), transparent 70%),
+            var(--ink);
+    }
+
+    /* same decorative shapes as the desktop panel */
+    .auth-section .auth-form-side::before,
+    .auth-section .auth-form-side::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .auth-section .auth-form-side::before {
+        top: -90px; right: -80px;
+        width: 250px; height: 250px;
+        background: var(--purple);
+        opacity: .55;
+        animation: drift 12s ease-in-out infinite;
+    }
+    .auth-section .auth-form-side::after {
+        bottom: -40px; left: -34px;
+        width: 130px; height: 130px;
+        border: 16px solid var(--coral);
+        opacity: .7;
+        animation: drift 9s ease-in-out infinite reverse;
+    }
+    .auth-section .auth-form-side > * { position: relative; z-index: 1; }
+
+    /* logo + tagline above the card */
+    .auth-section .auth-mobile-logo { text-align: center; margin-bottom: 6px; }
+    .auth-section .auth-mobile-logo a { color: var(--paper); font-size: 2.3rem; }
+    .auth-section .auth-mobile-logo a span { color: var(--lime); }
+    .auth-section .auth-mobile-logo::after {
+        content: "Good people. Good times. Great energy.";
+        display: block;
+        margin-top: 10px;
+        font-size: .74rem;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: var(--lime);
+    }
+
+    /* the card floats on the dark background */
+    .auth-section .auth-card {
+        padding: 26px 22px;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .08);
+    }
+
+    .auth-section .auth-footer { color: var(--muted); }
+}
