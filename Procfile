@@ -1,1 +1,1 @@
-web: python manage.py migrate && gunicorn config.wsgi --log-file -
+python manage.py migrate && (python manage.py createsuperuser --noinput || true) && gunicorn config.wsgi --log-file -
