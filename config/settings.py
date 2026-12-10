@@ -66,8 +66,26 @@ INSTALLED_APPS = [
     'gallery',
     'dashboard',
     'notifications',
-    'inbox'
+    'inbox',
+    'storages'
 ]
+
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ.get("AWS_S3_BUCKET_NAME"),
+            "access_key": os.environ.get("AWS_ACCESS_KEY_ID"),
+            "secret_key": os.environ.get("AWS_SECRET_ACCESS_KEY"),
+            "endpoint_url": os.environ.get("AWS_ENDPOINT_URL"),
+            "region_name": os.environ.get("AWS_DEFAULT_REGION", "auto"),
+            "querystring_auth": True,
+        },
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
