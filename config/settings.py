@@ -67,11 +67,11 @@ INSTALLED_APPS = [
     'dashboard',
     'notifications',
     'inbox',
-    'storages'
+    'storages',
 ]
 
-STORAGES = {
-    "default": {
+if os.environ.get("AWS_S3_BUCKET_NAME"):
+    _default_storage = {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
             "bucket_name": os.environ.get("AWS_S3_BUCKET_NAME"),
@@ -81,9 +81,18 @@ STORAGES = {
             "region_name": os.environ.get("AWS_DEFAULT_REGION", "auto"),
             "querystring_auth": True,
         },
-    },
+    }
+else:
+    _default_storage = {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    }
+
+STORAGES = {
+    "default": _default_storage,
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        # Non-manifest version: won't crash the build if a {% static %}
+        # reference points to a missing/misspelled file.
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
     },
 }
 
@@ -175,17 +184,6 @@ STATICFILES_DIRS = [
 
 # collectstatic copies everything here; WhiteNoise serves it in production
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-
-STORAGES = {
-    'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
-    },
-    'staticfiles': {
-        # Non-manifest version: won't crash the build if a {% static %}
-        # reference points to a missing/misspelled file.
-        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-    },
-}
 
 
 # Email
