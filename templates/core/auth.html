@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static auth_extras %}
 
 {% block title %}Join SMPR | Good People. Good Times.{% endblock %}
 
@@ -176,46 +176,53 @@
             </form>
 
             <!-- SIGNUP FORM -->
-            <form method="POST" action="{% url 'auth' %}" class="auth-form hidden" id="signup-form">
-                {% csrf_token %}
-                <input type="hidden" name="form_type" value="signup">
+            <form method="POST" action="{% url 'auth' %}" class="auth-form hidden" id="signup-form"
+            data-check-username="{% url 'check_username' %}" data-check-email="{% url 'check_email' %}">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="signup">
 
-                <div class="form-group">
-                    <label for="signup-name">Full name</label>
-                    <input
-                        type="text"
-                        id="signup-name"
-                        name="full_name"
-                        placeholder="Enter your full name"
-                        autocomplete="name"
-                        required
-                    >
-                </div>
+            <div class="form-group">
+                <label for="signup-name">Full name</label>
+                <input
+                    type="text"
+                    id="signup-name"
+                    name="full_name"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+                <p class="field-hint" id="hint-name" aria-live="polite"></p>
+            </div>
 
-                <div class="form-group">
-                    <label for="signup-username">Username</label>
-                    <input
-                        type="text"
-                        id="signup-username"
-                        name="username"
-                        placeholder="Choose a username"
-                        autocomplete="username"
-                        required
-                    >
-                </div>
+            <div class="form-group">
+                <label for="signup-username">Username</label>
+                <input
+                    type="text"
+                    id="signup-username"
+                    name="username"
+                    placeholder="Choose a username"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required
+                >
+                <p class="field-hint" id="hint-username" aria-live="polite"></p>
+            </div>
 
-                <div class="form-group">
-                    <label for="signup-email">Email address</label>
-                    <input
-                        type="email"
-                        id="signup-email"
-                        name="email"
-                        placeholder="Enter your email address"
-                        autocomplete="email"
-                        required
-                    >
-                </div>
-
+            <div class="form-group">
+                <label for="signup-email">Email address</label>
+                <input
+                    type="email"
+                    id="signup-email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    autocomplete="email"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    required
+                >
+                <p class="field-hint" id="hint-email" aria-live="polite"></p>
+            </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="signup-password">Password</label>
@@ -241,7 +248,13 @@
                         >
                     </div>
                 </div>
-
+                {% password_rules as pw_rules %}
+                <ul class="pw-rules" id="pw-rules" aria-label="Password requirements">
+                    {% for rule in pw_rules %}
+                        <li>{{ rule }}</li>
+                    {% endfor %}
+                    <li data-rule="match">Both passwords match</li>
+                </ul>
                 <label class="terms-check">
                     <input type="checkbox" name="agree_terms" required>
                     <span>I agree to the SMPR community terms and guidelines.</span>
@@ -273,4 +286,6 @@
 
 {% block extra_js %}
 <script src="{% static 'js/auth.js' %}"></script>
+<script src="{% static 'js/password-rules.js' %}"></script>
+<script src="{% static 'js/signup-checks.js' %}"></script>
 {% endblock %}

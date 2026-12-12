@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
+
 urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
@@ -9,6 +10,8 @@ urlpatterns = [
     path('community/', views.community, name='community'),
     # path('gallery/', views.gallery, name='gallery'),
     path('auth/', views.auth_page, name='auth'),
+    path('auth/check-username/', views.check_username, name='check_username'),
+    path('auth/check-email/', views.check_email, name='check_email'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path( 'community/post/create/', views.create_community_post,name='create_community_post'),

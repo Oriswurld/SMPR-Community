@@ -782,3 +782,80 @@ main {
 
     .auth-section .auth-footer { color: var(--muted); }
 }
+
+.pw-rules {
+    display: grid;
+    gap: 8px;
+    margin: -2px 0 2px;
+    padding: 14px 16px;
+    list-style: none;
+    border-radius: 16px;
+    background: #f6f0ff;
+    font-size: .88rem;
+}
+
+.pw-rules li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-soft);
+    transition: color .25s ease;
+}
+
+.pw-rules li::before {
+    content: "";
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+    transition: background .25s ease, border-color .25s ease;
+}
+
+.pw-rules li.ok { color: var(--success); font-weight: 600; }
+.pw-rules li.ok::before {
+    border-color: var(--success);
+    background: var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 11px no-repeat;
+}
+
+.pw-rules li.bad { color: var(--error); }
+.pw-rules li.bad::before { border-color: var(--error); }
+
+.pw-rules.shake { animation: shake .5s; }
+
+.field-hint {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: .84rem;
+    line-height: 1.4;
+    color: var(--text-soft);
+}
+.field-hint.show { display: flex; }
+
+.field-hint::before {
+    content: "";
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+}
+.field-hint.ok   { color: var(--success); font-weight: 600; }
+.field-hint.ok::before {
+    border-color: var(--success);
+    background: var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 9px no-repeat;
+}
+.field-hint.bad  { color: var(--error); font-weight: 600; }
+.field-hint.warn { color: #8a5600; font-weight: 600; }
+.field-hint.wait::before {
+    border-color: var(--line);
+    border-top-color: var(--purple);
+    animation: hintSpin .7s linear infinite;
+}
+@keyframes hintSpin { to { transform: rotate(360deg); } }
+
+.form-group input.is-ok  { border-color: var(--success); }
+.form-group input.is-bad { border-color: var(--error); }

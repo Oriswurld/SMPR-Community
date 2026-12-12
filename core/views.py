@@ -16,6 +16,14 @@ from django.utils import timezone
 from gallery.models import MediaItem
 from dashboard.permissions import is_dashboard_admin
 from .forms import ProfileUpdateForm, StyledPasswordChangeForm
+import re
+from django.contrib.auth import get_user_model
+from django.core.cache import cache
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+
+_USERNAME_RE = re.compile(r'^[\w.-]{3,30}$')
+
 from .models import (
     CommunityAnnouncement,
     CommunityComment,
@@ -422,6 +430,47 @@ def auth_page(request):
 
     return render(request, 'core/auth.html')
 
+
+@require_GET
+def check_username(request):
+    # light rate limit: 60 checks a minute per visitor
+    fwd = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    ip = fwd.split(',')[0].strip() or request.META.get('REMOTE_ADDR', '')
+    key = f'unamechk:{ip}'
+    hits = cache.get(key, 0)
+    if hits >= 60:
+        return JsonResponse({'ok': False, 'message': 'Slow down a little and try again.'}, status=429)
+    cache.set(key, hits + 1, 60)
+
+    username = (request.GET.get('username') or '').strip()
+    if not _USERNAME_RE.match(username):
+        return JsonResponse({'ok': False, 'message': 'Use 3 to 30 letters, numbers, dots, dashes or underscores.'})
+
+    User = get_user_model()
+    taken = User.objects.filter(username__iexact=username).exists()
+    if taken:
+        return JsonResponse({'ok': False, 'message': 'That username is taken.'})
+    return JsonResponse({'ok': True, 'message': f'{username} is available.'})
+
+@require_GET
+def check_email(request):
+    # stricter limit than usernames: 30 checks a minute per visitor
+    fwd = request.META.get('HTTP_X_FORWARDED_FOR', '')
+    ip = fwd.split(',')[0].strip() or request.META.get('REMOTE_ADDR', '')
+    key = f'emailchk:{ip}'
+    hits = cache.get(key, 0)
+    if hits >= 30:
+        return JsonResponse({'ok': False, 'message': 'Slow down a little and try again.'}, status=429)
+    cache.set(key, hits + 1, 60)
+
+    email = (request.GET.get('email') or '').strip()
+    if not email or '@' not in email:
+        return JsonResponse({'ok': False, 'message': 'Enter a valid email address.'})
+
+    User = get_user_model()
+    if User.objects.filter(email__iexact=email).exists():
+        return JsonResponse({'ok': False, 'message': 'An account with this email already exists. Try logging in.'})
+    return JsonResponse({'ok': True, 'message': 'Looks good.'})
 
 def logout_view(request):
     logout(request)
