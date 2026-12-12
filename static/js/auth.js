@@ -179,6 +179,10 @@
                 text: '“Zero clout chasing, just genuine people who actually show up when plans are made.”',
                 author: '— Chinedu, Member',
             },
+            {
+                text: '“You dont just get to make money, you get to make friends.”',
+                author: '— Henrriatta, Member',
+            },
         ];
 
         // Fisher-Yates shuffle so the order is random each visit without immediate repeats
@@ -216,6 +220,7 @@
             }, 4500);
         }
     }
+    
     document.querySelectorAll('.password-toggle').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.dataset.target);
