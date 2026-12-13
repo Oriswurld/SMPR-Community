@@ -763,3 +763,96 @@
     .admin-hero-banner { padding: 24px; }
     .admin-hero-orb { display: none; }
 }
+
+/* ---------- Pagination ---------- */
+.ah-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    flex-wrap: wrap;
+    margin: 28px 0 12px;
+    padding: 14px 18px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(30, 31, 43, .06), 0 10px 30px -18px rgba(30, 31, 43, .25);
+}
+
+.ah-pager-info {
+    margin: 0;
+    font-size: .92rem;
+    color: #6b6c7a;
+}
+.ah-pager-info b { color: #1E1F2B; }
+
+.ah-pager-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ah-pg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1.5px solid rgba(30, 31, 43, .12);
+    border-radius: 999px;
+    background: #fff;
+    font: 700 .92rem 'DM Sans', sans-serif;
+    color: #1E1F2B;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease, color .2s ease;
+}
+
+a.ah-pg:hover {
+    border-color: #8B7CF6;
+    background: #F3F0FF;
+    color: #5B49D6;
+    transform: translateY(-2px);
+}
+
+a.ah-pg:focus-visible {
+    outline: 3px solid #8B7CF6;
+    outline-offset: 2px;
+}
+
+.ah-pg.is-current {
+    border-color: #1E1F2B;
+    background: #1E1F2B;
+    color: #D4FF4F;
+    cursor: default;
+}
+
+.ah-pg.is-disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.ah-pg-gap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    color: #9a9ba8;
+    font-weight: 700;
+}
+
+@media (max-width: 640px) {
+    .ah-pager { justify-content: center; text-align: center; padding: 14px; }
+    .ah-pager-info { width: 100%; }
+    /* on phones keep only Prev, the current page and Next */
+    .ah-pg-num:not(.is-current),
+    .ah-pg-gap { display: none; }
+    .ah-pg { min-width: 46px; height: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ah-pg { transition: none; }
+}

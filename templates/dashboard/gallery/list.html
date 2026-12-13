@@ -15,6 +15,7 @@
         <h1>Gallery<span>.</span></h1>
     </div>
     <div class="admin-topbar-actions">
+        <a class="ah-btn" href="{% url 'dashboard:gallery_preview' %}">Preview as member</a>
         <a class="ah-btn" href="{% url 'dashboard:album_list' %}">Manage Albums</a>
         <a class="ah-btn" href="{% url 'dashboard:category_list' %}">Categories</a>
         <a class="ah-btn primary" href="{% url 'dashboard:media_upload' %}">+ Upload Media</a>

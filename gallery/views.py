@@ -2,7 +2,8 @@ from django.shortcuts import render
 from .models import Album, Category, MediaItem
 
 
-def gallery(request):
+def build_gallery_context():
+    """Everything the member gallery page needs. Shared with the admin preview."""
     items = list(
         MediaItem.objects.select_related('album', 'category')
         .order_by('-created_at')
@@ -29,7 +30,7 @@ def gallery(request):
             featured_photos.append(p)
             seen_ids.add(p.pk)
 
-    context = {
+    return {
         'items': items,
         'categories': categories,
         'albums': albums,
@@ -38,6 +39,10 @@ def gallery(request):
         'video_count': video_count,
         'category_count': categories.count() or albums.count(),
     }
+
+
+def gallery(request):
+    context = build_gallery_context()
 
     if request.user.is_authenticated:
         return render(request, 'gallery/dashboard_gallery.html', context)

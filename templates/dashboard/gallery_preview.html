@@ -1,0 +1,30 @@
+{% extends 'dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Gallery preview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery.css' %}">
+<style>
+    .gp-banner {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-wrap: wrap;
+        margin-bottom: 18px; padding: 12px 18px;
+        border-radius: 16px; background: #1E1F2B; color: #D4FF4F;
+        font-size: .9rem; font-weight: 600;
+    }
+    .gp-banner a {
+        padding: 8px 16px; border-radius: 999px;
+        background: #D4FF4F; color: #1E1F2B; font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gp-banner">
+    <span>Member preview: this is how members see the gallery.</span>
+    <a href="{% url 'dashboard:media_list' %}">Back to media</a>
+</div>
+
+{% include 'gallery/_gallery_content.html' %}
+{% endblock %}

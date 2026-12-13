@@ -1,13 +1,39 @@
 {% if is_paginated %}
-<div class="pager">
-  {% if page_obj.has_previous %}
-    <a class="btn sm" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">← Prev</a>
-  {% endif %}
+{% with current=page_obj.number last=page_obj.paginator.num_pages %}
+<nav class="ah-pager" aria-label="Pagination">
 
-  <span>Page <b>{{ page_obj.number }}</b> of <b>{{ page_obj.paginator.num_pages }}</b></span>
+    <p class="ah-pager-info">
+        Showing <b>{{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}</b>
+        of <b>{{ page_obj.paginator.count }}</b>
+    </p>
 
-  {% if page_obj.has_next %}
-    <a class="btn sm" href="?{% for k, v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">Next →</a>
-  {% endif %}
-</div>
+    <ul class="ah-pager-list">
+        <li>
+            {% if page_obj.has_previous %}
+                <a class="ah-pg ah-pg-nav" rel="prev" href="{% querystring page=page_obj.previous_page_number %}">&larr; Prev</a>
+            {% else %}
+                <span class="ah-pg ah-pg-nav is-disabled" aria-disabled="true">&larr; Prev</span>
+            {% endif %}
+        </li>
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == current %}
+                <li><span class="ah-pg ah-pg-num is-current" aria-current="page">{{ num }}</span></li>
+            {% elif num == 1 or num == last or num >= current|add:"-1" and num <= current|add:"1" %}
+                <li><a class="ah-pg ah-pg-num" href="{% querystring page=num %}" aria-label="Page {{ num }}">{{ num }}</a></li>
+            {% elif num == current|add:"-2" or num == current|add:"2" %}
+                <li><span class="ah-pg-gap" aria-hidden="true">&hellip;</span></li>
+            {% endif %}
+        {% endfor %}
+
+        <li>
+            {% if page_obj.has_next %}
+                <a class="ah-pg ah-pg-nav" rel="next" href="{% querystring page=page_obj.next_page_number %}">Next &rarr;</a>
+            {% else %}
+                <span class="ah-pg ah-pg-nav is-disabled" aria-disabled="true">Next &rarr;</span>
+            {% endif %}
+        </li>
+    </ul>
+</nav>
+{% endwith %}
 {% endif %}

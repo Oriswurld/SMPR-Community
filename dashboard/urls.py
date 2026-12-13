@@ -47,7 +47,7 @@ urlpatterns = [
     path('gallery/categories/new/', v.CategoryCreate.as_view(), name='category_create'),
     path('gallery/categories/<int:pk>/edit/', v.CategoryUpdate.as_view(), name='category_update'),
     path('gallery/categories/<int:pk>/delete/', v.CategoryDelete.as_view(), name='category_delete'),
-
+    path('gallery/preview/', v.GalleryPreview.as_view(), name='gallery_preview'),
     # fr polls
     path('polls/', v.PollList.as_view(), name='poll_list'),
     path('polls/new/', v.PollCreate.as_view(), name='poll_create'),

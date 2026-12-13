@@ -25,6 +25,7 @@ from events.models import Event, EventRegistration
 from gallery.models import Album, Category, MediaItem
  
 from datetime import timedelta
+from gallery.views import build_gallery_context
 
 from . import forms as f
 from .models import AdminActionLog, log_action
@@ -800,3 +801,8 @@ class NominationReject(AdminRequiredMixin, View):
 class PollNominationsToggle(ToggleBase):
     model, field, label = Poll, 'accepts_nominations', 'Nominations'
     success_url_name = 'dashboard:poll_list'
+
+class GalleryPreview(AdminRequiredMixin, View):
+    """Admin-side preview of the member gallery page."""
+    def get(self, request):
+        return render(request, 'dashboard/gallery_preview.html', build_gallery_context())
