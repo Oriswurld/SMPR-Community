@@ -1023,3 +1023,96 @@ body { font-variant-emoji: text; }
     right: -5px;                 /* overhangs the bell by 5px, not more */
     left: auto;
 }
+
+/* ===== Dashboard home: upcoming events + membership states (append to dashboard_home.css) ===== */
+
+.ue-list {
+    display: grid;
+    gap: 12px;
+}
+
+.ue-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 14px 18px;
+    border: 1.5px solid var(--line, #e4daf8);
+    border-radius: 22px;
+    background: #fff;
+    transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.ue-row:hover {
+    border-color: var(--purple, #7c3aed);
+    box-shadow: 0 16px 30px -22px rgba(28, 15, 63, .5);
+}
+
+.ue-date {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 18px;
+    background: var(--ink, #1c0f3f);
+    color: var(--lime, #c6f24e);
+    line-height: 1;
+}
+
+.ue-date strong { font-size: 1.35rem; }
+.ue-date span { margin-top: 3px; font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #cfc3f5; }
+
+.ue-info { min-width: 0; }
+
+.ue-info h3 {
+    margin: 0 0 4px;
+    font-size: 1.08rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.ue-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0;
+    font-size: .86rem;
+    color: #6a5d8f;
+}
+
+.ue-where { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+
+.ue-price {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #f0e9ff;
+    color: var(--purple, #7c3aed);
+    font-size: .76rem;
+    font-weight: 800;
+}
+
+.ue-action { display: flex; justify-content: flex-end; max-width: 280px; }
+.ue-action .er { margin: 0; padding: 0; }
+.ue-action .er-btn { padding: 11px 20px; font-size: .9rem; white-space: nowrap; }
+
+@media (max-width: 640px) {
+    .ue-row { grid-template-columns: auto minmax(0, 1fr); padding: 14px; }
+    .ue-date { width: 52px; height: 52px; }
+    .ue-action { grid-column: 1 / -1; justify-content: stretch; max-width: none; }
+    .ue-action .er, .ue-action form { width: 100%; }
+    .ue-action .er-btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ue-row { transition: none; }
+}
+
+/* membership states set by an admin */
+.membership-badge.active    { background: #e3f6ea; color: #14633a; }
+.membership-badge.expired   { background: #fff1d6; color: #8a5600; }
+.membership-badge.suspended { background: #fde7e3; color: #a22714; }
+
+.membership-panel.is-active .membership-panel-icon    { background: var(--lime, #c6f24e); color: var(--ink, #1c0f3f); }
+.membership-panel.is-expired .membership-panel-icon   { background: #ffe2a6; color: #8a5600; }
+.membership-panel.is-suspended .membership-panel-icon { background: #ffd0c8; color: #a22714; }

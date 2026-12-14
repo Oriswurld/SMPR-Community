@@ -1,1 +1,12 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
 
+{% block title %}Gallery | SMPR Moments{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_gallery.css' %}">
+{% endblock %}
+
+{% block content %}
+    {% include 'gallery/_gallery_content.html' %}
+{% endblock %}

@@ -3,11 +3,12 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="{% static 'css/dashboard_forms.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="fm-page">
+<div class="fm-page{% if 'event' in title|lower %} has-event-aside{% endif %}">
 
 <header class="admin-topbar">
     <div>
@@ -18,85 +19,403 @@
     </div>
 </header>
 
-<form method="post" enctype="multipart/form-data" class="fm-card" novalidate>
-    {% csrf_token %}
+<div class="fm-layout">
+    <form method="post" enctype="multipart/form-data" class="fm-card" novalidate>
+        {% csrf_token %}
 
-    {% if form.non_field_errors %}
-        <div class="fm-errors">{{ form.non_field_errors }}</div>
-    {% endif %}
-
-    {# When editing a gallery item, show what you are editing #}
-    {% if object.file and object.media_type %}
-    <div class="fm-preview">
-        {% if object.media_type == 'video' %}
-            <video src="{{ object.file.url }}" controls preload="metadata"></video>
-        {% else %}
-            <img src="{{ object.file.url }}" alt="{{ object.caption }}">
+        {% if form.non_field_errors %}
+            <div class="fm-errors">{{ form.non_field_errors }}</div>
         {% endif %}
-    </div>
-    {% endif %}
 
-    {% for field in form %}
-        {% if field.is_hidden %}
-            {{ field }}
+        {# When editing a gallery item, show what you are editing #}
+        {% if object.file and object.media_type %}
+        <div class="fm-preview">
+            {% if object.media_type == 'video' %}
+                <video src="{{ object.file.url }}" controls preload="metadata"></video>
+            {% else %}
+                <img src="{{ object.file.url }}" alt="{{ object.caption }}">
+            {% endif %}
+        </div>
+        {% endif %}
 
-        {% elif field.widget_type == 'checkbox' %}
-            <div class="fm-field">
-                <label class="fm-switch" for="{{ field.id_for_label }}">
-                    {{ field }}
-                    <span>
-                        <strong>{{ field.label }}</strong>
-                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
-                    </span>
-                </label>
-                {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
-            </div>
-
-        {% elif field.widget_type == 'radioselect' %}
-            <div class="fm-field">
-                <span class="fm-label">{{ field.label }}{% if not field.field.required %} <span class="fm-optional">(optional)</span>{% endif %}</span>
-                <div class="fm-choices{% if field.name == 'color' %} is-swatches{% endif %}">
-                    {% for radio in field %}
-                    <label class="fm-choice">
-                        {{ radio.tag }}
-                        {% if field.name == 'color' %}<span class="fm-swatch" style="--c: {{ radio.data.value }}"></span>{% endif %}
-                        <span class="fm-choice-text">{{ radio.choice_label }}</span>
-                    </label>
-                    {% endfor %}
-                </div>
-                {% if field.help_text %}<p class="fm-help">{{ field.help_text }}</p>{% endif %}
-                {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
-            </div>
-
-        {% else %}
-            <div class="fm-field fm-type-{{ field.widget_type }}">
-                <label class="fm-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="fm-optional">(optional)</span>{% endif %}</label>
+        {% for field in form %}
+            {% if field.is_hidden %}
                 {{ field }}
-                {% if field.help_text %}<p class="fm-help">{{ field.help_text }}</p>{% endif %}
-                {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
-            </div>
-        {% endif %}
-    {% endfor %}
 
-    {% if formset %}
-        <h3 class="fm-subhead">Options</h3>
-        {{ formset.management_form }}
-        {{ formset.non_form_errors }}
-        {% for sub in formset %}
-            <div class="fm-option-row">
-                {{ sub.id }}{{ sub.text }}
-                {% if sub.instance.pk %}<label class="fm-remove">{{ sub.DELETE }} Remove</label>{% endif %}
-                {{ sub.text.errors }}
-            </div>
+            {% elif field.widget_type == 'checkbox' %}
+                <div class="fm-field">
+                    <label class="fm-switch" for="{{ field.id_for_label }}">
+                        {{ field }}
+                        <span>
+                            <strong>{{ field.label }}</strong>
+                            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        </span>
+                    </label>
+                    {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
+                </div>
+
+            {% elif field.widget_type == 'radioselect' %}
+                <div class="fm-field">
+                    <span class="fm-label">{{ field.label }}{% if not field.field.required %} <span class="fm-optional">(optional)</span>{% endif %}</span>
+                    <div class="fm-choices{% if field.name == 'color' %} is-swatches{% endif %}">
+                        {% for radio in field %}
+                        <label class="fm-choice">
+                            {{ radio.tag }}
+                            {% if field.name == 'color' %}<span class="fm-swatch" style="--c: {{ radio.data.value }}"></span>{% endif %}
+                            <span class="fm-choice-text">{{ radio.choice_label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    {% if field.help_text %}<p class="fm-help">{{ field.help_text }}</p>{% endif %}
+                    {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
+                </div>
+
+            {% else %}
+                <div class="fm-field fm-type-{{ field.widget_type }}">
+                    <label class="fm-label" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="fm-optional">(optional)</span>{% endif %}</label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="fm-help">{{ field.help_text }}</p>{% endif %}
+                    {% for e in field.errors %}<div class="fm-error">{{ e }}</div>{% endfor %}
+                </div>
+            {% endif %}
         {% endfor %}
-        <p class="fm-help">Need more options? Save, then edit the poll to add more.</p>
-    {% endif %}
 
-    <div class="fm-actions">
-        <button class="fm-save" type="submit">Save</button>
-        <a class="ah-btn" href="javascript:history.back()">Cancel</a>
-    </div>
-</form>
+        {% if formset %}
+            <h3 class="fm-subhead">Options</h3>
+            {{ formset.management_form }}
+            {{ formset.non_form_errors }}
+            {% for sub in formset %}
+                <div class="fm-option-row">
+                    {{ sub.id }}{{ sub.text }}
+                    {% if sub.instance.pk %}<label class="fm-remove">{{ sub.DELETE }} Remove</label>{% endif %}
+                    {{ sub.text.errors }}
+                </div>
+            {% endfor %}
+            <p class="fm-help">Need more options? Save, then edit the poll to add more.</p>
+        {% endif %}
+
+        <div class="fm-actions">
+            <button class="fm-save" type="submit">Save</button>
+            <a class="ah-btn" href="javascript:history.back()">Cancel</a>
+        </div>
+    </form>
+
+    {% if 'event' in title|lower %}
+    <aside class="fm-aside" aria-label="Schedule radar">
+        {# existing_events is passed from the view (see get_context_data) #}
+        {{ existing_events|default:"[]"|json_script:"fmExistingEvents" }}
+
+        <div class="fm-aside-card fm-live-preview">
+            <div class="fm-aside-top">
+                <span class="fm-pill">Live Preview</span>
+                <span class="fm-status-dot" id="fmPreviewStatus">Draft</span>
+            </div>
+            <h2 class="fm-preview-title" id="fmPreviewTitle">Untitled event</h2>
+            <p class="fm-preview-meta" id="fmPreviewSchedule">Pick a start date and time</p>
+            <p class="fm-preview-loc" id="fmPreviewLocation">Location not set yet</p>
+            <p class="fm-preview-desc" id="fmPreviewDesc">Event details will appear here as you fill out the form.</p>
+        </div>
+
+        <div class="fm-aside-card fm-radar">
+            <div class="fm-aside-top">
+                <span class="fm-pill">Schedule Radar</span>
+                <span class="fm-radar-status" id="radarStatus">Pick a date</span>
+            </div>
+
+            <div class="fm-week" id="radarWeek" aria-hidden="true"></div>
+
+            <h3 class="fm-aside-heading" id="radarHeading">No date chosen yet</h3>
+            <ul class="fm-radar-list" id="radarList" aria-live="polite">
+                <li class="fm-radar-empty">Choose a start time to see what else is happening that day.</li>
+            </ul>
+            <button type="button" class="fm-suggest-btn" id="suggestSlot" hidden>Move to next free slot</button>
+        </div>
+
+        <div class="fm-aside-card">
+            <h3 class="fm-aside-heading">Duration</h3>
+            <p class="fm-aside-copy">Set <strong>Start at</strong> first, then tap a preset to fill in <strong>End at</strong>.</p>
+            <div class="fm-preset-row">
+                <button type="button" class="fm-preset-btn" data-add-hours="1">+1 hr</button>
+                <button type="button" class="fm-preset-btn" data-add-hours="2">+2 hrs</button>
+                <button type="button" class="fm-preset-btn" data-add-hours="4">+4 hrs</button>
+                <button type="button" class="fm-preset-btn" data-add-hours="24">+1 day</button>
+            </div>
+            <div class="fm-readout">
+                <div><small>Lasts</small><strong id="durationValue">Not set</strong></div>
+                <div><small>Starts</small><strong id="countdownValue">Not set</strong></div>
+            </div>
+            <ul class="fm-checklist">
+                <li id="chkTitle"><span class="fm-chk-mark"></span> Event title</li>
+                <li id="chkStart"><span class="fm-chk-mark"></span> Start date and time</li>
+                <li id="chkLocation"><span class="fm-chk-mark"></span> Venue or location</li>
+            </ul>
+        </div>
+
+        <div class="fm-aside-card">
+            <h3 class="fm-aside-heading" id="monthLabel">This month</h3>
+            <p class="fm-aside-copy">How busy the month of your chosen date is.</p>
+            <div class="fm-stats">
+                <div><strong id="monthCount">0</strong><small>Events</small></div>
+                <div><strong id="monthBusy">None</strong><small>Busiest day</small></div>
+                <div><strong id="monthFree">0</strong><small>Free days</small></div>
+            </div>
+        </div>
+    </aside>
+    {% endif %}
+</div>
 
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+(function () {
+    const page = document.querySelector('.fm-page');
+    if (!page) return;
+
+    // Replaced below on event pages; harmless no-op everywhere else.
+    let syncEventPreview = () => {};
+
+    const dtInputs = page.querySelectorAll('input[type="datetime-local"]');
+    const pickers = new Map();
+
+    if (window.flatpickr && dtInputs.length) {
+        dtInputs.forEach((input) => {
+            const fp = flatpickr(input, {
+                enableTime: true,
+                dateFormat: 'Y-m-d\\TH:i',
+                altInput: true,
+                altInputClass: 'fm-date-input',
+                altFormat: 'D, d M Y · H:i',
+                time_24hr: true,
+                allowInput: true,
+                monthSelectorType: 'static', // plain text month, no native dropdown
+                disableMobile: true,         // always use the styled calendar
+                onChange: () => syncEventPreview(),
+            });
+            pickers.set(input, fp);
+        });
+    }
+
+    if (!page.classList.contains('has-event-aside')) return;
+
+    const form = page.querySelector('.fm-card');
+    if (!form) return;
+
+    const findField = (suffix) => form.querySelector(`[name$="${suffix}"]`);
+    const startInput = findField('start_at') || findField('starts_at') || findField('start_time');
+    const endInput = findField('end_at') || findField('ends_at') || findField('end_time');
+
+    const raw = document.getElementById('fmExistingEvents');
+    let parsed = [];
+    try { parsed = raw ? JSON.parse(raw.textContent) : []; } catch (err) { parsed = []; }
+    const existing = (Array.isArray(parsed) ? parsed : []).map((e) => {
+        const start = new Date(e.start);
+        return {
+            title: e.title,
+            start: start,
+            end: e.end ? new Date(e.end) : new Date(start.getTime() + 3600000),
+        };
+    }).filter((e) => !Number.isNaN(e.start.getTime()));
+
+    const weekEl = document.getElementById('radarWeek');
+    const listEl = document.getElementById('radarList');
+    const headEl = document.getElementById('radarHeading');
+    const statusEl = document.getElementById('radarStatus');
+
+    const titleInput = findField('title');
+    const descInput = findField('description');
+    const locInput = findField('location');
+
+    const previewTitle = document.getElementById('fmPreviewTitle');
+    const previewSchedule = document.getElementById('fmPreviewSchedule');
+    const previewLocation = document.getElementById('fmPreviewLocation');
+    const previewDesc = document.getElementById('fmPreviewDesc');
+    const previewStatus = document.getElementById('fmPreviewStatus');
+
+    const chkTitle = document.getElementById('chkTitle');
+    const chkStart = document.getElementById('chkStart');
+    const chkLocation = document.getElementById('chkLocation');
+
+    const suggestEl = document.getElementById('suggestSlot');
+    const durationEl = document.getElementById('durationValue');
+    const countdownEl = document.getElementById('countdownValue');
+    const monthLabelEl = document.getElementById('monthLabel');
+    const monthCountEl = document.getElementById('monthCount');
+    const monthBusyEl = document.getElementById('monthBusy');
+    const monthFreeEl = document.getElementById('monthFree');
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const toLocalIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+    function formatDisplayDate(val) {
+        const d = new Date(val);
+        if (Number.isNaN(d.getTime())) return val;
+        return d.toLocaleString(undefined, {
+            weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit',
+        });
+    }
+
+    function formatDuration(mins) {
+        if (mins < 60) return `${mins} min`;
+        if (mins < 1440) {
+            const h = Math.floor(mins / 60), m = mins % 60;
+            return m ? `${h} hr ${m} min` : `${h} hr${h > 1 ? 's' : ''}`;
+        }
+        const days = Math.floor(mins / 1440), h = Math.round((mins % 1440) / 60);
+        return h ? `${days} day${days > 1 ? 's' : ''} ${h} hr` : `${days} day${days > 1 ? 's' : ''}`;
+    }
+
+    function setPicker(input, date) {
+        const p = pickers.get(input);
+        if (p) {
+            p.setDate(date, true); // fires onChange, which refreshes the panel
+        } else {
+            input.value = toLocalIso(date);
+            syncEventPreview();
+        }
+    }
+
+    const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    const fmtTime = (d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    syncEventPreview = function () {
+        const titleVal = titleInput ? titleInput.value.trim() : '';
+        const descVal = descInput ? descInput.value.trim() : '';
+        const locVal = locInput ? locInput.value.trim() : '';
+        const startVal = startInput ? startInput.value : '';
+        const endVal = endInput ? endInput.value : '';
+
+        // live preview + checklist
+        previewTitle.textContent = titleVal || 'Untitled event';
+        previewLocation.textContent = locVal || 'Location not set yet';
+        previewDesc.textContent = descVal || 'Event details will appear here as you fill out the form.';
+        previewSchedule.textContent = startVal
+            ? formatDisplayDate(startVal) + (endVal ? ' → ' + formatDisplayDate(endVal) : '')
+            : 'Pick a start date and time';
+
+        const readyCount = [titleVal, startVal, locVal].filter(Boolean).length;
+        previewStatus.textContent = readyCount >= 2 ? 'Ready' : 'Draft';
+        previewStatus.classList.toggle('is-ready', readyCount >= 2);
+        chkTitle.classList.toggle('is-done', Boolean(titleVal));
+        chkStart.classList.toggle('is-done', Boolean(startVal));
+        chkLocation.classList.toggle('is-done', Boolean(locVal));
+
+        const s = startVal ? new Date(startVal) : null;
+        if (!s || Number.isNaN(s.getTime())) {
+            durationEl.textContent = 'Not set';
+            countdownEl.textContent = 'Not set';
+            suggestEl.hidden = true;
+            return;
+        }
+
+        let e = endInput && endInput.value ? new Date(endInput.value) : new Date(s.getTime() + 3600000);
+        if (Number.isNaN(e.getTime()) || e <= s) e = new Date(s.getTime() + 3600000);
+
+        // 7-day strip centred on the chosen day
+        weekEl.innerHTML = '';
+        for (let i = -3; i <= 3; i++) {
+            const day = new Date(s);
+            day.setDate(s.getDate() + i);
+            const count = existing.filter((ev) => sameDay(ev.start, day)).length;
+            const cell = document.createElement('div');
+            cell.className = 'fm-day' + (i === 0 ? ' is-active' : '');
+            cell.innerHTML =
+                `<small>${day.toLocaleDateString([], { weekday: 'short' })}</small>` +
+                `<strong>${day.getDate()}</strong>` +
+                `<span class="fm-dots">${'<i></i>'.repeat(Math.min(count, 3))}</span>`;
+            weekEl.appendChild(cell);
+        }
+
+        // events on the chosen day + clash check
+        const todays = existing.filter((ev) => sameDay(ev.start, s)).sort((a, b) => a.start - b.start);
+        const clashes = todays.filter((ev) => s < ev.end && ev.start < e);
+
+        headEl.textContent = s.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+        listEl.innerHTML = todays.length ? '' : '<li class="fm-radar-empty">Nothing else is booked for this day.</li>';
+        todays.forEach((ev) => {
+            const li = document.createElement('li');
+            li.className = clashes.includes(ev) ? 'is-clash' : '';
+            li.innerHTML = '<b></b><span></span><em>' + fmtTime(ev.start) + '</em>';
+            li.querySelector('span').textContent = ev.title; // textContent keeps titles safe from HTML injection
+            listEl.appendChild(li);
+        });
+
+        statusEl.textContent = clashes.length
+            ? `${clashes.length} clash${clashes.length > 1 ? 'es' : ''}`
+            : 'No clashes';
+        statusEl.className = 'fm-radar-status ' + (clashes.length ? 'is-clash' : 'is-clear');
+        suggestEl.hidden = !clashes.length;
+
+        // duration + countdown
+        const endRaw = endVal ? new Date(endVal) : null;
+        const hasEnd = endRaw && !Number.isNaN(endRaw.getTime()) && endRaw > s;
+        durationEl.textContent = hasEnd ? formatDuration(Math.round((endRaw - s) / 60000)) : 'Not set';
+
+        const diffDays = Math.ceil((s - new Date()) / 86400000);
+        countdownEl.textContent = s < new Date() ? 'In the past'
+            : diffDays <= 0 ? 'Today'
+            : diffDays === 1 ? 'Tomorrow'
+            : `In ${diffDays} days`;
+
+        // month overview
+        const monthEvents = existing.filter((ev) =>
+            ev.start.getMonth() === s.getMonth() && ev.start.getFullYear() === s.getFullYear());
+        const perDay = {};
+        monthEvents.forEach((ev) => { const d = ev.start.getDate(); perDay[d] = (perDay[d] || 0) + 1; });
+        let busiest = null;
+        Object.keys(perDay).forEach((d) => { if (busiest === null || perDay[d] > perDay[busiest]) busiest = d; });
+        const daysInMonth = new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate();
+
+        monthLabelEl.textContent = s.toLocaleDateString([], { month: 'long', year: 'numeric' });
+        monthCountEl.textContent = monthEvents.length;
+        monthBusyEl.textContent = busiest
+            ? new Date(s.getFullYear(), s.getMonth(), Number(busiest)).toLocaleDateString([], { day: 'numeric', month: 'short' })
+            : 'None';
+        monthFreeEl.textContent = daysInMonth - Object.keys(perDay).length;
+    };
+
+    // jump to the first slot after the chosen start that does not overlap anything
+    suggestEl.addEventListener('click', () => {
+        const s = new Date(startInput.value);
+        if (Number.isNaN(s.getTime())) return;
+        const endRaw = endInput && endInput.value ? new Date(endInput.value) : null;
+        const length = endRaw && endRaw > s ? endRaw - s : 3600000;
+
+        let candidate = new Date(s);
+        for (let i = 0; i < 100; i++) {
+            const end = new Date(candidate.getTime() + length);
+            const blocker = existing
+                .filter((ev) => candidate < ev.end && ev.start < end)
+                .sort((a, b) => b.end - a.end)[0];
+            if (!blocker) break;
+            candidate = new Date(blocker.end);
+        }
+
+        if (endInput) setPicker(endInput, new Date(candidate.getTime() + length));
+        setPicker(startInput, candidate);
+    });
+
+    // duration presets
+    page.querySelectorAll('[data-add-hours]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (!startInput || !endInput || !startInput.value) return;
+            const base = new Date(startInput.value);
+            if (Number.isNaN(base.getTime())) return;
+            const hours = Number(btn.getAttribute('data-add-hours')) || 0;
+            setPicker(endInput, new Date(base.getTime() + hours * 3600 * 1000));
+        });
+    });
+
+    [titleInput, descInput, locInput, startInput, endInput].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', syncEventPreview);
+        el.addEventListener('change', syncEventPreview);
+    });
+
+    syncEventPreview();
+})();
+</script>
 {% endblock %}

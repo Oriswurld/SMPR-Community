@@ -1,5 +1,5 @@
 {% extends 'core/dashboard_base.html' %}
-{% load static %}
+{% load static event_extras %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/dashboard_home.css' %}">
@@ -63,7 +63,7 @@
             <span>MEMBERSHIP</span>
             <span class="stat-icon purple-icon">✦</span>
         </div>
-        <h3>Pending</h3>
+        <h3>{{ user.profile.get_membership_status_display|default:"Pending" }}</h3>
         <p>Your membership status</p>
     </div>
 
@@ -72,8 +72,9 @@
             <span>MY EVENTS</span>
             <span class="stat-icon lime-icon">▦</span>
         </div>
-        <h3>0</h3>
-        <p>Events registered</p>
+        {% my_event_count user as my_events %}
+        <h3>{{ my_events }}</h3>
+        <p>Event{{ my_events|pluralize }} registered</p>
     </div>
 
     <div class="dashboard-stat-card">
@@ -88,7 +89,8 @@
 </section>
 
 
-<!-- MEMBERSHIP -->
+<!-- MEMBERSHIP (follows whatever an admin sets on the member's profile) -->
+{% with profile=user.profile status=user.profile.membership_status %}
 <section class="dashboard-section" id="membership">
 
     <div class="dashboard-section-heading">
@@ -97,30 +99,52 @@
             <h2>My Membership</h2>
         </div>
 
-        <span class="membership-badge pending">● Pending</span>
+        <span class="membership-badge {{ status|default:'pending' }}">&#9679; {{ profile.get_membership_status_display|default:"Pending" }}</span>
     </div>
 
-    <div class="membership-panel">
-        <div class="membership-panel-icon">✦</div>
+    <div class="membership-panel is-{{ status|default:'pending' }}">
+        <div class="membership-panel-icon">{% if status == 'active' %}&#10003;{% elif status == 'suspended' or status == 'expired' %}!{% else %}&#10022;{% endif %}</div>
 
         <div class="membership-panel-content">
-            <h3>Your SMPR journey starts here.</h3>
+            {% if status == 'active' %}
+                <h3>You're an active SMPR member.</h3>
+                <p>
+                    {% if profile.membership_expires %}
+                        Your membership runs until <strong>{{ profile.membership_expires|date:"F j, Y" }}</strong>.
+                    {% else %}
+                        Your membership has no end date. Enjoy every event, poll and conversation.
+                    {% endif %}
+                </p>
+                <a href="{% url 'community' %}?from_dashboard=1" class="dashboard-text-link">Say hi in the community &rarr;</a>
 
-            <p>
-                Your membership status and community access
-                will appear here once your application has been reviewed.
-            </p>
+            {% elif status == 'expired' %}
+                <h3>Your membership has expired.</h3>
+                <p>
+                    {% if profile.membership_expires %}It ended on <strong>{{ profile.membership_expires|date:"F j, Y" }}</strong>. {% endif %}
+                    Message an SMPR admin with the mail button at the bottom right to renew.
+                </p>
+                <a href="{% url 'events' %}?from_dashboard=1" class="dashboard-text-link">Browse upcoming events &rarr;</a>
 
-            <a href="{% url 'community' %}?from_dashboard=1" class="dashboard-text-link">
-                Explore the Community →
-            </a>
+            {% elif status == 'suspended' %}
+                <h3>Your membership is on hold.</h3>
+                <p>An SMPR admin has paused your membership. Use the mail button at the bottom right to ask why or to get it sorted out.</p>
+
+            {% else %}
+                <h3>Your application is with the SMPR team.</h3>
+                <p>
+                    An admin will review it soon, and this page will update as soon as they do.
+                    You can already look around the community while you wait.
+                </p>
+                <a href="{% url 'community' %}?from_dashboard=1" class="dashboard-text-link">Explore the community &rarr;</a>
+            {% endif %}
         </div>
     </div>
 
 </section>
+{% endwith %}
 
 
-<!-- UPCOMING EVENTS -->
+<!-- UPCOMING EVENTS (latest events published by SMPR admins) -->
 <section class="dashboard-section" id="my-events">
 
     <div class="dashboard-section-heading">
@@ -130,24 +154,53 @@
         </div>
 
         <a href="{% url 'events' %}?from_dashboard=1" class="dashboard-text-link">
-            View all events →
+            View all events &rarr;
         </a>
     </div>
 
-    <div class="dashboard-empty-card">
-        <div class="empty-card-icon">▦</div>
+    {% upcoming_events 3 as upcoming %}
+    {% if upcoming %}
+    <div class="ue-list">
+        {% for event in upcoming %}
+        <article class="ue-row">
+            <div class="ue-date" aria-hidden="true">
+                <strong>{{ event.start_at|date:"d" }}</strong>
+                <span>{{ event.start_at|date:"M" }}</span>
+            </div>
 
-        <h3>Your next adventure awaits.</h3>
+            <div class="ue-info">
+                <h3>{{ event.title }}</h3>
+                <p class="ue-meta">
+                    <span>{{ event.start_at|date:"D" }} &middot; {{ event.start_at|date:"g:i A" }}</span>
+                    <span class="ue-where">
+                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        {{ event.location|default:"Location to be announced" }}
+                    </span>
+                    <span class="ue-price">{{ event.price_display }}</span>
+                </p>
+            </div>
+
+            <div class="ue-action">
+                {% include 'core/_register_box.html' with event=event %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="dashboard-empty-card">
+        <div class="empty-card-icon">&#9638;</div>
+
+        <h3>No events on the calendar yet.</h3>
 
         <p>
-            Once you register for SMPR events,
-            they'll show up here.
+            New events show up here as soon as the SMPR team posts them.
         </p>
 
         <a href="{% url 'events' %}?from_dashboard=1" class="empty-card-button">
-            Discover Events →
+            See past events &rarr;
         </a>
     </div>
+    {% endif %}
 
 </section>
 
