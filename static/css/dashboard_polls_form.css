@@ -2,6 +2,7 @@
    SMPR - Dashboard > Create / edit poll (templates/dashboard/polls/forms.html)
    File: static/css/dashboard_polls_form.css
    Scoped to .pf-page so the rest of the dashboard is untouched.
+   The flatpickr calendar lives on <body>, so it carries its own variables.
    ========================================================= */
 
    .pf-page {
@@ -15,8 +16,21 @@
     --pf-line: rgba(30, 31, 43, 0.1);
     --pf-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    max-width: 780px;
+    max-width: 1120px;
 }
+
+.pf-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+@media (min-width: 960px) {
+    .pf-layout { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr); }
+}
+
+[hidden] { display: none !important; }
 
 /* ---------- Top bar ---------- */
 
@@ -76,13 +90,26 @@
 /* ---------- The form card ---------- */
 
 .poll-form-card {
+    position: relative;
     max-width: none;
     padding: 32px;
     border-radius: 26px;
     background: #fff;
-    border: 1px solid var(--pf-line);
+    border: 1px solid rgba(124, 105, 245, 0.16);
     box-shadow: 0 24px 48px -32px rgba(30, 31, 43, 0.3);
     animation: pfRise 0.6s var(--pf-ease) 0.06s both;
+}
+
+/* lime-to-purple accent bar along the top edge */
+.poll-form-card::before {
+    content: "";
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    top: 0;
+    height: 4px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(90deg, var(--pf-lime), var(--pf-purple));
 }
 
 /* section headings: a numbered step, because the form really is in steps */
@@ -116,7 +143,6 @@
 /* ---------- Fields ---------- */
 
 .pf-field { margin-bottom: 22px; }
-.pf-field[data-narrow] { max-width: 320px; }
 
 .pf-field label.pf-label {
     display: block;
@@ -135,7 +161,7 @@
     box-sizing: border-box;
     padding: 14px 16px;
     border-radius: 14px;
-    border: 1.5px solid transparent;
+    border: 1.5px solid rgba(124, 105, 245, 0.22);
     font: inherit;
     font-size: 15px;
     color: var(--pf-ink);
@@ -149,15 +175,43 @@
 .pf-field textarea::placeholder { color: #9A9BAA; }
 
 .pf-field input:hover,
-.pf-field textarea:hover { border-color: rgba(124, 105, 245, 0.35); }
+.pf-field textarea:hover { border-color: var(--pf-purple); background: #F9F8FE; }
 
 .pf-field input:focus,
 .pf-field textarea:focus {
     outline: none;
     background: #fff;
     border-color: var(--pf-soft);
-    box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.2);
+    box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.22);
 }
+
+/* date field gets a calendar icon */
+.pf-field input.pf-date-input {
+    padding-left: 46px;
+    cursor: pointer;
+    background: var(--pf-wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%237C69F5' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") 16px center / 20px no-repeat;
+}
+.pf-field input.pf-date-input:hover { background-color: #F9F8FE; }
+.pf-field input.pf-date-input:focus { background-color: #fff; }
+
+/* quick close-date chips */
+.pf-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.pf-chip-label { font-size: 13px; font-weight: 600; color: var(--pf-muted); margin-right: 2px; }
+.pf-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(124, 105, 245, 0.28);
+    background: #fff;
+    color: var(--pf-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s var(--pf-ease);
+}
+.pf-chip:hover { background: var(--pf-ink); border-color: var(--pf-ink); color: var(--pf-lime); transform: translateY(-1px); }
+.pf-chip:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+.pf-chip-clear { border-style: dashed; color: var(--pf-muted); }
 
 .pf-field-error {
     margin-top: 7px;
@@ -186,11 +240,142 @@
 }
 .pf-errors ul { margin: 0; padding-left: 18px; }
 
+/* ---------- Flatpickr Calendar Theme ---------- */
+
+.flatpickr-calendar {
+    --pf-ink: #1E1F2B;
+    --pf-lime: #D4FF4F;
+    --pf-purple: #7C69F5;
+    --pf-soft: #8B7CF6;
+    --pf-wash: #F4F2FB;
+
+    width: 330px;
+    padding: 0 0 10px;
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 30px 60px -20px rgba(30, 31, 43, 0.45), 0 0 0 1px rgba(124, 105, 245, 0.18);
+    font-family: inherit;
+    overflow: hidden;
+}
+.flatpickr-calendar.open { animation: pfPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes pfPop {
+    from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+    to   { opacity: 1; transform: none; }
+}
+
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after,
+.flatpickr-calendar.arrowBottom::before,
+.flatpickr-calendar.arrowBottom::after { display: none; }
+
+.flatpickr-innerContainer,
+.flatpickr-rContainer,
+.flatpickr-days,
+.dayContainer { width: 100%; min-width: 0; max-width: none; }
+.dayContainer { padding: 6px 10px; justify-content: space-between; }
+
+.flatpickr-months {
+    align-items: center;
+    padding: 14px 10px;
+    background: linear-gradient(160deg, #1E1F2B 0%, #2A2548 100%);
+}
+.flatpickr-months .flatpickr-month { height: 34px; color: #fff; }
+.flatpickr-current-month { font-size: 17px; font-weight: 700; padding-top: 4px; color: #fff; }
+.flatpickr-current-month .cur-month,
+.flatpickr-current-month input.cur-year { color: #fff; font-weight: 700; }
+.flatpickr-current-month .cur-month:hover,
+.numInputWrapper:hover { background: rgba(255, 255, 255, 0.08); }
+.numInputWrapper span.arrowUp::after { border-bottom-color: var(--pf-lime); }
+.numInputWrapper span.arrowDown::after { border-top-color: var(--pf-lime); }
+
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+    top: 12px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--pf-lime);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+.flatpickr-months .flatpickr-prev-month { left: 10px; }
+.flatpickr-months .flatpickr-next-month { right: 10px; }
+.flatpickr-months .flatpickr-prev-month svg,
+.flatpickr-months .flatpickr-next-month svg { width: 13px; height: 13px; fill: var(--pf-lime); }
+.flatpickr-months .flatpickr-prev-month:hover,
+.flatpickr-months .flatpickr-next-month:hover { background: rgba(212, 255, 79, 0.15); transform: scale(1.08); }
+.flatpickr-months .flatpickr-prev-month:hover svg,
+.flatpickr-months .flatpickr-next-month:hover svg { fill: #fff; }
+
+.flatpickr-monthDropdown-months { color: #fff; }
+.flatpickr-monthDropdown-months option { background: #fff; color: var(--pf-ink); }
+
+.flatpickr-weekdays { height: 40px; margin-top: 6px; }
+span.flatpickr-weekday {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pf-purple);
+}
+
+.flatpickr-day {
+    max-width: 40px;
+    height: 40px;
+    line-height: 40px;
+    margin: 2px 0;
+    border: 0;
+    border-radius: 50%;
+    font-weight: 500;
+    color: var(--pf-ink);
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+.flatpickr-day:hover,
+.flatpickr-day:focus { background: rgba(212, 255, 79, 0.45); border: 0; transform: scale(1.08); }
+.flatpickr-day.prevMonthDay,
+.flatpickr-day.nextMonthDay { color: rgba(30, 31, 43, 0.28); }
+.flatpickr-day.flatpickr-disabled { color: rgba(30, 31, 43, 0.2); }
+.flatpickr-day.today:not(.selected) {
+    background: var(--pf-wash);
+    box-shadow: inset 0 0 0 1.5px var(--pf-purple);
+    font-weight: 700;
+}
+.flatpickr-day.selected,
+.flatpickr-day.selected:hover,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+    background: var(--pf-ink);
+    border: 0;
+    color: var(--pf-lime);
+    font-weight: 700;
+    box-shadow: 0 8px 16px -6px rgba(30, 31, 43, 0.55);
+    transform: scale(1.05);
+}
+
+.flatpickr-time {
+    margin: 6px 10px 0;
+    height: 52px;
+    max-height: 52px;
+    border: 0 !important;
+    border-radius: 16px;
+    background: var(--pf-wash);
+}
+.flatpickr-time input,
+.flatpickr-time .flatpickr-am-pm { font-weight: 700; font-size: 18px; color: var(--pf-ink); }
+.flatpickr-time .flatpickr-time-separator { color: var(--pf-purple); font-weight: 700; }
+.flatpickr-time input:hover,
+.flatpickr-time input:focus,
+.flatpickr-time .flatpickr-am-pm:hover { background: rgba(124, 105, 245, 0.12); }
+
 /* ---------- Switches ---------- */
 
 .pf-toggles-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 12px;
     margin: 0 0 6px;
 }
@@ -217,7 +402,6 @@
 
 .pf-toggle-card:has(input:focus-visible) { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
 
-/* the checkbox becomes a switch and sits above the text */
 .pf-toggle-card input[type="checkbox"] {
     appearance: none;
     -webkit-appearance: none;
@@ -326,6 +510,26 @@
     box-shadow: 0 0 0 4px rgba(139, 124, 246, 0.2);
 }
 
+/* remove button on newly added rows */
+.pf-row-remove {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1.5px solid rgba(180, 35, 24, 0.2);
+    border-radius: 50%;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--pf-danger);
+    background: #fff;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--pf-ease);
+}
+.pf-row-remove:hover { background: var(--pf-danger); color: #fff; transform: scale(1.08); }
+.pf-row-remove:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 2px; }
+
 .pf-delete-label {
     display: inline-flex;
     align-items: center;
@@ -344,11 +548,174 @@
 .pf-delete-label:has(input:checked) { background: var(--pf-danger); border-color: var(--pf-danger); color: #fff; }
 .pf-delete-label input { width: 16px; height: 16px; margin: 0; accent-color: var(--pf-danger); cursor: pointer; }
 
-/* an option marked for removal fades and gets struck through */
 .pf-option-row:has(.pf-delete-label input:checked) { opacity: 0.55; }
 .pf-option-row:has(.pf-delete-label input:checked) input[type="text"] { text-decoration: line-through; }
 
 .pf-option-row .pf-field-error { flex-basis: 100%; margin: -2px 0 0 44px; }
+
+/* ---------- Side panel ---------- */
+
+.pf-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    animation: pfRise 0.6s var(--pf-ease) 0.12s both;
+}
+
+.pf-aside-card {
+    padding: 24px;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid rgba(124, 105, 245, 0.18);
+    box-shadow: 0 20px 40px -30px rgba(30, 31, 43, 0.28);
+}
+
+.pf-aside-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.pf-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--pf-lime);
+    color: var(--pf-ink);
+}
+
+.pf-aside-heading {
+    margin: 0 0 6px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--pf-ink);
+}
+.pf-aside-copy { margin: 0 0 16px; font-size: 13px; line-height: 1.5; color: var(--pf-muted); }
+
+/* ballot preview */
+.pf-ballot {
+    background: linear-gradient(160deg, #1E1F2B 0%, #2A2548 100%);
+    color: #fff;
+    border-color: rgba(212, 255, 79, 0.25);
+}
+
+.pf-status { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, 0.7); }
+.pf-status.is-ready { color: var(--pf-lime); }
+.pf-status.is-hidden { color: #FFB86B; }
+
+.pf-stage-tag {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+}
+.pf-stage-tag.is-nom { background: rgba(212, 255, 79, 0.16); color: var(--pf-lime); }
+
+.pf-pv-question {
+    margin: 0 0 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #fff;
+    word-break: break-word;
+}
+.pf-pv-desc { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.72); word-break: break-word; }
+.pf-pv-mode { margin: 14px 0 10px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
+
+.pf-pv-options { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pf-pv-options li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    animation: pfRise 0.35s var(--pf-ease) both;
+}
+.pf-pv-options li span { min-width: 0; word-break: break-word; }
+.pf-pv-mark { flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.45); }
+.pf-pv-mark.is-square { border-radius: 5px; }
+.pf-pv-options li.pf-pv-empty { border-style: dashed; color: rgba(255, 255, 255, 0.6); background: none; }
+
+.pf-pv-nominate {
+    margin-top: 10px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 1.5px dashed rgba(212, 255, 79, 0.55);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--pf-lime);
+}
+.pf-pv-closes {
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+/* journey */
+.pf-flow { list-style: none; margin: 0; padding: 0; display: grid; }
+.pf-flow li {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: 18px;
+    opacity: 0.45;
+    transition: opacity 0.25s ease;
+}
+.pf-flow li:last-child { padding-bottom: 0; }
+.pf-flow li::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 18px;
+    bottom: 2px;
+    width: 2px;
+    background: var(--pf-line);
+}
+.pf-flow li:last-child::before { display: none; }
+.pf-flow li.is-on { opacity: 1; }
+
+.pf-flow-dot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid rgba(30, 31, 43, 0.25);
+    transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.pf-flow li.is-on .pf-flow-dot { background: var(--pf-purple); border-color: var(--pf-purple); box-shadow: 0 0 0 4px rgba(212, 255, 79, 0.65); }
+.pf-flow strong { display: block; font-size: 14px; color: var(--pf-ink); }
+.pf-flow small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--pf-muted); }
+
+/* checklist */
+.pf-checklist { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.pf-checklist li { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--pf-muted); }
+.pf-chk-mark { flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%; background: rgba(30, 31, 43, 0.18); }
+.pf-checklist li.is-done { color: var(--pf-ink); font-weight: 600; }
+.pf-checklist li.is-done .pf-chk-mark { background: var(--pf-purple); box-shadow: 0 0 0 3px rgba(212, 255, 79, 0.65); }
 
 /* ---------- Action bar (stays in view while you scroll) ---------- */
 
@@ -387,7 +754,9 @@
 /* ---------- Phones ---------- */
 
 @media (max-width: 600px) {
-    .poll-form-card { padding: 22px 18px; border-radius: 22px; }
+    .poll-form-card,
+    .pf-aside-card { padding: 22px 18px; border-radius: 22px; }
+    .poll-form-card::before { left: 18px; right: 18px; }
     .pf-actions { margin: 28px -18px -22px; padding: 14px 18px; border-radius: 0 0 22px 22px; }
     .pf-actions .pf-save-btn, .pf-actions .ah-btn { flex: 1; }
     .pf-options-box { padding: 18px; }
@@ -398,7 +767,8 @@
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-    .pf-page *, .pf-page *::before, .pf-page *::after {
+    .pf-page *, .pf-page *::before, .pf-page *::after,
+    .flatpickr-calendar, .flatpickr-calendar * {
         animation: none !important;
         transition: none !important;
     }

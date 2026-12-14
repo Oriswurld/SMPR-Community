@@ -3,6 +3,7 @@
 {% block title %}{% if object %}Edit Poll{% else %}Create Poll{% endif %} · SMPR Admin Hub{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <link rel="stylesheet" href="{% static 'css/dashboard_polls_form.css' %}">
 {% endblock %}
 
@@ -18,6 +19,7 @@
     </div>
 </header>
 
+<div class="pf-layout">
 <div class="poll-form-card">
     <form method="post">
         {% csrf_token %}
@@ -43,9 +45,17 @@
             {% if form.description.errors %}<div class="pf-field-error">{{ form.description.errors|join:", " }}</div>{% endif %}
         </div>
 
-        <div class="pf-field" data-narrow>
+        <div class="pf-field">
             <label class="pf-label" for="{{ form.closes_at.id_for_label }}">Closes at <span class="pf-optional">(optional)</span></label>
             {{ form.closes_at }}
+            <div class="pf-chip-row" aria-label="Quick close dates">
+                <span class="pf-chip-label">Close in</span>
+                <button type="button" class="pf-chip" data-close-days="1">1 day</button>
+                <button type="button" class="pf-chip" data-close-days="3">3 days</button>
+                <button type="button" class="pf-chip" data-close-days="7">1 week</button>
+                <button type="button" class="pf-chip" data-close-days="14">2 weeks</button>
+                <button type="button" class="pf-chip pf-chip-clear" id="pfClearClose">Clear</button>
+            </div>
             {% if form.closes_at.errors %}<div class="pf-field-error">{{ form.closes_at.errors|join:", " }}</div>{% endif %}
         </div>
 
@@ -112,36 +122,253 @@
         </div>
     </form>
 </div>
+
+<aside class="pf-aside" aria-label="Poll preview and checklist">
+
+    <div class="pf-aside-card pf-ballot">
+        <div class="pf-aside-top">
+            <span class="pf-pill">Ballot Preview</span>
+            <span class="pf-status" id="pvStatus">Draft</span>
+        </div>
+        <span class="pf-stage-tag" id="pvStage">Direct vote</span>
+        <h2 class="pf-pv-question" id="pvQuestion">Your question appears here</h2>
+        <p class="pf-pv-desc" id="pvDesc" hidden></p>
+        <p class="pf-pv-mode" id="pvMode">Select one</p>
+        <ul class="pf-pv-options" id="pvOptions">
+            <li class="pf-pv-empty">Add at least 2 options.</li>
+        </ul>
+        <div class="pf-pv-nominate" id="pvNominate" hidden>+ Nominate someone</div>
+        <p class="pf-pv-closes" id="pvCloses">No closing date. Stays open until you close it.</p>
+    </div>
+
+    <div class="pf-aside-card">
+        <h3 class="pf-aside-heading">Poll journey</h3>
+        <p class="pf-aside-copy">How this poll moves from idea to result.</p>
+        <ol class="pf-flow">
+            <li id="flowNominate"><span class="pf-flow-dot"></span><div><strong>Nominations</strong><small>Members suggest nominees. 3+ nominations auto-advance.</small></div></li>
+            <li id="flowVote" class="is-on"><span class="pf-flow-dot"></span><div><strong>Voting</strong><small id="flowVoteCopy">Members pick one option.</small></div></li>
+            <li id="flowClose"><span class="pf-flow-dot"></span><div><strong>Closes</strong><small id="flowCloseCopy">No closing date set.</small></div></li>
+        </ol>
+    </div>
+
+    <div class="pf-aside-card">
+        <h3 class="pf-aside-heading">Before you save</h3>
+        <ul class="pf-checklist">
+            <li id="ckQuestion"><span class="pf-chk-mark"></span> Question written</li>
+            <li id="ckBallot"><span class="pf-chk-mark"></span> <span id="ckBallotText">Ballot has 2+ options</span></li>
+            <li id="ckClose"><span class="pf-chk-mark"></span> Closing date set</li>
+            <li id="ckActive"><span class="pf-chk-mark"></span> Visible to members</li>
+        </ul>
+    </div>
+</aside>
+</div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
 (() => {
+    const page = document.querySelector('.pf-page');
     const list = document.getElementById('pollOptionsList');
     const addBtn = document.getElementById('addOptionRowBtn');
     const totalForms = document.querySelector('input[name$="-TOTAL_FORMS"]');
-    if (!list || !addBtn || !totalForms) return;
+    if (!page || !list || !addBtn || !totalForms) return;
 
     const prefix = totalForms.name.replace('-TOTAL_FORMS', '');
+    const $ = (id) => document.getElementById(id);
 
-    // Add placeholders to existing inputs
+    const qEl = $('{{ form.question.id_for_label }}');
+    const descEl = $('{{ form.description.id_for_label }}');
+    const closesEl = $('{{ form.closes_at.id_for_label }}');
+    const nomEl = $('{{ form.accepts_nominations.id_for_label }}');
+    const multiEl = $('{{ form.allow_multiple.id_for_label }}');
+    const activeEl = $('{{ form.is_active.id_for_label }}');
+
+    const pv = {
+        status: $('pvStatus'), stage: $('pvStage'), question: $('pvQuestion'), desc: $('pvDesc'),
+        mode: $('pvMode'), options: $('pvOptions'), nominate: $('pvNominate'), closes: $('pvCloses'),
+    };
+
+    let sync = () => {};
+
+    /* ---------- Date picker ---------- */
+    let closesPicker = null;
+    if (window.flatpickr && closesEl) {
+        closesPicker = flatpickr(closesEl, {
+            enableTime: true,
+            dateFormat: 'Y-m-d\\TH:i',
+            altInput: true,
+            altInputClass: 'pf-date-input',
+            altFormat: 'D, d M Y · H:i',
+            time_24hr: true,
+            allowInput: true,
+            monthSelectorType: 'static',
+            disableMobile: true,
+            onChange: () => sync(),
+        });
+    }
+
+    function setClose(date) {
+        if (closesPicker) closesPicker.setDate(date, true);
+        else if (closesEl) {
+            const pad = (n) => String(n).padStart(2, '0');
+            closesEl.value = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            sync();
+        }
+    }
+
+    page.querySelectorAll('[data-close-days]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const days = Number(btn.getAttribute('data-close-days')) || 1;
+            const d = new Date(Date.now() + days * 86400000);
+            d.setSeconds(0, 0);
+            setClose(d);
+        });
+    });
+
+    $('pfClearClose').addEventListener('click', () => {
+        if (closesPicker) closesPicker.clear();
+        else if (closesEl) closesEl.value = '';
+        sync();
+    });
+
+    /* ---------- Option rows ---------- */
     list.querySelectorAll('input[type="text"]').forEach((inp, idx) => {
         if (!inp.placeholder) inp.placeholder = `Option ${idx + 1}…`;
     });
 
+    function reindex() {
+        const rows = [...list.querySelectorAll('.pf-option-row')];
+        const nameRe = new RegExp(`^${prefix}-\\d+-`);
+        const idRe = new RegExp(`^id_${prefix}-\\d+-`);
+        rows.forEach((row, i) => {
+            const num = row.querySelector('.pf-option-num');
+            if (num) num.textContent = i + 1;
+            row.querySelectorAll('[name]').forEach((el) => {
+                el.name = el.name.replace(nameRe, `${prefix}-${i}-`);
+                if (el.id) el.id = el.id.replace(idRe, `id_${prefix}-${i}-`);
+            });
+        });
+        totalForms.value = rows.length;
+    }
+
     addBtn.addEventListener('click', () => {
         const idx = parseInt(totalForms.value, 10);
         const row = document.createElement('div');
-        row.className = 'pf-option-row';
+        row.className = 'pf-option-row is-new';
         row.innerHTML = `
             <span class="pf-option-num">${idx + 1}</span>
             <input type="text" name="${prefix}-${idx}-text" id="id_${prefix}-${idx}-text" placeholder="Option ${idx + 1}…">
+            <button type="button" class="pf-row-remove" aria-label="Remove this option">×</button>
         `;
         list.appendChild(row);
         totalForms.value = idx + 1;
         row.querySelector('input').focus();
+        sync();
     });
+
+    list.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.pf-row-remove');
+        if (!btn) return;
+        btn.closest('.pf-option-row').remove();
+        reindex();
+        sync();
+    });
+
+    list.addEventListener('input', () => sync());
+    list.addEventListener('change', () => sync());
+
+    /* ---------- Live preview ---------- */
+    const fmt = (d) => d.toLocaleString([], {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    });
+
+    function relative(d) {
+        const mins = Math.round((d - new Date()) / 60000);
+        if (mins <= 0) return 'already in the past';
+        if (mins < 60) return `in ${mins} min`;
+        if (mins < 1440) return `in ${Math.round(mins / 60)} hr`;
+        const days = Math.ceil(mins / 1440);
+        return `in ${days} day${days > 1 ? 's' : ''}`;
+    }
+
+    function setDone(id, on) { const el = $(id); if (el) el.classList.toggle('is-done', on); }
+
+    sync = function () {
+        const q = qEl ? qEl.value.trim() : '';
+        const desc = descEl ? descEl.value.trim() : '';
+        const nominations = nomEl ? nomEl.checked : false;
+        const multi = multiEl ? multiEl.checked : false;
+        const active = activeEl ? activeEl.checked : false;
+
+        const options = [];
+        list.querySelectorAll('.pf-option-row').forEach((row) => {
+            const del = row.querySelector('.pf-delete-label input');
+            if (del && del.checked) return;
+            const inp = row.querySelector('input[type="text"]');
+            if (inp && inp.value.trim()) options.push(inp.value.trim());
+        });
+
+        let closes = null;
+        if (closesEl && closesEl.value) {
+            const d = new Date(closesEl.value);
+            if (!Number.isNaN(d.getTime())) closes = d;
+        }
+
+        const ballotReady = nominations || options.length >= 2;
+        const ready = Boolean(q) && ballotReady;
+
+        // ballot card
+        pv.question.textContent = q || 'Your question appears here';
+        pv.desc.hidden = !desc;
+        pv.desc.textContent = desc;
+        pv.stage.textContent = nominations ? 'Stage 1 · Nominations open' : 'Direct vote';
+        pv.stage.classList.toggle('is-nom', nominations);
+        pv.mode.textContent = multi ? 'Select all that apply' : 'Select one';
+        pv.status.textContent = !active ? 'Hidden' : (ready ? 'Ready' : 'Draft');
+        pv.status.className = 'pf-status' + (!active ? ' is-hidden' : (ready ? ' is-ready' : ''));
+
+        pv.options.innerHTML = '';
+        if (options.length) {
+            options.forEach((text) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<i class="pf-pv-mark${multi ? ' is-square' : ''}"></i><span></span>`;
+                li.querySelector('span').textContent = text;
+                pv.options.appendChild(li);
+            });
+        } else {
+            const li = document.createElement('li');
+            li.className = 'pf-pv-empty';
+            li.textContent = nominations ? 'Members will add nominees here.' : 'Add at least 2 options.';
+            pv.options.appendChild(li);
+        }
+        pv.nominate.hidden = !nominations;
+        pv.closes.textContent = closes
+            ? `Closes ${fmt(closes)} (${relative(closes)})`
+            : 'No closing date. Stays open until you close it.';
+
+        // journey
+        $('flowNominate').classList.toggle('is-on', nominations);
+        $('flowVoteCopy').textContent = multi ? 'Members can pick several options.' : 'Members pick one option.';
+        $('flowClose').classList.toggle('is-on', Boolean(closes));
+        $('flowCloseCopy').textContent = closes ? `Closes ${fmt(closes)}.` : 'No closing date set.';
+
+        // checklist
+        setDone('ckQuestion', Boolean(q));
+        $('ckBallotText').textContent = nominations ? 'Nominations will fill the ballot' : 'Ballot has 2+ options';
+        setDone('ckBallot', ballotReady);
+        setDone('ckClose', Boolean(closes));
+        setDone('ckActive', active);
+    };
+
+    [qEl, descEl, closesEl, nomEl, multiEl, activeEl].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', sync);
+        el.addEventListener('change', sync);
+    });
+
+    sync();
 })();
 </script>
 {% endblock %}
