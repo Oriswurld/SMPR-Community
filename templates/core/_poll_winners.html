@@ -1,0 +1,23 @@
+{% load poll_extras %}
+{% published_winners 3 as winners %}
+{% if winners %}
+<aside class="winner-panel" aria-label="Poll results">
+  <h2>Results are in</h2>
+  {% for w in winners %}
+  <a class="winner-card" href="#poll-{{ w.poll.pk }}">
+    <span class="winner-q">{{ w.poll.question }}</span>
+    {% if w.no_votes %}
+      <em>No votes were cast</em>
+    {% elif w.is_tie %}
+      <em>Tie</em>
+      <strong>{{ w.names|join:" & " }}</strong>
+      <small>{{ w.votes }} vote{{ w.votes|pluralize }} each</small>
+    {% else %}
+      <em>Winner</em>
+      <strong>{{ w.names.0 }}</strong>
+      <small>{{ w.votes }} of {{ w.total }} vote{{ w.total|pluralize }} · {{ w.percent }}%</small>
+    {% endif %}
+  </a>
+  {% endfor %}
+</aside>
+{% endif %}

@@ -24,6 +24,9 @@
     {% endfor %}
   {% endif %}
 
+  <div class="polls-layout">
+  <div class="polls-main">
+
   <!-- SECTION 1: ACTIVE POLLS -->
   <div class="polls-section-head">
     <h2>Active Polls</h2>
@@ -70,6 +73,11 @@
       <option value="{{ name }}">
     {% endfor %}
   </datalist>
+
+  </div><!-- /polls-main -->
+
+  {% include 'core/_poll_winners.html' %}
+  </div><!-- /polls-layout -->
 
 </section>
 

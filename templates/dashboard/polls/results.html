@@ -21,11 +21,11 @@
             <a class="pr-btn" href="{% url 'dashboard:poll_list' %}">← All Polls</a>
             <a class="pr-btn primary" href="{% url 'dashboard:poll_update' object.pk %}">Edit Poll</a>
             {% if not object.is_open %}
-            <form method="post" action="{% url 'dashboard:poll_publish_toggle' object.pk %}" style="display:inline">
-                {% csrf_token %}
-                <button class="pr-btn">{% if object.results_published %}Hide Results{% else %}Publish Results{% endif %}</button>
-            </form>
-            {% endif %}
+        <form method="post" action="{% url 'dashboard:poll_publish_toggle' object.pk %}" style="display:inline">
+            {% csrf_token %}
+            <button class="pr-btn">{% if object.results_published %}Hide Results{% else %}Publish Results{% endif %}</button>
+        </form>
+        {% endif %}
         </div>
     </header>
 
@@ -177,8 +177,9 @@
     donut.style.background = 'var(--pr-wash)';
   }
 
-  sorted.forEach((r) => {
+  sorted.forEach((r, k) => {
     const li = document.createElement('li');
+    li.style.setProperty('--k', k);
     li.innerHTML = '<i></i><span></span><em></em>';
     li.querySelector('i').style.background = palette[r.i % palette.length];
     li.querySelector('span').textContent = r.name;
@@ -188,6 +189,7 @@
 
   /* ---------- Leaderboard ---------- */
   const board = $('prBoard');
+  const boardBars = [];
   let rank = 0, prev = null;
   sorted.forEach((r, idx) => {
     if (r.n !== prev) { rank = idx + 1; prev = r.n; }
@@ -196,7 +198,10 @@
     li.innerHTML = '<b></b><div><span></span><div class="pr-board-bar"><i></i></div></div><em></em>';
     li.querySelector('b').textContent = rank;
     li.querySelector('span').textContent = r.name;
-    li.querySelector('i').style.width = (top && top.n ? (r.n / top.n) * 100 : 0) + '%';
+    li.style.setProperty('--k', idx);
+    const barFill = li.querySelector('i');
+    barFill.style.width = '0%';
+    boardBars.push([barFill, (top && top.n ? (r.n / top.n) * 100 : 0) + '%']);
     li.querySelector('em').textContent = r.n;
     board.appendChild(li);
   });
@@ -205,7 +210,54 @@
   $('msGap').textContent = rows.length > 1 ? plural(sorted[0].n - sorted[sorted.length - 1].n, 'vote') : '0 votes';
 
   /* ---------- Count the numbers up once, in step with the bars ---------- */
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    boardBars.forEach(([el, w]) => { el.style.width = w; });
+    return;
+  }
+
+  // leaderboard bars grow one after another
+  setTimeout(() => {
+    boardBars.forEach(([el, w], k) => setTimeout(() => { el.style.width = w; }, k * 90));
+  }, 800);
+
+  // winner card: spotlight follows the cursor
+  const winCard = document.querySelector('.pr-winner');
+  if (winCard) {
+    winCard.addEventListener('pointermove', (ev) => {
+      const box = winCard.getBoundingClientRect();
+      winCard.style.setProperty('--mx', (ev.clientX - box.left) + 'px');
+      winCard.style.setProperty('--my', (ev.clientY - box.top) + 'px');
+    });
+  }
+
+  // confetti burst for a clear winner (click the star to replay it)
+  const burst = () => {
+    if (!winCard) return;
+    const colors = ['#D4FF4F', '#7C69F5', '#FFFFFF', '#B7AEFA'];
+    const layer = document.createElement('div');
+    layer.className = 'pr-confetti';
+    for (let k = 0; k < 40; k++) {
+      const piece = document.createElement('i');
+      piece.style.setProperty('--x', (Math.random() * 100) + '%');
+      piece.style.setProperty('--s', (5 + Math.random() * 5) + 'px');
+      piece.style.setProperty('--c', colors[k % colors.length]);
+      piece.style.setProperty('--d', (1.6 + Math.random() * 1.2) + 's');
+      piece.style.setProperty('--delay', (Math.random() * 0.5) + 's');
+      piece.style.setProperty('--fall', (170 + Math.random() * 130) + 'px');
+      piece.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
+      piece.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      layer.appendChild(piece);
+    }
+    winCard.appendChild(layer);
+    setTimeout(() => layer.remove(), 3600);
+  };
+
+  if (leaders.length === 1 && total > 0) setTimeout(burst, 1300);
+  const crown = document.querySelector('.pr-crown');
+  if (crown && total > 0) {
+    crown.title = 'Celebrate';
+    crown.addEventListener('click', burst);
+  }
 
   const run = (el, to, decimals, suffix) => {
     const t0 = performance.now(), dur = 1100;

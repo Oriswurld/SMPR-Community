@@ -582,3 +582,64 @@
         transition: none !important;
     }
 }
+/* ---------- Results panel beside the polls ---------- */
+
+/* only widen the page when there is a panel to show */
+.polls-page:has(.winner-panel) { max-width: 1080px; }
+
+.polls-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 28px;
+    align-items: start;
+}
+.polls-main { min-width: 0; }
+
+.winner-panel {
+    position: sticky;
+    top: 90px;
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.winner-panel h2 {
+    margin: 0 0 2px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--pp-ink);
+}
+
+.winner-card {
+    display: grid;
+    gap: 5px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: #fff;
+    background: var(--pp-ink);
+    border-left: 4px solid var(--pp-lime);
+    box-shadow: 0 24px 48px -28px rgba(30, 31, 43, 0.6);
+    transition: transform 0.25s var(--pp-ease);
+}
+.winner-card:hover { transform: translateY(-3px); }
+.winner-card:focus-visible { outline: 2px solid var(--pp-purple); outline-offset: 3px; }
+
+.winner-card .winner-q { font-size: 13px; color: rgba(255, 255, 255, 0.6); overflow-wrap: anywhere; }
+.winner-card em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--pp-lime); }
+.winner-card strong {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.winner-card small { font-size: 13px; color: rgba(255, 255, 255, 0.7); }
+
+@media (max-width: 900px) {
+    .polls-layout { grid-template-columns: minmax(0, 1fr); }
+    .winner-panel { position: static; order: -1; margin-top: 0; }
+}

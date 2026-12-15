@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
+from django.db.models import Count, Q
 
 class CommunityAnnouncement(models.Model):
     title = models.CharField(max_length=200)
@@ -184,15 +185,40 @@ class Poll(models.Model):
         if self.results_published and not was_published and getattr(self, '_announce_results', False):
             CommunityAnnouncement.objects.create(
                 title=f'Results are in: {self.question}'[:200],
-                message='The results are now live on the Polls page. Go and see how it turned out.',
+                message=f'{self.winner_text()} See the full results on the Polls page.',
                 is_pinned=True,
                 is_published=True,
             )
+
 
     @property
     def has_ended(self):
         """True once voting is over: closed by an admin, or the closing time has passed."""
         return (not self.is_active) or (self.closes_at is not None and self.closes_at <= timezone.now())
+
+    def winner_info(self):
+        rows = list(self.options.annotate(n=Count('votes')).order_by('-n', 'id'))
+        total = sum(r.n for r in rows)
+        top = rows[0].n if rows else 0
+        names = [r.text for r in rows if r.n == top] if top else []
+        return {
+            'names': names,
+            'votes': top,
+            'total': total,
+            'percent': round(top * 100 / total) if total else 0,
+            'is_tie': len(names) > 1,
+            'no_votes': not top,
+        }
+
+    def winner_text(self):
+        w = self.winner_info()
+        if w['no_votes']:
+            return 'No votes were cast.'
+        s = '' if w['votes'] == 1 else 's'
+        if w['is_tie']:
+            return f"It's a tie between {', '.join(w['names'])}, with {w['votes']} vote{s} each."
+        return f"{w['names'][0]} won with {w['votes']} vote{s} ({w['percent']}%)."
+
 
 class PollOption(models.Model):
     poll = models.ForeignKey(
