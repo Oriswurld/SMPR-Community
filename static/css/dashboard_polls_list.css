@@ -293,3 +293,19 @@
         transition: none !important;
     }
 }
+
+/* append to the polls stylesheet (dashboard_polls_list / member polls css) */
+.poll-admin-results {
+    margin-top: 16px;
+    padding: 12px 16px;
+    border: 1.5px dashed var(--line, #dcd0f5);
+    border-radius: 18px;
+    background: #f8f4ff;
+}
+.poll-admin-results summary {
+    cursor: pointer;
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--purple, #7c3aed);
+}
+.poll-admin-results[open] summary { margin-bottom: 12px; }

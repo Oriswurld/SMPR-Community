@@ -169,6 +169,30 @@ class Poll(models.Model):
         default=False,
         help_text='Members can nominate options. Admins approve them before they appear.',
     )
+    results_published = models.BooleanField(
+        default=False,
+        help_text='Members see the results only after voting has closed AND this is on. Admins always see results.',
+    )
+
+    def save(self, *args, **kwargs):
+        was_published = (
+            self.pk is not None
+            and Poll.objects.filter(pk=self.pk, results_published=True).exists()
+        )
+        super().save(*args, **kwargs)
+        # first time results go public, optionally tell the community
+        if self.results_published and not was_published and getattr(self, '_announce_results', False):
+            CommunityAnnouncement.objects.create(
+                title=f'Results are in: {self.question}'[:200],
+                message='The results are now live on the Polls page. Go and see how it turned out.',
+                is_pinned=True,
+                is_published=True,
+            )
+
+    @property
+    def has_ended(self):
+        """True once voting is over: closed by an admin, or the closing time has passed."""
+        return (not self.is_active) or (self.closes_at is not None and self.closes_at <= timezone.now())
 
 class PollOption(models.Model):
     poll = models.ForeignKey(

@@ -1,5 +1,5 @@
 {% with poll=item.poll %}
-<article class="poll-block {% if not item.is_open %}is-closed{% endif %}" id="poll-{{ poll.pk }}">
+<article class="poll-block {% if poll.has_ended %}is-closed{% endif %}" id="poll-{{ poll.pk }}">
 
   <header>
     <ol class="poll-stages" data-stage="{% if item.is_nomination_phase %}1{% elif item.is_voting_phase %}2{% else %}3{% endif %}" aria-label="Poll stage">
@@ -15,8 +15,12 @@
         Nominate up to {{ nomination_limit }} members. Voting opens once finalists are set.
       {% elif item.is_voting_phase %}
         {% if poll.allow_multiple %}Choose one or more{% else %}Choose one{% endif %}{% if poll.closes_at %}. Closes {{ poll.closes_at|date:"M d, H:i" }}{% endif %}
+      {% elif base_template == 'dashboard/base.html' or poll.results_published and poll.has_ended %}
+        {% if not poll.has_ended %}Admin preview: members can't see these until voting closes and results are published{% else %}Final results{% endif %}
+      {% elif not poll.has_ended %}
+        Voting in progress
       {% else %}
-        Final results
+        Voting closed
       {% endif %}
     </small>
   </header>
@@ -52,7 +56,7 @@
       <p class="poll-ballot-note">No approved options on this ballot yet.</p>
     {% endif %}
 
-  {% else %}
+  {% elif base_template == 'dashboard/base.html' or poll.results_published and poll.has_ended %}
     {% for o in item.options %}
     <div class="poll-result {% if o.mine %}mine{% endif %}">
       <div class="poll-result-top">
@@ -63,6 +67,26 @@
       <small>{{ o.n }} vote{{ o.n|pluralize }}</small>
     </div>
     {% endfor %}
+
+  {% elif not poll.has_ended %}
+    <p class="poll-ballot-note">Thanks, your vote is in. Results are shared after voting closes.</p>
+
+  {% else %}
+    <p class="poll-ballot-note">Voting has closed. The SMPR team will publish the results soon.</p>
+  {% endif %}
+
+  {# Admins who haven't voted yet still get to see the live numbers #}
+  {% if base_template == 'dashboard/base.html' and item.is_voting_phase and not item.has_voted %}
+  <details class="poll-admin-results">
+    <summary>Admin view: current results (members can't see these)</summary>
+    {% for o in item.options %}
+    <div class="poll-result">
+      <div class="poll-result-top"><span>{{ o.text }}</span><b>{{ o.percent }}%</b></div>
+      <div class="poll-bar"><i style="width:{{ o.percent }}%"></i></div>
+      <small>{{ o.n }} vote{{ o.n|pluralize }}</small>
+    </div>
+    {% endfor %}
+  </details>
   {% endif %}
 
   {% if item.can_nominate or item.tally %}

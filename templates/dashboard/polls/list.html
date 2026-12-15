@@ -40,6 +40,7 @@
                 <td data-label="Status">
                     {% if p.is_active %}<span class="ah-badge ok">● Open</span>
                     {% else %}<span class="ah-badge">Closed</span>{% endif %}
+                    {% if p.results_published %}<span class="ah-badge dark">Results public</span>{% endif %}
                 </td>
                 <td class="ah-actions">
                     {% if p.is_active %}
@@ -48,6 +49,14 @@
                             <button class="ah-btn sm">{% if p.accepts_nominations %}Start Voting →{% else %}Reopen Noms{% endif %}</button>
                         </form>
                     {% endif %}
+                
+                    {% if p.has_ended or p.results_published %}
+                        <form method="post" action="{% url 'dashboard:poll_publish_toggle' p.pk %}">
+                            {% csrf_token %}
+                            <button class="ah-btn sm">{% if p.results_published %}Hide Results{% else %}Publish Results{% endif %}</button>
+                        </form>
+                    {% endif %}
+                
                     <form method="post" action="{% url 'dashboard:poll_toggle' p.pk %}">
                         {% csrf_token %}
                         <button class="ah-btn sm">{% if p.is_active %}Close Voting{% else %}Reopen{% endif %}</button>

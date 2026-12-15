@@ -5,6 +5,7 @@ from django.forms import inlineformset_factory
 from core.models import CommunityAnnouncement, Poll, PollOption, UserProfile
 from events.models import Event
 from gallery.models import Album, Category, MediaItem
+from django.utils import timezone
 
 User = get_user_model()
 MAX_UPLOAD_MB = 50
@@ -126,11 +127,31 @@ class CategoryForm(forms.ModelForm):
 
 # ---- Polls ----
 class PollForm(forms.ModelForm):
+    announce_results = forms.BooleanField(
+        required=False,
+        label='Also announce the results in Community',
+        help_text='Posts a pinned announcement when you publish.',
+    )
+
     class Meta:
         model = Poll
-        fields = ['question', 'description', 'allow_multiple', 'closes_at', 'is_active']
+        fields = ['question', 'description', 'allow_multiple', 'accepts_nominations',
+                  'closes_at', 'is_active', 'results_published']
         widgets = {'closes_at': DateTimeInput(), 'description': forms.Textarea(attrs={'rows': 3})}
-        fields = ['question', 'description', 'allow_multiple', 'accepts_nominations', 'closes_at', 'is_active']
+
+    def clean(self):
+        data = super().clean()
+        if data.get('results_published'):
+            closes = data.get('closes_at')
+            still_open = data.get('is_active') and (closes is None or closes > timezone.now())
+            if still_open:
+                self.add_error(
+                    'results_published',
+                    'Close the poll first: untick Active, or set a closing time that has already passed.',
+                )
+        self.instance._announce_results = bool(data.get('announce_results'))
+        return data
+
 
 PollOptionFormSet = inlineformset_factory(
     Poll,

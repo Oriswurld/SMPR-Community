@@ -57,7 +57,7 @@ urlpatterns = [
     path('polls/<int:pk>/toggle/', v.PollActiveToggle.as_view(), name='poll_toggle'),
     path('polls/<int:pk>/toggle/', v.PollActiveToggle.as_view(), name='poll_toggle'),
     path('polls/<int:pk>/nominations-toggle/', v.PollNominationsToggle.as_view(), name='poll_nominations_toggle'),
-
+    path('polls/<int:pk>/publish/', v.PollPublishToggle.as_view(), name='poll_publish_toggle'),
     #fr nominations
     path('nominations/', v.NominationList.as_view(), name='nomination_list'),
     path('nominations/<int:pk>/approve/', v.NominationApprove.as_view(), name='nomination_approve'),

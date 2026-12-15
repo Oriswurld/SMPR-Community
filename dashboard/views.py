@@ -667,6 +667,21 @@ class PollResults(AdminRequiredMixin, DetailView):
         )
         return ctx
 
+class PollPublishToggle(AdminRequiredMixin, View):
+    def post(self, request, pk):
+        poll = get_object_or_404(Poll, pk=pk)
+        if poll.results_published:
+            poll.results_published = False
+            poll.save()
+            messages.success(request, 'Results hidden from members.')
+        elif not poll.has_ended:
+            messages.error(request, 'Close voting first, then publish the results.')
+        else:
+            poll.results_published = True
+            poll._announce_results = True
+            poll.save()
+            messages.success(request, 'Results are now visible to members.')
+        return redirect('dashboard:poll_list')
 # ------------------------------------------------------------------ posts & comments
 class PostList(ListBase):
     template_name = 'dashboard/posts/list.html'

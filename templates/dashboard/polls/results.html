@@ -10,12 +10,22 @@
 <div class="pr-wrap">
     <header class="pr-topbar">
         <div>
-            <span class="pr-kicker">Live tally</span>
+            <span class="pr-kicker">
+                {% if object.is_open %}Live tally · hidden from members until voting closes
+                {% elif object.results_published %}Live tally · public to members
+                {% else %}Live tally · not published yet{% endif %}
+            </span>
             <h1>{{ object.question }}<span>.</span></h1>
         </div>
         <div class="pr-actions">
             <a class="pr-btn" href="{% url 'dashboard:poll_list' %}">← All Polls</a>
             <a class="pr-btn primary" href="{% url 'dashboard:poll_update' object.pk %}">Edit Poll</a>
+            {% if not object.is_open %}
+            <form method="post" action="{% url 'dashboard:poll_publish_toggle' object.pk %}" style="display:inline">
+                {% csrf_token %}
+                <button class="pr-btn">{% if object.results_published %}Hide Results{% else %}Publish Results{% endif %}</button>
+            </form>
+            {% endif %}
         </div>
     </header>
 
@@ -34,41 +44,169 @@
         </div>
     </div>
 
-    <div class="pr-card">
-        {% for o in options %}
-        <div class="pr-option" style="--i: {{ forloop.counter0 }}">
-            <div class="pr-meta">
-                <div class="pr-name">
-                    <strong>{{ o.text }}</strong>
-                    <span>{{ o.n }} vote{{ o.n|pluralize }}</span>
+    <div class="pr-layout">
+        <div class="pr-card" id="prOptions">
+            {% for o in options %}
+            <div class="pr-option" style="--i: {{ forloop.counter0 }}" data-name="{{ o.text }}" data-n="{{ o.n }}">
+                <div class="pr-meta">
+                    <div class="pr-name">
+                        <strong>{{ o.text }}<em class="pr-badge" hidden>Leading</em></strong>
+                        <span>{{ o.n }} vote{{ o.n|pluralize }}</span>
+                    </div>
+                    <b class="pr-pct" data-percent="{{ o.percent }}">{{ o.percent }}%</b>
                 </div>
-                <b class="pr-pct" data-percent="{{ o.percent }}">{{ o.percent }}%</b>
+
+                <div class="pr-bar"><i style="width:{{ o.percent }}%"></i></div>
+
+                {% if o.voter_list %}
+                    <div class="pr-voters">
+                        {% for voter in o.voter_list %}
+                            <a href="{% url 'dashboard:member_detail' voter.pk %}" class="pr-voter-pill">
+                                <span class="pr-voter-dot">{{ voter.first_name|default:voter.username|first|upper }}</span>
+                                {{ voter.get_full_name|default:voter.username }} (@{{ voter.username }})
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="pr-no-voters">No votes for this option yet.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <aside class="pr-aside" aria-label="Poll summary">
+
+            <div class="pr-aside-card pr-winner">
+                <div class="pr-aside-top">
+                    <span class="pr-pill" id="winLabel">Leading</span>
+                    <span class="pr-crown" aria-hidden="true">★</span>
+                </div>
+                <h2 class="pr-win-name" id="winName">Waiting for votes</h2>
+                <p class="pr-win-votes" id="winVotes"></p>
+                <p class="pr-win-lead" id="winLead"></p>
             </div>
 
-            <div class="pr-bar"><i style="width:{{ o.percent }}%"></i></div>
-
-            {% if o.voter_list %}
-                <div class="pr-voters">
-                    {% for voter in o.voter_list %}
-                        <a href="{% url 'dashboard:member_detail' voter.pk %}" class="pr-voter-pill">
-                            <span class="pr-voter-dot">{{ voter.first_name|default:voter.username|first|upper }}</span>
-                            {{ voter.get_full_name|default:voter.username }} (@{{ voter.username }})
-                        </a>
-                    {% endfor %}
+            <div class="pr-aside-card">
+                <h3 class="pr-aside-heading">Vote share</h3>
+                <div class="pr-donut-wrap">
+                    <div class="pr-donut" id="prDonut" role="img" aria-label="Vote share chart">
+                        <div class="pr-donut-hole">
+                            <strong id="donutTotal">0</strong>
+                            <small>votes</small>
+                        </div>
+                    </div>
+                    <ul class="pr-legend" id="prLegend"></ul>
                 </div>
-            {% else %}
-                <p class="pr-no-voters">No votes for this option yet.</p>
-            {% endif %}
-        </div>
-        {% endfor %}
+            </div>
+
+            <div class="pr-aside-card">
+                <h3 class="pr-aside-heading">Leaderboard</h3>
+                <ol class="pr-board" id="prBoard"></ol>
+                <div class="pr-mini-stats">
+                    <div><strong id="msAvg">0</strong><small>Votes per member</small></div>
+                    <div><strong id="msGap">0</strong><small>Gap, first to last</small></div>
+                </div>
+            </div>
+        </aside>
     </div>
 </div>
 
 <script>
 (() => {
+  const $ = (id) => document.getElementById(id);
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+  /* ---------- Read the ballot from the page ---------- */
+  const rows = [...document.querySelectorAll('#prOptions .pr-option')].map((el, i) => ({
+    el, i,
+    name: el.dataset.name || '',
+    n: parseInt(el.dataset.n, 10) || 0,
+  }));
+  const total = rows.reduce((sum, r) => sum + r.n, 0);
+  const voters = parseInt(document.querySelector('.pr-stat:nth-child(2) strong').dataset.count, 10) || 0;
+  const pct = (n) => (total ? (n / total) * 100 : 0);
+  const sorted = [...rows].sort((a, b) => b.n - a.n || a.i - b.i);
+  const top = sorted[0];
+  const leaders = top && top.n > 0 ? sorted.filter((r) => r.n === top.n) : [];
+
+  /* ---------- Winner card ---------- */
+  const winLabel = $('winLabel'), winName = $('winName'), winVotes = $('winVotes'), winLead = $('winLead');
+
+  if (!rows.length) {
+    winLabel.textContent = 'No options';
+    winName.textContent = 'Nothing on the ballot yet';
+  } else if (!total) {
+    winLabel.textContent = 'No votes yet';
+    winName.textContent = 'Waiting for the first vote';
+    winLead.textContent = 'The winner shows up here as soon as votes come in.';
+  } else if (leaders.length > 1) {
+    winLabel.textContent = 'Tied for the lead';
+    winName.textContent = leaders.map((r) => r.name).join(' & ');
+    winVotes.textContent = `${plural(top.n, 'vote')} each · ${pct(top.n).toFixed(1)}% share`;
+    winLead.textContent = 'Nobody is ahead yet.';
+  } else {
+    const second = sorted[1];
+    winLabel.textContent = 'Leading';
+    winName.textContent = top.name;
+    winVotes.textContent = `${plural(top.n, 'vote')} · ${pct(top.n).toFixed(1)}% share`;
+    winLead.textContent = second
+      ? `Ahead by ${plural(top.n - second.n, 'vote')} (${(pct(top.n) - pct(second.n)).toFixed(1)} points) over ${second.name}.`
+      : 'The only option on the ballot.';
+  }
+
+  leaders.forEach((r) => {
+    r.el.classList.add('is-leader');
+    const badge = r.el.querySelector('.pr-badge');
+    if (badge) badge.hidden = false;
+  });
+
+  /* ---------- Donut + legend ---------- */
+  const palette = ['#7C69F5', '#D4FF4F', '#1E1F2B', '#B7AEFA', '#FF8A7A', '#58C4A4', '#F2B84B', '#5BA8F5'];
+  const donut = $('prDonut'), legend = $('prLegend');
+  $('donutTotal').textContent = total;
+
+  if (total) {
+    let acc = 0;
+    const stops = rows.filter((r) => r.n > 0).map((r) => {
+      const start = acc;
+      acc += pct(r.n);
+      return `${palette[r.i % palette.length]} ${start}% ${acc}%`;
+    });
+    donut.style.background = `conic-gradient(${stops.join(', ')})`;
+  } else {
+    donut.style.background = 'var(--pr-wash)';
+  }
+
+  sorted.forEach((r) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<i></i><span></span><em></em>';
+    li.querySelector('i').style.background = palette[r.i % palette.length];
+    li.querySelector('span').textContent = r.name;
+    li.querySelector('em').textContent = `${pct(r.n).toFixed(0)}%`;
+    legend.appendChild(li);
+  });
+
+  /* ---------- Leaderboard ---------- */
+  const board = $('prBoard');
+  let rank = 0, prev = null;
+  sorted.forEach((r, idx) => {
+    if (r.n !== prev) { rank = idx + 1; prev = r.n; }
+    const li = document.createElement('li');
+    li.className = rank === 1 && r.n > 0 ? 'is-first' : '';
+    li.innerHTML = '<b></b><div><span></span><div class="pr-board-bar"><i></i></div></div><em></em>';
+    li.querySelector('b').textContent = rank;
+    li.querySelector('span').textContent = r.name;
+    li.querySelector('i').style.width = (top && top.n ? (r.n / top.n) * 100 : 0) + '%';
+    li.querySelector('em').textContent = r.n;
+    board.appendChild(li);
+  });
+
+  $('msAvg').textContent = voters ? (total / voters).toFixed(1) : '0';
+  $('msGap').textContent = rows.length > 1 ? plural(sorted[0].n - sorted[sorted.length - 1].n, 'vote') : '0 votes';
+
+  /* ---------- Count the numbers up once, in step with the bars ---------- */
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  // Count the numbers up once, in step with the bars filling
   const run = (el, to, decimals, suffix) => {
     const t0 = performance.now(), dur = 1100;
     const tick = (now) => {
