@@ -1,1 +1,106 @@
-hi
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+{% block title %}My Membership | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_membership.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="mp-page">
+
+  <header class="mp-head">
+    <span class="mp-kicker">YOUR SMPR SPACE</span>
+    <h1>Membership<span>.</span></h1>
+    <p class="mp-sub">Pick a plan and a billing period. The longer you commit, the less you pay each month.</p>
+  </header>
+
+  <!-- Where you stand right now -->
+  <div class="mp-status is-{{ status }}">
+    <span class="mp-status-badge"><i></i>{{ status_label }}</span>
+    <div class="mp-status-text">
+      <h2>{{ status_title }}</h2>
+      <p>{{ status_text }}</p>
+    </div>
+    {% if expires_display %}
+    <dl class="mp-status-facts">
+      <div><dt>Valid until</dt><dd>{{ expires_display }}</dd></div>
+      {% if days_left_display %}<div><dt>Time left</dt><dd>{{ days_left_display }}</dd></div>{% endif %}
+    </dl>
+    {% endif %}
+  </div>
+
+  <!-- Billing period -->
+  <div class="mp-periods-row mp-reveal">
+    <h2 class="mp-h2">Choose a plan</h2>
+    <div class="mp-periods" role="radiogroup" aria-label="Billing period">
+      <span class="mp-periods-pill" aria-hidden="true"></span>
+      {% for per in periods %}
+      <label class="mp-period">
+        <input type="radio" name="period" value="{{ per.key }}"{% if forloop.first %} checked{% endif %}>
+        <span>{{ per.label }}{% if per.discount %}<em>Save {{ per.discount }}%</em>{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Plans -->
+  <div class="mp-plans">
+    {% for plan in plans %}
+    <article class="mp-plan{% if plan.featured %} is-elite{% endif %}" data-plan="{{ plan.key }}" data-cur="{{ currency }}" style="--k: {{ forloop.counter0 }}">
+      <span class="mp-glow" aria-hidden="true"></span>
+
+      <header>
+        <div class="mp-plan-title">
+          <h3>{{ plan.name }}</h3>
+          {% if plan.flag %}<span class="mp-flag">{{ plan.flag }}</span>{% endif %}
+        </div>
+        <p>{{ plan.tagline }}</p>
+      </header>
+
+      <div class="mp-price">
+        <span class="mp-cur">{{ currency }}</span>
+        <strong data-role="per-month" data-val="{{ plan.default.per_month }}">{{ plan.default.per_month_display }}</strong>
+        <span class="mp-per">/ month</span>
+        <s class="mp-was" data-role="was" hidden>{{ currency }}{{ plan.default.was_display }}</s>
+      </div>
+
+      <p class="mp-billed" data-role="billed">
+        <span>Billed</span>
+        <b data-role="billed-amount">{{ plan.default.billed_amount }}</b>
+        <span data-role="billed-cycle">{{ plan.default.billed_cycle }}</span>
+      </p>
+      <p class="mp-save" data-role="save" hidden></p>
+
+      <ul class="mp-features">
+        {% for f in plan.features %}<li style="--i: {{ forloop.counter0 }}">{{ f }}</li>{% endfor %}
+      </ul>
+
+      <a class="mp-choose" data-role="choose" href="{{ plan.default.checkout_url }}">
+        <span>Choose {{ plan.name }}</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+
+  <!-- Payment history -->
+  <div class="mp-history mp-reveal">
+    <h2 class="mp-h2">Payment history</h2>
+    <div class="mp-empty">
+      <span class="mp-empty-icon" aria-hidden="true">&#9638;</span>
+      <div>
+        <h3>No payments yet.</h3>
+        <p>Your receipts will show up here after your first payment.</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+{{ price_data|json_script:"price-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/membership.js' %}"></script>
+{% endblock %}

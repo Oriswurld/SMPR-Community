@@ -61,12 +61,12 @@ def add_months(d, months):
     return d.replace(year=year, month=month, day=min(d.day, last))
 
 
-def billed_text(currency, total, months):
+def billed_cycle(months):
     if months == 1:
-        return f'Billed {currency}{money(total)} every month'
+        return 'every month'
     if months == 12:
-        return f'Billed {currency}{money(total)} once a year'
-    return f'Billed {currency}{money(total)} every {months} months'
+        return 'once a year'
+    return f'every {months} months'
 
 
 def price_table(currency, checkout_url):
@@ -82,13 +82,15 @@ def price_table(currency, checkout_url):
             prices[per['key']] = {
                 'months': per['months'],
                 'discount': per['discount'],
-                'total': total,
                 'total_display': money(total),
                 'original_display': money(original),
                 'saved_display': money(saved),
                 'per_month_display': money(per_month),
                 'was_display': money(plan['monthly']) if per['discount'] else '',
-                'billed_text': billed_text(currency, total, per['months']),
+                'total': total,
+                'per_month': per_month,
+                'billed_amount': f'{currency}{money(total)}',
+                'billed_cycle': billed_cycle(per['months']),
                 'save_text': f"You save {currency}{money(saved)}" if saved else '',
                 'checkout_url': f"{checkout_url}?plan={plan['key']}&period={per['key']}",
             }

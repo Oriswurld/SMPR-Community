@@ -1,0 +1,84 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+{% block title %}Review and pay | SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_membership.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="mp-page">
+
+  <a href="{% url 'membership' %}" class="mp-back">← All plans</a>
+
+  <header class="mp-head">
+    <span class="mp-kicker">REVIEW AND PAY</span>
+    <h1>Almost there<span>.</span></h1>
+  </header>
+
+  <ol class="mp-steps" aria-label="Progress">
+    <li class="is-done"><b>1</b>Choose plan</li>
+    <li class="is-current" aria-current="step"><b>2</b>Review</li>
+    <li><b>3</b>Pay</li>
+  </ol>
+
+  <div class="mp-co-grid">
+
+    <div class="mp-co-main">
+      <article class="mp-co-plan{% if plan.featured %} is-elite{% endif %}">
+        <div>
+          <h2>{{ plan.name }}</h2>
+          <p>{{ plan.tagline }}</p>
+        </div>
+        <span class="mp-co-period">{{ period.label }}</span>
+      </article>
+
+      <ul class="mp-features mp-co-features">
+        {% for f in plan.features %}<li>{{ f }}</li>{% endfor %}
+      </ul>
+
+      <dl class="mp-co-dates">
+        <div><dt>Starts</dt><dd>{{ starts_display }}</dd></div>
+        <div><dt>Valid until</dt><dd>{{ ends_display }}</dd></div>
+      </dl>
+      <p class="mp-co-note">{{ start_note }}</p>
+
+      <p class="mp-co-change">Not the right fit? <a href="{% url 'membership' %}">Change plan or period</a></p>
+    </div>
+
+    <aside class="mp-co-summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+
+      <div class="mp-line">
+        <span>{{ plan.name }} &middot; {{ period.label }}</span>
+        <span>{{ currency }}{{ price.original_display }}</span>
+      </div>
+      {% if price.discount %}
+      <div class="mp-line is-discount">
+        <span>{{ period.label }} discount ({{ price.discount }}%)</span>
+        <span>&minus;{{ currency }}{{ price.saved_display }}</span>
+      </div>
+      {% endif %}
+      <div class="mp-line is-total">
+        <span>Total today</span>
+        <strong>{{ currency }}{{ price.total_display }}</strong>
+      </div>
+
+      <button type="button" class="mp-pay" id="payBtn">Pay {{ currency }}{{ price.total_display }}</button>
+      <p class="mp-pay-note" id="payNote" role="status" hidden>Payment isn't connected yet. This page is the preview.</p>
+      <p class="mp-secure">You'll finish on a secure payment page.</p>
+    </aside>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+  const btn = document.getElementById('payBtn');
+  const note = document.getElementById('payNote');
+  if (btn && note) btn.addEventListener('click', () => { note.hidden = false; });
+})();
+</script>
+{% endblock %}
