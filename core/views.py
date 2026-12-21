@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.utils import timezone
+from django.http import Http404
 from gallery.models import MediaItem
 from dashboard.permissions import is_dashboard_admin
 from .forms import ProfileUpdateForm, StyledPasswordChangeForm
@@ -20,6 +21,8 @@ import re
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.http import JsonResponse
+from . import membership as ms
+from django.conf import settings
 from django.views.decorators.http import require_GET
 
 _USERNAME_RE = re.compile(r'^[\w.-]{3,30}$')
@@ -713,3 +716,104 @@ def poll_nominate(request, poll_id):
                     messages.success(request, f'You nominated {display_name}.')
 
     return _back_to_poll(poll_id)
+
+@login_required
+def poll_public_results(request, pk):
+    poll = get_object_or_404(Poll, pk=pk)
+
+    # members only see it once voting is over AND the admin has published
+    if not request.user.is_staff and not (poll.results_published and poll.has_ended):
+        raise Http404
+
+    rows = list(poll.options.annotate(n=Count('votes')).order_by('-n', 'id'))
+    total = sum(r.n for r in rows)
+    mine = set(PollVote.objects.filter(poll=poll, user=request.user).values_list('option_id', flat=True))
+
+    ranked, prev, rank = [], None, 0
+    for i, r in enumerate(rows, start=1):
+        if r.n != prev:
+            rank, prev = i, r.n
+        ranked.append({
+            'text': r.text,
+            'n': r.n,
+            'percent': round(r.n * 100 / total) if total else 0,
+            'rank': rank,
+            'is_winner': rank == 1 and r.n > 0,
+            'mine': r.pk in mine,
+        })
+
+    return render(request, 'core/poll_results.html', {
+        'poll': poll,
+        'ranked': ranked,
+        'total': total,
+        'voters': poll.voters,
+        'winner': poll.winner_info(),
+    })
+
+
+def _profile_state(user):
+    profile = getattr(user, 'profile', None)
+    status = (getattr(profile, 'membership_status', '') or 'pending')
+    expires = getattr(profile, 'membership_expires', None)
+    label = profile.get_membership_status_display() if profile else 'Pending'
+    return status, label, expires
+
+
+@login_required
+def membership(request):
+    currency = getattr(settings, 'CURRENCY_SYMBOL', '₦')
+    status, label, expires = _profile_state(request.user)
+    today = timezone.localdate()
+
+    expires_display = ms.nice_date(expires) if expires else ''
+    days_left_display = ''
+    if expires:
+        days = (expires - today).days
+        days_left_display = f"{days} day{'s' if days != 1 else ''}" if days >= 0 else 'Ended'
+
+    title, text = ms.status_copy(status, expires_display)
+    plans = ms.price_table(currency, reverse('membership_checkout'))
+
+    return render(request, 'core/membership.html', {
+        'currency': currency,
+        'status': status,
+        'status_label': label,
+        'status_title': title,
+        'status_text': text,
+        'expires_display': expires_display,
+        'days_left_display': days_left_display,
+        'plans': plans,
+        'periods': ms.PERIODS,
+        # the prices the page script swaps between when the billing period changes
+        'price_data': {p['key']: {'prices': p['prices']} for p in plans},
+    })
+
+
+@login_required
+def membership_checkout(request):
+    currency = getattr(settings, 'CURRENCY_SYMBOL', '₦')
+    plans = {p['key']: p for p in ms.price_table(currency, reverse('membership_checkout'))}
+    plan = plans.get(request.GET.get('plan'))
+    period = next((p for p in ms.PERIODS if p['key'] == request.GET.get('period')), None)
+    if not plan or not period:
+        return redirect('membership')
+
+    status, label, expires = _profile_state(request.user)
+    today = timezone.localdate()
+
+    # an active member who renews early keeps their remaining time
+    if expires and expires > today:
+        start, start_note = expires, 'Your new period starts when your current one ends.'
+    else:
+        start, start_note = today, 'Your membership starts as soon as your payment is confirmed.'
+    end = ms.add_months(start, period['months'])
+
+    return render(request, 'core/membership_checkout.html', {
+        'currency': currency,
+        'plan': plan,
+        'period': period,
+        'price': plan['prices'][period['key']],
+        'starts_display': ms.nice_date(start),
+        'ends_display': ms.nice_date(end),
+        'start_note': start_note,
+    })

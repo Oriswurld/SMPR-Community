@@ -54,7 +54,7 @@
                 Overview
             </a>
 
-            <a href="{% url 'dashboard' %}#membership" class="dashboard-nav-link">
+            <a href="{% url 'membership' %}" class="dashboard-nav-link {% if request.resolver_match.url_name == 'membership' or request.resolver_match.url_name == 'membership_checkout' %}active{% endif %}">
                 <span class="nav-icon">✦</span>
                 My Membership
             </a>

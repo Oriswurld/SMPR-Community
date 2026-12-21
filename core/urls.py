@@ -24,6 +24,7 @@ urlpatterns = [
     path('discussions/post/<int:post_id>/comments/load/',views.load_more_comments,name='load_more_comments'),
     path('dashboard/profile/edit/', views.edit_profile, name='edit_profile'),
     path('polls/', views.polls_page, name='polls'),
+    path('polls/<int:pk>/results/', views.poll_public_results, name='poll_public_results'),
     path('polls/<int:poll_id>/vote/', views.poll_vote, name='poll_vote'),
     path('polls/<int:poll_id>/nominate/', views.poll_nominate, name='poll_nominate'),
     path('password-reset/', auth_views.PasswordResetView.as_view(
@@ -45,4 +46,7 @@ urlpatterns = [
     path('reset/done/', auth_views.PasswordResetCompleteView.as_view(
         template_name='core/password_reset_complete.html',
     ), name='password_reset_complete'),
+
+    path('membership/', views.membership, name='membership'),
+    path('membership/checkout/', views.membership_checkout, name='membership_checkout'),
 ]

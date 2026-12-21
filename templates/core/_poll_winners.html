@@ -1,23 +1,268 @@
-{% load poll_extras %}
+{% load poll_extras l10n %}
 {% published_winners 3 as winners %}
 {% if winners %}
-<aside class="winner-panel" aria-label="Poll results">
-  <h2>Results are in</h2>
+<style>
+.pw-panel {
+    --pw-ink: #1E1F2B;
+    --pw-lime: #D4FF4F;
+    --pw-purple: #7C69F5;
+    --pw-soft: #8B7CF6;
+    --pw-wash: #F4F2FB;
+    --pw-muted: #6B6D7C;
+    --pw-line: rgba(30, 31, 43, 0.09);
+    --pw-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    align-self: start;
+    min-width: 0;
+}
+
+/* ---------- Header ---------- */
+.pw-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.pw-spark {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 20px;
+    background: var(--pw-lime);
+    color: var(--pw-ink);
+    animation: pwSpark 3.2s ease-in-out infinite, pwGlow 2.6s ease-out infinite;
+}
+.pw-head h2 {
+    margin: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--pw-ink);
+}
+.pw-head p { margin: 2px 0 0; font-size: 13px; color: var(--pw-muted); }
+
+@keyframes pwSpark {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    50%      { transform: rotate(18deg) scale(1.08); }
+}
+@keyframes pwGlow {
+    0%   { box-shadow: 0 0 0 0 rgba(212, 255, 79, 0.65); }
+    70%  { box-shadow: 0 0 0 14px rgba(212, 255, 79, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(212, 255, 79, 0); }
+}
+
+/* ---------- Cards ---------- */
+.pw-list { display: grid; gap: 14px; }
+
+.pw-card {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 22px;
+    border-radius: 24px;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid rgba(124, 105, 245, 0.18);
+    box-shadow: 0 20px 40px -30px rgba(30, 31, 43, 0.3);
+    color: var(--pw-ink);
+    animation: pwRise 0.7s var(--pw-ease) backwards;
+    animation-delay: calc(var(--k, 0) * 120ms + 150ms);
+    transition: transform 0.35s var(--pw-ease), box-shadow 0.35s ease, border-color 0.25s ease;
+}
+.pw-card:hover { transform: translateY(-4px); box-shadow: 0 28px 48px -28px rgba(30, 31, 43, 0.45); border-color: var(--pw-purple); }
+.pw-card:focus-visible { outline: 3px solid rgba(124, 105, 245, 0.55); outline-offset: 3px; }
+
+@keyframes pwRise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+}
+
+.pw-q {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--pw-muted);
+    overflow-wrap: anywhere;
+}
+
+.pw-tag {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--pw-lime);
+    color: var(--pw-ink);
+}
+
+.pw-winner-row { display: flex; align-items: center; gap: 12px; }
+.pw-medal {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--pw-ink);
+    box-shadow: 0 0 0 4px rgba(212, 255, 79, 0.7);
+}
+.pw-medal i { font-style: normal; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: var(--pw-lime); }
+
+.pw-name {
+    display: block;
+    min-width: 0;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+/* percentage bar */
+.pw-bar { height: 10px; margin: 16px 0 10px; border-radius: 999px; overflow: hidden; background: var(--pw-wash); }
+.pw-bar i {
+    display: block;
+    width: var(--w, 0%);
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--pw-purple), var(--pw-soft));
+    transform-origin: left;
+    animation: pwFill 1.2s var(--pw-ease) backwards;
+    animation-delay: calc(var(--k, 0) * 120ms + 500ms);
+}
+@keyframes pwFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.pw-meta { margin: 0; font-size: 13.5px; color: var(--pw-muted); }
+.pw-meta b { font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: var(--pw-purple); }
+
+/* tie chips */
+.pw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    background: var(--pw-wash);
+    border: 1px solid var(--pw-line);
+    overflow-wrap: anywhere;
+}
+.pw-chip i {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-style: normal;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--pw-purple);
+    color: #fff;
+}
+
+.pw-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pw-purple);
+}
+.pw-go span { transition: transform 0.3s var(--pw-ease); }
+.pw-card:hover .pw-go span { transform: translateX(5px); }
+
+/* featured (first) card */
+.pw-card.is-featured {
+    background: linear-gradient(160deg, #1E1F2B 0%, #2A2548 100%);
+    border-color: rgba(212, 255, 79, 0.28);
+    color: #fff;
+}
+.pw-card.is-featured:hover { border-color: var(--pw-lime); }
+.pw-card.is-featured .pw-q { color: rgba(255, 255, 255, 0.65); }
+.pw-card.is-featured .pw-medal { background: var(--pw-lime); box-shadow: 0 0 0 4px rgba(212, 255, 79, 0.25); }
+.pw-card.is-featured .pw-medal i { color: var(--pw-ink); }
+.pw-card.is-featured .pw-bar { background: rgba(255, 255, 255, 0.12); }
+.pw-card.is-featured .pw-bar i { background: linear-gradient(90deg, var(--pw-lime), #EFFFA8); }
+.pw-card.is-featured .pw-meta { color: rgba(255, 255, 255, 0.75); }
+.pw-card.is-featured .pw-meta b { color: var(--pw-lime); }
+.pw-card.is-featured .pw-chip { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); color: #fff; }
+.pw-card.is-featured .pw-chip i { background: var(--pw-lime); color: var(--pw-ink); }
+.pw-card.is-featured .pw-go { color: var(--pw-lime); }
+.pw-card.is-featured::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -70%;
+    z-index: -1;
+    width: 40%;
+    height: 200%;
+    transform: rotate(20deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    animation: pwShine 6s ease-in-out infinite 1.6s;
+}
+@keyframes pwShine { 0%, 55% { left: -70%; } 100% { left: 140%; } }
+
+/* no-vote card */
+.pw-card.is-empty { background: var(--pw-wash); border-style: dashed; box-shadow: none; }
+.pw-card.is-empty .pw-name { font-size: 17px; color: var(--pw-muted); }
+.pw-card.is-empty .pw-tag { background: rgba(30, 31, 43, 0.08); color: var(--pw-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+    .pw-panel *, .pw-panel *::before, .pw-panel *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<aside class="pw-panel" aria-label="Poll results">
+  <header class="pw-head">
+    <span class="pw-spark" aria-hidden="true">★</span>
+    <div>
+      <h2>Results are in</h2>
+      <p>{{ winners|length }} recent result{{ winners|length|pluralize }}</p>
+    </div>
+  </header>
+
+  <div class="pw-list">
   {% for w in winners %}
-  <a class="winner-card" href="#poll-{{ w.poll.pk }}">
-    <span class="winner-q">{{ w.poll.question }}</span>
-    {% if w.no_votes %}
-      <em>No votes were cast</em>
-    {% elif w.is_tie %}
-      <em>Tie</em>
-      <strong>{{ w.names|join:" & " }}</strong>
-      <small>{{ w.votes }} vote{{ w.votes|pluralize }} each</small>
-    {% else %}
-      <em>Winner</em>
-      <strong>{{ w.names.0 }}</strong>
-      <small>{{ w.votes }} of {{ w.total }} vote{{ w.total|pluralize }} · {{ w.percent }}%</small>
-    {% endif %}
-  </a>
+    <a class="pw-card{% if forloop.first %} is-featured{% endif %}{% if w.no_votes %} is-empty{% endif %}"
+       href="#poll-{{ w.poll.pk }}" style="--k: {{ forloop.counter0 }}">
+      <span class="pw-q">{{ w.poll.question }}</span>
+
+      {% if w.no_votes %}
+        <span class="pw-tag">No votes</span>
+        <strong class="pw-name">Nobody voted on this one</strong>
+
+      {% elif w.is_tie %}
+        <span class="pw-tag">It's a tie</span>
+        <div class="pw-chips">
+          {% for n in w.names %}
+            <span class="pw-chip"><i>{{ n|first|upper }}</i>{{ n }}</span>
+          {% endfor %}
+        </div>
+        <p class="pw-meta"><b>{{ w.votes }}</b> vote{{ w.votes|pluralize }} each</p>
+
+      {% else %}
+        <span class="pw-tag">Winner</span>
+        <div class="pw-winner-row">
+          <span class="pw-medal"><i>{{ w.names.0|first|upper }}</i></span>
+          <strong class="pw-name">{{ w.names.0 }}</strong>
+        </div>
+        <div class="pw-bar"><i style="--w: {{ w.percent|unlocalize }}%"></i></div>
+        <p class="pw-meta"><b>{{ w.percent }}%</b> · {{ w.votes }} of {{ w.total }} vote{{ w.total|pluralize }}</p>
+      {% endif %}
+
+      <span class="pw-go">See full results <span aria-hidden="true">→</span></span>
+    </a>
   {% endfor %}
+  </div>
 </aside>
 {% endif %}
