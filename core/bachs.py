@@ -31,6 +31,7 @@ def _request(method, path, payload=None, idempotency_key=None, key=None, base=No
         'Authorization': f"Bearer {cfg['key']}",
         'Content-Type': 'application/json',
         'Accept': 'application/json',
+        'User-Agent': 'SMPR-Community/1.0 (+https://smpr-community-production.up.railway.app)',
     }
     if idempotency_key:
         headers['Idempotency-Key'] = idempotency_key
