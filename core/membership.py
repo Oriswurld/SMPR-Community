@@ -15,7 +15,7 @@ PLANS = [
         'flag': '',
         'features': [
             'Full member dashboard',
-            'Register for events at member prices',
+            '1 free event pass per month',
             'Join polls, nominations and discussions',
             'Gallery and community access',
         ],
@@ -28,7 +28,8 @@ PLANS = [
         'featured': True,
         'flag': 'Top tier',
         'features': [
-            'Everything in Rookie',
+            'Free and Discounts on SMPR Merch',
+            '2 or more free event passes per month',
             'Priority booking on events',
             'Elite badge on your profile',
             'Early word on new announcements',

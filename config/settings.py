@@ -266,3 +266,16 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+
+# ---- config/settings.py ----
+# Secrets come from environment variables (Railway -> Variables). Never put keys in code.
+BACHS_API_KEY = os.environ.get('BACHS_API_KEY', '')
+BACHS_API_BASE = os.environ.get('BACHS_API_BASE', 'https://sandbox-api.bachs.io')  # live: https://api.bachs.io
+BACHS_WEBHOOK_SECRET = os.environ.get('BACHS_WEBHOOK_SECRET', '')
+SITE_URL = os.environ.get('SITE_URL', '')   # e.g. https://your-app.up.railway.app (no trailing slash)
+
+# one Bachs product per plan and period, ids come from the Bachs dashboard
+BACHS_PRODUCTS = {
+    f'{plan}_{per}': os.environ.get(f'BACHS_PRODUCT_{plan}_{per}'.upper(), '')
+    for plan in ('rookie', 'elite') for per in ('m1', 'm3', 'm12')
+}

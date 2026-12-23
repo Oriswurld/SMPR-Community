@@ -1,0 +1,32 @@
+{% extends 'core/dashboard_base.html' %}
+{% load static %}
+{% block title %}Payment · SMPR{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard_membership.css' %}">
+{% if payment.status == 'pending' %}<meta http-equiv="refresh" content="5">{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="mp-page mp-return">
+  <div class="mp-return-card is-{{ payment.status }}">
+    {% if payment.status == 'paid' %}
+      <span class="mp-return-icon" aria-hidden="true">&#10003;</span>
+      <h1 class="mp-return-title">You're in.</h1>
+      <p>Your {{ payment.plan_name }} membership is active until <strong>{{ ends_display }}</strong>.</p>
+      <p class="mp-return-meta">{{ currency }}{{ payment.amount|floatformat:0 }} paid</p>
+      <a class="mp-btn" href="{% url 'dashboard' %}">Go to my dashboard</a>
+    {% elif payment.status == 'pending' %}
+      <span class="mp-return-icon is-wait" aria-hidden="true"></span>
+      <h1 class="mp-return-title">Confirming your payment…</h1>
+      <p>This usually takes a few seconds. This page refreshes on its own.</p>
+      <p class="mp-return-meta">If you were charged and this keeps showing, tell an admin and quote reference {{ payment.reference }}.</p>
+    {% else %}
+      <span class="mp-return-icon is-fail" aria-hidden="true">!</span>
+      <h1 class="mp-return-title">We couldn't confirm that payment.</h1>
+      <p>If you were charged, tell an admin and quote reference <strong>{{ payment.reference }}</strong>. Otherwise you can try again.</p>
+      <a class="mp-btn" href="{% url 'membership' %}">Back to plans</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -87,6 +87,18 @@
   <!-- Payment history -->
   <div class="mp-history mp-reveal">
     <h2 class="mp-h2">Payment history</h2>
+    {% if payments %}
+    <div class="mp-table" role="table" aria-label="Payment history">
+      {% for p in payments %}
+      <div class="mp-row" role="row">
+        <div><strong>{{ p.plan_name }}</strong><span>{{ p.months }} month{{ p.months|pluralize }}</span></div>
+        <div>{{ p.paid_at|date:"M j, Y" }}</div>
+        <div>Valid until {{ p.period_end|date:"M j, Y" }}</div>
+        <div class="mp-row-amt">{{ currency }}{{ p.amount|floatformat:0 }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
     <div class="mp-empty">
       <span class="mp-empty-icon" aria-hidden="true">&#9638;</span>
       <div>
@@ -94,6 +106,7 @@
         <p>Your receipts will show up here after your first payment.</p>
       </div>
     </div>
+    {% endif %}
   </div>
 
 </section>

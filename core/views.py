@@ -25,6 +25,24 @@ from . import membership as ms
 from django.conf import settings
 from django.views.decorators.http import require_GET
 
+import json
+import logging
+import uuid
+from decimal import Decimal
+
+from django.contrib import messages
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from . import bachs
+from .membership_service import mark_paid
+from .models import MembershipPayment
+
+log = logging.getLogger(__name__)
+
+
+
 _USERNAME_RE = re.compile(r'^[\w.-]{3,30}$')
 
 from .models import (
@@ -817,3 +835,99 @@ def membership_checkout(request):
         'ends_display': ms.nice_date(end),
         'start_note': start_note,
     })
+
+
+def _site_url(request, name):
+    base = getattr(settings, 'SITE_URL', '').rstrip('/')
+    path = reverse(name)
+    return f'{base}{path}' if base else request.build_absolute_uri(path)
+
+
+@login_required
+@require_POST
+def membership_pay(request):
+    currency_symbol = getattr(settings, 'CURRENCY_SYMBOL', '₦')
+    plans = {p['key']: p for p in ms.price_table(currency_symbol, reverse('membership_checkout'))}
+    plan = plans.get(request.POST.get('plan'))
+    period = next((p for p in ms.PERIODS if p['key'] == request.POST.get('period')), None)
+    if not plan or not period:
+        return redirect('membership')
+
+    back = f"{reverse('membership_checkout')}?plan={plan['key']}&period={period['key']}"
+    product_id = settings.BACHS_PRODUCTS.get(f"{plan['key']}_{period['key']}")
+    if not product_id or not settings.BACHS_API_KEY:
+        messages.error(request, 'Payments are not switched on yet. Please try again later.')
+        return redirect(back)
+
+    price = plan['prices'][period['key']]
+    pay = MembershipPayment.objects.create(
+        user=request.user, plan=plan['key'], period=period['key'], months=period['months'],
+        amount=Decimal(price['total']), currency='NGN',
+        reference=f'smpr-{uuid.uuid4().hex[:20]}',
+    )
+    try:
+        session = bachs.create_checkout(
+            product_id=product_id,
+            email=request.user.email,
+            name=request.user.get_full_name() or request.user.username,
+            success_url=_site_url(request, 'membership_return') + f'?ref={pay.reference}',
+            cancel_url=_site_url(request, 'membership'),
+            reference=pay.reference,
+            metadata={'payment_id': str(pay.pk), 'user_id': str(request.user.pk)},
+        )
+        pay.checkout_id = session['checkout_id']
+        pay.save(update_fields=['checkout_id'])
+        return redirect(session['checkout_url'])
+    except (bachs.BachsError, KeyError) as exc:
+        log.error('Bachs checkout failed for payment %s: %s', pay.pk, exc)
+        pay.status, pay.note = 'failed', 'Could not start checkout'
+        pay.save(update_fields=['status', 'note'])
+        messages.error(request, "We couldn't open the payment page. Nothing was charged. Please try again.")
+        return redirect(back)
+
+
+@login_required
+def membership_return(request):
+    """Where Bachs sends the member after paying. The webhook is the main route to
+    activation; this page also asks Bachs directly so the member isn't left waiting."""
+    pay = MembershipPayment.objects.filter(user=request.user, reference=request.GET.get('ref', '')).first()
+    if not pay:
+        return redirect('membership')
+    if pay.status == 'pending' and pay.checkout_id:
+        try:
+            data = bachs.get_checkout(pay.checkout_id)
+            if data.get('payment_status') in ('paid', 'succeeded'):
+                charge = data.get('charge') or {}
+                pay, _ = mark_paid(pay.pk, data.get('amount'), data.get('currency'),
+                                   charge.get('payment_id') or charge.get('id') or '')
+        except bachs.BachsError as exc:
+            log.warning('Could not check checkout %s: %s', pay.checkout_id, exc)
+    return render(request, 'core/membership_return.html', {
+        'payment': pay,
+        'currency': getattr(settings, 'CURRENCY_SYMBOL', '₦'),
+        'ends_display': ms.nice_date(pay.period_end) if pay.period_end else '',
+    })
+
+
+@csrf_exempt
+@require_POST
+def bachs_webhook(request):
+    raw = request.body                     # raw bytes, exactly as sent
+    if not bachs.verify_webhook(raw, request.headers, settings.BACHS_WEBHOOK_SECRET):
+        return HttpResponse(status=400)
+    try:
+        event = json.loads(raw)
+    except ValueError:
+        return HttpResponse(status=400)
+
+    if event.get('type') == 'checkout.completed':
+        data = event.get('data') or {}
+        if data.get('payment_status') in ('paid', 'succeeded'):
+            pay = MembershipPayment.objects.filter(checkout_id=data.get('checkout_id', '')).first()
+            if pay:
+                charge = data.get('charge') or {}
+                mark_paid(pay.pk, data.get('amount'), data.get('currency'),
+                          charge.get('payment_id') or charge.get('id') or '')
+            else:
+                log.warning('Bachs webhook for unknown checkout %s', data.get('checkout_id'))
+    return HttpResponse(status=200)        # 2xx so Bachs stops retrying

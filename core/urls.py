@@ -49,4 +49,8 @@ urlpatterns = [
 
     path('membership/', views.membership, name='membership'),
     path('membership/checkout/', views.membership_checkout, name='membership_checkout'),
+    path('membership/pay/', views.membership_pay, name='membership_pay'),
+    path('membership/return/', views.membership_return, name='membership_return'),
+    path('webhooks/bachs/', views.bachs_webhook, name='bachs_webhook'),
+
 ]

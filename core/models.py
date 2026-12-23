@@ -297,3 +297,38 @@ class Nomination(models.Model):
 
     def __str__(self):
         return f'{self.nominee} ({self.poll_id})'
+
+
+
+class MembershipPayment(models.Model):
+    STATUS = [
+        ('pending', 'Pending'),
+        ('paid', 'Paid'),
+        ('failed', 'Failed'),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='membership_payments')
+    plan = models.CharField(max_length=20)            # rookie / elite
+    period = models.CharField(max_length=10)          # m1 / m3 / m12
+    months = models.PositiveSmallIntegerField()
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, default='NGN')
+    status = models.CharField(max_length=10, choices=STATUS, default='pending', db_index=True)
+    reference = models.CharField(max_length=64, unique=True)
+    checkout_id = models.CharField(max_length=80, blank=True, db_index=True)
+    bachs_payment_id = models.CharField(max_length=80, blank=True)
+    note = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+    period_start = models.DateField(null=True, blank=True)
+    period_end = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.user} · {self.plan}/{self.period} · {self.get_status_display()}'
+
+    @property
+    def plan_name(self):
+        return self.plan.title()

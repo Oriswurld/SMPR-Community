@@ -34,7 +34,7 @@
       </article>
 
       <ul class="mp-features mp-co-features">
-        {% for f in plan.features %}<li>{{ f }}</li>{% endfor %}
+        {% for f in plan.features %}<li style="--i: {{ forloop.counter0 }}">{{ f }}</li>{% endfor %}
       </ul>
 
       <dl class="mp-co-dates">
@@ -49,23 +49,30 @@
     <aside class="mp-co-summary" aria-label="Order summary">
       <h2>Order summary</h2>
 
-      <div class="mp-line">
+      <div class="mp-line" style="--k: 0">
         <span>{{ plan.name }} &middot; {{ period.label }}</span>
         <span>{{ currency }}{{ price.original_display }}</span>
       </div>
       {% if price.discount %}
-      <div class="mp-line is-discount">
+      <div class="mp-line is-discount" style="--k: 1">
         <span>{{ period.label }} discount ({{ price.discount }}%)</span>
         <span>&minus;{{ currency }}{{ price.saved_display }}</span>
       </div>
       {% endif %}
-      <div class="mp-line is-total">
+      <div class="mp-line is-total" style="--k: 2">
         <span>Total today</span>
-        <strong>{{ currency }}{{ price.total_display }}</strong>
+        <strong>{{ currency }}<span data-count="{{ price.total }}">{{ price.total_display }}</span></strong>
       </div>
 
-      <button type="button" class="mp-pay" id="payBtn">Pay {{ currency }}{{ price.total_display }}</button>
-      <p class="mp-pay-note" id="payNote" role="status" hidden>Payment isn't connected yet. This page is the preview.</p>
+      {% if messages %}
+        {% for m in messages %}<p class="mp-pay-note is-error" role="alert">{{ m }}</p>{% endfor %}
+      {% endif %}
+      <form method="post" action="{% url 'membership_pay' %}" id="payForm">
+        {% csrf_token %}
+        <input type="hidden" name="plan" value="{{ plan.key }}">
+        <input type="hidden" name="period" value="{{ period.key }}">
+        <button type="submit" class="mp-pay" id="payBtn"><span>Pay {{ currency }}{{ price.total_display }}</span></button>
+      </form>
       <p class="mp-secure">You'll finish on a secure payment page.</p>
     </aside>
 
@@ -74,11 +81,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-(() => {
-  const btn = document.getElementById('payBtn');
-  const note = document.getElementById('payNote');
-  if (btn && note) btn.addEventListener('click', () => { note.hidden = false; });
-})();
-</script>
+<script src="{% static 'js/membership.js' %}"></script>
 {% endblock %}
